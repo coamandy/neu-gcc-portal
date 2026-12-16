@@ -47,7 +47,6 @@
 
   <!-- TOP NAVIGATION HEADER -->
   <header class="sticky top-0 z-30 bg-white border-b border-slate-200/80 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-    <!-- Left: Mobile Sidebar Toggle + Brand Title & Badges -->
     <div class="flex items-center gap-3">
       <button
         id="mobile-menu-btn"
@@ -77,9 +76,7 @@
       </div>
     </div>
 
-    <!-- Right: Clock & Shift Pill + Status Dropdown + Privacy Mode + Sign Out -->
     <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 ml-auto">
-      <!-- Live Clock & On Shift Pill -->
       <div class="hidden md:flex items-center gap-2.5 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5">
         <div class="text-right leading-tight">
           <div id="live-clock" class="font-mono-timer text-xs font-bold text-slate-800">07:58:41 PM</div>
@@ -90,7 +87,6 @@
         </span>
       </div>
 
-      <!-- Duty Status Dropdown -->
       <div class="relative">
         <button
           id="status-dropdown-btn"
@@ -118,7 +114,6 @@
         </div>
       </div>
 
-      <!-- Privacy Mode Toggle -->
       <button
         id="privacy-toggle-btn"
         type="button"
@@ -128,7 +123,6 @@
         <span id="privacy-label">Privacy Mode: OFF</span>
       </button>
 
-      <!-- Sign Out Button -->
       <button
         type="button"
         onclick="signOutFromPortal()"
@@ -143,7 +137,6 @@
   <!-- MAIN WORKSPACE CONTAINER -->
   <div class="flex-1 flex relative">
 
-    <!-- MOBILE SIDEBAR BACKDROP -->
     <div
       id="sidebar-backdrop"
       class="hidden fixed inset-0 bg-slate-900/40 z-30 lg:hidden backdrop-blur-[1px]"
@@ -320,7 +313,6 @@
 
       <!-- VIEW 1: DUTY OVERVIEW & QUEUE -->
       <div id="view-duty-overview" class="space-y-6">
-        <!-- Greeting Row + Add Walk-In Client Button -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950">
@@ -343,10 +335,7 @@
           </div>
         </div>
 
-        <!-- Bottom Workspace Grid: Live Reception Queue (Left) + Counselor on Duty & Active Session Timer (Right) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-          <!-- Left Column: Live Office Reception & Triage Queue -->
           <section class="lg:col-span-8 bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-2xs">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
@@ -368,13 +357,10 @@
               </button>
             </div>
 
-            <!-- Queue List / Empty State Container -->
             <div id="queue-container" class="mt-4 space-y-3"></div>
           </section>
 
-          <!-- Right Column: Counselor on Duty + Active Session Timer -->
           <div class="lg:col-span-4 space-y-5">
-            <!-- Counselor on Duty Card -->
             <section class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-sm sm:text-[15px] font-bold text-slate-900">Counselor on Duty</h3>
@@ -399,7 +385,6 @@
               </div>
             </section>
 
-            <!-- Active Session Timer Dark Card -->
             <section class="bg-[#0B1120] text-white rounded-2xl p-5 shadow-sm space-y-4">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-extrabold tracking-wider text-emerald-400 uppercase">
@@ -441,7 +426,6 @@
               </div>
             </section>
           </div>
-
         </div>
       </div>
 
@@ -1004,6 +988,378 @@
     </div>
   </div>
 
+  <!-- MODAL: SCHEDULE NEW COUNSELING APPOINTMENT -->
+  <div
+    id="appointment-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4"
+  >
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Schedule New Counseling Appointment</h3>
+        <button
+          id="close-appointment-modal-btn"
+          type="button"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="appointment-form" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1.5">
+              Student Name <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="appt-student-name"
+              type="text"
+              required
+              placeholder="e.g., Juan Dela Cruz"
+              class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1.5">
+              Student Number <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="appt-student-id"
+              type="text"
+              required
+              placeholder="e.g., 21-10492-583"
+              class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1.5">
+              College / Program <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="appt-college-program"
+              type="text"
+              required
+              placeholder="e.g., CICS - BSIT"
+              class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1.5">Session Modality</label>
+            <select
+              id="appt-modality"
+              class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition"
+            >
+              <option value="In-Person">In-Person</option>
+              <option value="Online / Tele-Counseling">Online / Tele-Counseling</option>
+              <option value="Phone Call">Phone Call</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1.5">
+              Date <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="appt-date"
+              type="date"
+              required
+              value="2026-12-16"
+              class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1.5">
+              Time <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="appt-time"
+              type="time"
+              required
+              class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-800 mb-1.5">Service / Concern</label>
+          <select
+            id="appt-service-concern"
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition"
+          >
+            <option value="Individual Counseling (Follow-up)">Individual Counseling (Follow-up)</option>
+            <option value="Initial Intake Counseling">Initial Intake Counseling</option>
+            <option value="Academic & Study Skills Advising">Academic &amp; Study Skills Advising</option>
+            <option value="Career & Course Shifting Consultation">Career &amp; Course Shifting Consultation</option>
+            <option value="Exit Clearance Interview">Exit Clearance Interview</option>
+          </select>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button
+            id="cancel-appointment-btn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/70 transition cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-xl text-xs font-bold bg-[#136F42] hover:bg-[#0f5a35] text-white shadow-xs transition cursor-pointer"
+          >
+            Save Appointment
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: LOG FACULTY / DEAN REFERRAL SLIP -->
+  <div
+    id="referral-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4"
+  >
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Log Faculty / Dean Referral Slip</h3>
+        <button
+          id="close-referral-modal-btn"
+          type="button"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="referral-form" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1.5">
+              Referring Faculty / Dean <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="ref-faculty-name"
+              type="text"
+              required
+              placeholder="e.g., Prof. Elena Cruz"
+              class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1.5">
+              College / Department <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="ref-college-dept"
+              type="text"
+              required
+              placeholder="e.g., CAS - Psychology"
+              class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 transition"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1.5">
+              Student Name <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="ref-student-name"
+              type="text"
+              required
+              placeholder="e.g., Marco Reyes"
+              class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 transition"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1.5">
+              Student ID <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="ref-student-id"
+              type="text"
+              required
+              placeholder="e.g., 22-14920-112"
+              class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 transition"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-800 mb-1.5">Urgency Level</label>
+          <select
+            id="ref-urgency-level"
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 transition"
+          >
+            <option value="Routine (Within 3–5 Days)">Routine (Within 3–5 Days)</option>
+            <option value="Moderate Priority (Within 24–48 Hours)">Moderate Priority (Within 24–48 Hours)</option>
+            <option value="Urgent / Immediate Triage">Urgent / Immediate Triage</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-800 mb-1.5">
+            Reason for Referral / Observed Behaviors <span class="text-rose-500">*</span>
+          </label>
+          <textarea
+            id="ref-reason"
+            rows="3"
+            required
+            placeholder="Describe academic attendance changes, emotional distress, or behavioral concerns..."
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 transition resize-y"
+          ></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button
+            id="cancel-referral-btn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/70 transition cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-xl text-xs font-bold bg-[#D97706] hover:bg-[#B45309] text-white shadow-xs transition cursor-pointer"
+          >
+            Add Referral Slip
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: COUNSELING REFERRAL FEEDBACK SLIP PREVIEW -->
+  <div
+    id="feedback-slip-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4 overflow-y-auto"
+  >
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl overflow-hidden my-6">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-extrabold tracking-wider text-amber-700 uppercase">
+            RA 9258 ETHICAL FEEDBACK MEMO
+          </p>
+          <h3 class="text-base font-extrabold text-slate-900">
+            NEU-GCC Counseling Referral Feedback Slip
+          </h3>
+        </div>
+        <button
+          id="close-feedback-modal-btn"
+          type="button"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-6">
+        <div
+          id="feedback-modal-printable-area"
+          class="border border-dashed border-slate-300 rounded-2xl p-6 sm:p-8 bg-white"
+        ></div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/70 flex items-center justify-end gap-2.5">
+        <button
+          id="done-feedback-modal-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 transition cursor-pointer"
+        >
+          Close
+        </button>
+        <button
+          type="button"
+          onclick="printFeedbackModalSlip()"
+          class="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold bg-[#0B1120] hover:bg-slate-800 text-white shadow-xs transition cursor-pointer"
+        >
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span>Print / Save Feedback Slip</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT COUNSELOR DISPLAY PROFILE -->
+  <div
+    id="profile-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4"
+  >
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Edit Counselor Display Profile</h3>
+        <button
+          id="close-profile-modal-btn"
+          type="button"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="profile-form" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-800 mb-1.5">
+            Counselor Name &amp; Title <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="profile-display-name"
+            type="text"
+            required
+            placeholder="e.g., Dr. Maria Santos, RGC"
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-800 mb-1.5">Position / Role</label>
+          <input
+            id="profile-position-role"
+            type="text"
+            placeholder="e.g., Registered Guidance Counselor"
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-800 mb-1.5">Assigned College / Unit</label>
+          <input
+            id="profile-assigned-unit"
+            type="text"
+            placeholder="e.g., College of Computer Studies (CICS)"
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition"
+          />
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button
+            id="cancel-profile-btn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/70 transition cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-xl text-xs font-bold bg-[#136F42] hover:bg-[#0f5a35] text-white shadow-xs transition cursor-pointer"
+          >
+            Save Profile
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   </div>
   <!-- END PORTAL WORKSPACE SHELL -->
 
@@ -1013,7 +1369,6 @@
     class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4"
   >
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
-      <!-- Header -->
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70">
         <div>
           <div class="flex flex-wrap items-center gap-2">
@@ -1036,7 +1391,6 @@
         </button>
       </div>
 
-      <!-- Google Drive Sync Bar -->
       <div class="px-6 py-3 bg-emerald-50/60 border-b border-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 text-xs">
           <span id="drive-sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
@@ -1068,14 +1422,12 @@
         </div>
       </div>
 
-      <!-- Vault Records List -->
       <div id="private-vault-list" class="p-6 overflow-y-auto space-y-3 flex-1 bg-slate-50/40">
         <div class="border border-dashed border-slate-200 rounded-2xl py-10 px-4 text-center bg-white text-xs text-slate-400">
           No encrypted SOAP progress notes saved in your personal vault yet.
         </div>
       </div>
 
-      <!-- Footer -->
       <div class="px-6 py-3.5 border-t border-slate-100 bg-white flex items-center justify-between text-[11px] text-slate-500">
         <span>Auto-locks &amp; clears decrypted cache upon Sign Out (RA 9258 &amp; RA 10173).</span>
         <button
@@ -1095,7 +1447,6 @@
     class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-4 overflow-y-auto"
   >
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-6">
-      <!-- Top Institutional Header -->
       <div class="px-6 pt-6 pb-4 bg-gradient-to-b from-slate-50 to-white border-b border-slate-100">
         <div class="flex items-center justify-between gap-2 mb-3">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/70">
@@ -1116,7 +1467,6 @@
       </div>
 
       <form id="duty-signin-form" class="p-6 space-y-4">
-        <!-- Step 1: Google Account Domain Verification -->
         <div id="google-domain-box" class="bg-slate-50 border border-slate-200/90 rounded-xl p-3.5 space-y-2.5 transition">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[10px] font-extrabold tracking-wider text-slate-500 uppercase">
@@ -1127,7 +1477,6 @@
             </span>
           </div>
 
-          <!-- Live Sign In with Google (@neu.edu.ph) -->
           <div id="google-live-signin-wrapper" class="flex flex-col gap-1.5">
             <div id="g_id_onload"
                  data-client_id="799521384915-dqc8mj9jbsvne2rrcamfracuksliu0f4.apps.googleusercontent.com"
@@ -1165,7 +1514,6 @@
           </div>
         </div>
 
-        <!-- Step 2: Separate Portal Duty Credentials -->
         <div class="space-y-3">
           <div>
             <label class="block text-xs font-bold text-slate-800 mb-1">
@@ -1232,7 +1580,6 @@
 
   <!-- JAVASCRIPT APPLICATION LOGIC -->
   <script>
-    // Initialize Lucide icons
     if (window.lucide) {
       lucide.createIcons();
     }
@@ -2096,7 +2443,6 @@
       sidebarSearchInput.addEventListener('input', renderQueue);
     }
 
-    // SOAP Progress Form Submit & Done Logic
     const soapProgressForm = document.getElementById('soap-progress-form');
     const soapDoneBtn = document.getElementById('soap-done-btn');
 
@@ -2614,11 +2960,7 @@
                   <button
                     type="button"
                     onclick="issueReferralFeedback('${ref.id}')"
-                    class="px-3.5 py-2 rounded-xl text-[11px] font-semibold ${
-                      ref.feedbackIssued
-                        ? 'bg-amber-50/70 hover:bg-amber-100 text-amber-800 border border-amber-200'
-                        : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200'
-                    } transition cursor-pointer"
+                    class="px-3.5 py-2 rounded-xl text-[11px] font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer"
                   >
                     Issue Feedback Slip
                   </button>
@@ -3237,7 +3579,6 @@
     const headerTimeIn = document.getElementById('header-time-in');
     const headerShiftBadge = document.getElementById('header-shift-badge');
 
-    // Decode JWT from Google Identity Services Sign-In Button
     function decodeGoogleJwt(token) {
       const base64Url = token.split('.')[1];
       const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
@@ -3353,7 +3694,6 @@
         await loadCounselorVault(emailVal, portalPin);
         isPortalSignedIn = true;
 
-        // Sync profile & email
         counselorProfile.displayName = counselorName;
         const unitVal = counselorProfile.unit || 'NEU-GCC';
 
@@ -3379,7 +3719,6 @@
         if (kioskNameEl) kioskNameEl.textContent = counselorName;
         if (kioskSubEl) kioskSubEl.textContent = `${unitVal} • ${unitVal} Office`;
 
-        // Record Time-In & On Shift badge
         const timeInStr = new Date().toLocaleTimeString('en-US', {
           hour: '2-digit',
           minute: '2-digit',
