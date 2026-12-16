@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEU-GCC | Counselor Portal &amp; Private RGC Vault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .vault-blur { filter: blur(8px); pointer-events: none; user-select: none; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       2-LAYER INSTITUTIONAL ACCESS & DUTY CHECK-IN GATE
+       ========================================================= -->
+  <div id="authGateModal" class="fixed inset-0 z-50 bg-slate-900/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden my-8">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 px-6 py-5 text-white">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            RA 9258 &amp; RA 10173 Protected
+          </span>
+          <span class="text-xs text-emerald-200 font-medium">NEU-GCC Portal v2.4</span>
+        </div>
+        <h1 class="text-xl font-bold mt-3">NEU Guidance &amp; Counseling Center</h1>
+        <p class="text-sm text-emerald-100 mt-0.5">Counselor Duty Sign-In &amp; Private RGC Vault Gate</p>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <!-- STEP 1: Institutional Google Account (@neu.edu.ph) -->
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Step 1: Institutional Google Account</span>
+            <span id="googleStepBadge" class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Required (@neu.edu.ph)</span>
+          </div>
+          <p class="text-xs text-slate-600 mb-3">
+            Tanging ang <strong>@neu.edu.ph</strong> institutional Google account lang ang pinapayagan. Ang personal Gmail o ibang domain ay awtomatikong iba-block.
+          </p>
+
+          <!-- Live Google Sign-In Button Container -->
+          <div id="googleSignInContainer" class="flex flex-col items-start gap-2">
+            <div id="g_id_onload"
+                 data-client_id="799521384915-dqc8mj9jbsvne2rrcamfracuksliu0f4.apps.googleusercontent.com"
+                 data-context="signin"
+                 data-ux_mode="popup"
+                 data-callback="handleGoogleCredentialResponse"
+                 data-auto_prompt="false">
+            </div>
+            <div class="g_id_signin"
+                 data-type="standard"
+                 data-shape="rectangular"
+                 data-theme="outline"
+                 data-text="signin_with"
+                 data-size="large"
+                 data-logo_alignment="left">
+            </div>
+            <p class="text-[11px] text-slate-400">
+              * Kung nagte-test offline nang walang internet, gamitin ang <button type="button" onclick="openOfflineDemoModal()" class="underline text-emerald-700 hover:text-emerald-900 font-medium">Offline Trial Simulator</button>.
+            </p>
+          </div>
+
+          <!-- Verified Institutional Account Display -->
+          <div id="verifiedGoogleBox" class="hidden mt-2 bg-emerald-50 border border-emerald-200 rounded-lg p-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <img id="verifiedAvatar" src="" alt="Profile" class="w-9 h-9 rounded-full border border-emerald-300 bg-white" />
+              <div>
+                <p id="verifiedName" class="text-sm font-semibold text-slate-900">—</p>
+                <p id="verifiedEmail" class="text-xs text-emerald-700 font-medium">—</p>
+              </div>
+            </div>
+            <button type="button" onclick="resetGoogleSession()" class="text-xs text-slate-500 hover:text-red-600 underline">Switch</button>
+          </div>
+
+          <!-- Domain Access Denied Alert -->
+          <div id="domainErrorBox" class="hidden mt-3 bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-800">
+            <p class="font-bold">Access Denied: Non-Institutional Account Detected</p>
+            <p id="domainErrorText" class="mt-0.5">Ang account na ginamit ay hindi @neu.edu.ph. Mangyaring mag-sign in gamit ang iyong official NEU Google Workspace account.</p>
+          </div>
+        </div>
+
+        <!-- STEP 2: Portal Duty Password / Vault PIN -->
+        <form id="portalLoginForm" onsubmit="handlePortalUnlock(event)" class="border border-slate-200 rounded-xl p-4 space-y-3 opacity-50 pointer-events-none transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Step 2: Portal Duty Sign-In &amp; Vault Key</span>
+            <span class="text-xs font-semibold text-slate-400">2nd Security Layer</span>
+          </div>
+          <p class="text-xs text-slate-600">
+            Kahit naka-sign in ka na sa iyong @neu.edu.ph account, kailangan pa ring i-unlock ang portal at ang iyong AES-256 encrypted <strong>Private RGC Vault</strong> gamit ang iyong Portal Duty PIN/Password.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Portal Duty PIN / Password</label>
+              <input id="vaultPinInput" type="password" required minlength="4" placeholder="Ilagay ang iyong PIN (min. 4 chars)"
+                     class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Assigned Counseling Room</label>
+              <select id="dutyRoomSelect" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
+                <option value="Room 1 (Main GCC)">Room 1 (Main GCC)</option>
+                <option value="Room 2 (Confidential Pod)">Room 2 (Confidential Pod)</option>
+                <option value="Room 3 (Career & Assessment)">Room 3 (Career &amp; Assessment)</option>
+                <option value="Tele-Counseling / Online">Tele-Counseling / Online</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+              <input id="setAvailableCheck" type="checkbox" checked class="rounded text-emerald-700 focus:ring-emerald-600" />
+              <span>I-set ang Kiosk Status ko sa <strong>Available for Walk-in</strong></span>
+            </label>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 px-4 bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold rounded-lg shadow transition">
+            Unlock Counselor Portal &amp; Private Vault
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline Trial Simulator Modal (Optional fallback if testing without internet) -->
+  <div id="offlineDemoModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-sm">Offline Trial Account Simulator</h3>
+        <button onclick="closeOfflineDemoModal()" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600">Subukan kung paano bina-block ang personal Gmail vs. pinapayagan ang <code>@neu.edu.ph</code>:</p>
+      <div class="space-y-2">
+        <button type="button" onclick="simulateGoogleUser('Maria Clara Santos, RGC', 'msantos@neu.edu.ph')" class="w-full text-left px-3 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-medium text-emerald-900">
+          ✅ msantos@neu.edu.ph (Institutional RGC Account)
+        </button>
+        <button type="button" onclick="simulateGoogleUser('Juan Dela Cruz, RGC', 'jdelacruz@neu.edu.ph')" class="w-full text-left px-3 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-medium text-emerald-900">
+          ✅ jdelacruz@neu.edu.ph (2nd Institutional Counselor — Isolated Vault Test)
+        </button>
+        <button type="button" onclick="simulateGoogleUser('Personal Account', 'counselor.personal@gmail.com')" class="w-full text-left px-3 py-2.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-medium text-red-900">
+          ❌ counselor.personal@gmail.com (Personal Gmail — Dapat Ma-block)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN PORTAL SHELL (LOCKED & BLURRED UNTIL AUTHENTICATED)
+       ========================================================= -->
+  <div id="portalMainShell" class="flex-1 flex flex-col vault-blur transition-all duration-300">
+    <!-- Top Navigation Bar -->
+    <header class="bg-emerald-950 text-white border-b border-emerald-800 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-emerald-700 flex items-center justify-center font-bold text-sm tracking-tight border border-emerald-500">
+            NEU
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm sm:text-base tracking-tight">NEU-GCC Counselor Portal</span>
+              <span class="hidden md:inline-flex items-center gap-1 text-[11px] bg-emerald-900 border border-emerald-700 text-emerald-200 px-2 py-0.5 rounded-full">
+                🔒 Private RGC Vault Active
+              </span>
+            </div>
+            <p class="text-[11px] text-emerald-300">Confidential Case Management &amp; Duty Console (RA 9258)</p>
+          </div>
+        </div>
+
+        <!-- Duty Status & Counselor Profile -->
+        <div class="flex items-center gap-3">
+          <div class="hidden sm:flex items-center gap-2 bg-emerald-900/90 border border-emerald-700 rounded-lg px-2.5 py-1.5">
+            <span id="kioskStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+            <select id="kioskStatusSelect" onchange="updateKioskStatus()" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer">
+              <option value="Not Available" class="text-slate-900">Not Available / Off Duty</option>
+              <option value="Available" class="text-slate-900">Available (Walk-In Ready)</option>
+              <option value="In Session" class="text-slate-900">In Session (Do Not Disturb)</option>
+            </select>
+          </div>
+
+          <div class="text-right hidden md:block">
+            <p id="headerCounselorName" class="text-xs font-semibold text-white">Locked Session</p>
+            <p id="headerCounselorEmail" class="text-[11px] text-emerald-300">Not Signed In</p>
+          </div>
+
+          <button onclick="signOutAndLock()" class="px-3 py-1.5 rounded-lg bg-red-600/90 hover:bg-red-700 text-white text-xs font-semibold transition">
+            Lock &amp; Sign Out
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="bg-emerald-900/70 border-t border-emerald-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto text-xs font-medium">
+          <button onclick="switchTab('overview')" id="tab-overview" class="nav-tab px-4 py-2.5 border-b-2 border-amber-400 text-white font-semibold whitespace-nowrap">
+            Duty Overview &amp; Queue
+          </button>
+          <button onclick="switchTab('soap')" id="tab-soap" class="nav-tab px-4 py-2.5 border-b-2 border-transparent text-emerald-200 hover:text-white whitespace-nowrap">
+            Case Folders &amp; Private SOAP Vault
+          </button>
+          <button onclick="switchTab('referrals')" id="tab-referrals" class="nav-tab px-4 py-2.5 border-b-2 border-transparent text-emerald-200 hover:text-white whitespace-nowrap">
+            Faculty Referrals &amp; Intake
+          </button>
+          <button onclick="switchTab('reports')" id="tab-reports" class="nav-tab px-4 py-2.5 border-b-2 border-transparent text-emerald-200 hover:text-white whitespace-nowrap">
+            GRF2-01 Log &amp; Office Reports
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- TAB 1: DUTY OVERVIEW & QUEUE -->
+      <section id="view-overview" class="space-y-6">
+        <!-- Status Banner -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Front-Desk Kiosk Broadcast</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-0.5">Live Room &amp; Availability Status</h2>
+            <p class="text-xs text-slate-600 mt-1">
+              Ang tanging nakikita sa Kiosk ay ang iyong pangalan, assigned room (<span id="overviewRoomLabel" class="font-semibold text-slate-800">—</span>), at duty status. Walang clinical notes na lumalabas sa labas ng iyong vault.
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-right">
+              <p class="text-[11px] text-slate-500">Current Kiosk Status</p>
+              <p id="overviewStatusText" class="text-sm font-bold text-slate-800">Not Available</p>
+            </div>
+            <button onclick="switchTab('soap')" class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold shadow-sm">
+              Open Private SOAP Vault &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Walk-In &amp; Scheduled Today</p>
+            <p class="text-2xl font-bold text-slate-900 mt-1">4</p>
+            <p class="text-[11px] text-emerald-700 mt-1">2 Completed &bull; 2 Waiting</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">My Encrypted SOAP Notes</p>
+            <p id="vaultCountCard" class="text-2xl font-bold text-emerald-800 mt-1">0</p>
+            <p class="text-[11px] text-slate-500 mt-1">AES-256 Bound to Your @neu.edu.ph</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Pending Faculty Referrals</p>
+            <p class="text-2xl font-bold text-amber-600 mt-1">2</p>
+            <p class="text-[11px] text-slate-500 mt-1">Awaiting Initial Intake</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Google Drive Vault Sync</p>
+            <p id="driveSyncStatusCard" class="text-sm font-bold text-slate-800 mt-2">Ready to Sync</p>
+            <p class="text-[11px] text-slate-500 mt-1">Scope: drive.file (Private Folder)</p>
+          </div>
+        </div>
+
+        <!-- Assigned Queue Table -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-900">Assigned Student Queue (Today)</h3>
+            <span class="text-xs text-slate-500">Click "Start SOAP Note" to open encrypted session record</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Queue / Time</th>
+                  <th class="px-5 py-3 font-semibold">Student ID &amp; Name</th>
+                  <th class="px-5 py-3 font-semibold">College / Program</th>
+                  <th class="px-5 py-3 font-semibold">Nature of Concern</th>
+                  <th class="px-5 py-3 font-semibold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="px-5 py-3.5 font-medium">09:30 AM (Walk-In)</td>
+                  <td class="px-5 py-3.5 font-semibold text-slate-900">24-11084-291 &mdash; Reyes, Angela M.</td>
+                  <td class="px-5 py-3.5">CAS &bull; BS Psychology</td>
+                  <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">Academic &amp; Study Load</span></td>
+                  <td class="px-5 py-3.5 text-right">
+                    <button onclick="loadStudentToSoap('24-11084-291', 'Reyes, Angela M.', 'CAS - BS Psychology', 'Academic')" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-semibold">
+                      Start SOAP Note
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3.5 font-medium">11:00 AM (Scheduled)</td>
+                  <td class="px-5 py-3.5 font-semibold text-slate-900">23-10492-884 &mdash; Mendoza, Carlo J.</td>
+                  <td class="px-5 py-3.5">CEA &bull; BS Civil Engineering</td>
+                  <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-medium">Personal / Stress Management</span></td>
+                  <td class="px-5 py-3.5 text-right">
+                    <button onclick="loadStudentToSoap('23-10492-884', 'Mendoza, Carlo J.', 'CEA - BS Civil Engineering', 'Personal-Social')" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-semibold">
+                      Start SOAP Note
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CASE FOLDERS & PRIVATE SOAP VAULT -->
+      <section id="view-soap" class="hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg font-bold text-slate-900">Confidential SOAP Progress Notes</h2>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">AES-256 Encrypted</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1">
+              Ang lahat ng isusulat dito ay naka-encrypt gamit ang iyong <strong>@neu.edu.ph</strong> identity at Vault PIN. Maaari mo ring i-sync nang direkta sa sarili mong <strong>Google Drive</strong>.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openVaultDrawer()" class="px-3.5 py-2 rounded-lg border border-emerald-700 text-emerald-800 hover:bg-emerald-50 text-xs font-semibold">
+              🔐 View My Private Vault (<span id="vaultDrawerBtnCount">0</span>)
+            </button>
+            <button type="button" onclick="syncVaultToGoogleDrive()" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm">
+              ☁️ Sync Vault to My Google Drive
+            </button>
+          </div>
+        </div>
+
+        <!-- SOAP Note Editor Form -->
+        <form id="soapEditorForm" onsubmit="saveSoapToPrivateVault(event)" class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Student Number</label>
+              <input id="soapStudentId" type="text" required placeholder="e.g. 24-11084-291" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Student Full Name</label>
+              <input id="soapStudentName" type="text" required placeholder="Last Name, First Name" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">College / Program</label>
+              <input id="soapCollege" type="text" required placeholder="e.g. CAS - BS Psychology" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Domain / Nature (GRF2-01)</label>
+              <select id="soapDomain" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+                <option value="Academic">Academic</option>
+                <option value="Personal-Social">Personal-Social</option>
+                <option value="Career / Vocational">Career / Vocational</option>
+                <option value="Crisis / Immediate Intervention">Crisis / Immediate Intervention</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">S — Subjective (Client's narrative, feelings, presenting concern)</label>
+              <textarea id="soapS" rows="4" required placeholder="Ilagay ang pahayag ng estudyante..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">O — Objective (Behavioral observations, affect, intake cues)</label>
+              <textarea id="soapO" rows="4" required placeholder="Obserbasyon ng counselor habang nasa session..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">A — Assessment (Clinical formulation, risk level, progress)</label>
+              <textarea id="soapA" rows="4" required placeholder="Propesyonal na pagtatasa ng RGC..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">P — Plan (Counseling interventions, follow-up schedule, referrals)</label>
+              <textarea id="soapP" rows="4" required placeholder="Susunod na hakbang at follow-up plan..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none"></textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2 border-t border-slate-200">
+            <span class="text-xs text-slate-500">
+              * Awtomatikong magdadagdag ng non-confidential entry sa <strong>GRF2-01 Counselor's Log</strong> nang hindi isinasama ang S-O-A-P text.
+            </span>
+            <button type="submit" class="px-5 py-2.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold shadow">
+              Encrypt &amp; Save to My Private RGC Vault
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 3: FACULTY REFERRALS -->
+      <section id="view-referrals" class="hidden space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <h2 class="text-lg font-bold text-slate-900">Faculty &amp; College Referrals</h2>
+          <p class="text-xs text-slate-600 mt-1">Mga estudyanteng ni-refer ng faculty o dean para sa counseling intake.</p>
+          <div class="mt-4 border border-slate-200 rounded-lg divide-y divide-slate-200 text-xs">
+            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="font-bold text-slate-900">25-10293-112 &mdash; Bautista, Kevin L. (CCS - BSIT)</p>
+                <p class="text-slate-600 mt-0.5">Referred by: Prof. R. Villanueva &bull; Reason: Repeated absences &amp; sudden drop in quiz scores</p>
+              </div>
+              <button onclick="loadStudentToSoap('25-10293-112', 'Bautista, Kevin L.', 'CCS - BSIT', 'Academic')" class="px-3 py-1.5 rounded-lg bg-emerald-800 text-white font-semibold self-start">
+                Accept &amp; Create SOAP
+              </button>
+            </div>
+            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="font-bold text-slate-900">22-10877-504 &mdash; Soriano, Bea Patrice D. (CBA - BSA)</p>
+                <p class="text-slate-600 mt-0.5">Referred by: Prof. M. Tolentino &bull; Reason: Severe test anxiety before departmental exams</p>
+              </div>
+              <button onclick="loadStudentToSoap('22-10877-504', 'Soriano, Bea Patrice D.', 'CBA - BSA', 'Personal-Social')" class="px-3 py-1.5 rounded-lg bg-emerald-800 text-white font-semibold self-start">
+                Accept &amp; Create SOAP
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: GRF2-01 LOG & OFFICE REPORTS -->
+      <section id="view-reports" class="hidden space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">GRF2-01 Counselor's Daily Service Log</h2>
+              <p class="text-xs text-slate-600">Non-confidential statistical log para sa ISO / GCC monthly reporting (walang clinical notes).</p>
+            </div>
+            <button onclick="exportGrfCsv()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
+              Export GRF2-01 CSV
+            </button>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">Date &amp; Time</th>
+                  <th class="px-4 py-2.5 font-semibold">Student ID</th>
+                  <th class="px-4 py-2.5 font-semibold">College / Program</th>
+                  <th class="px-4 py-2.5 font-semibold">Domain</th>
+                  <th class="px-4 py-2.5 font-semibold">Attending RGC</th>
+                </tr>
+              </thead>
+              <tbody id="grfLogTableBody" class="divide-y divide-slate-200">
+                <tr>
+                  <td colspan="5" class="px-4 py-6 text-center text-slate-400">Wala pang naitalang session ngayong araw.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MY PRIVATE RGC VAULT DRAWER / MODAL
+       ========================================================= -->
+  <div id="vaultDrawerModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-emerald-950 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">🔐 My Private RGC Vault (<span id="vaultOwnerLabel">—</span>)</h3>
+          <p class="text-xs text-emerald-300">Decrypted only in active memory using your @neu.edu.ph + Portal PIN</p>
+        </div>
+        <button onclick="closeVaultDrawer()" class="text-emerald-200 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+
+      <div id="vaultRecordsList" class="p-6 overflow-y-auto flex-1 space-y-4 bg-slate-50">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="px-6 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="downloadEncryptedBackup()" class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
+          ⬇️ Download Encrypted .rgcvault File
+        </button>
+        <button type="button" onclick="syncVaultToGoogleDrive()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+          ☁️ Sync Now to Google Drive
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700"></div>
+
+  <script>
+    const GOOGLE_CLIENT_ID = "799521384915-dqc8mj9jbsvne2rrcamfracuksliu0f4.apps.googleusercontent.com";
+    const ALLOWED_DOMAIN = "@neu.edu.ph";
+
+    let currentGoogleUser = null;
+    let currentVaultPin = null;
+    let decryptedVaultRecords = [];
+    let grfLogs = [];
+    let driveTokenClient = null;
+    let googleAccessToken = null;
+
+    // Decode JWT from Google Identity Services
+    function parseJwt(token) {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(atob(base64).split('').map(c =>
+        '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+      ).join(''));
+      return JSON.parse(jsonPayload);
+    }
+
+    // Live Google Sign-In Callback
+    function handleGoogleCredentialResponse(response) {
+      try {
+        const profile = parseJwt(response.credential);
+        verifyInstitutionalAccount(profile.name, profile.email, profile.picture);
+      } catch (err) {
+        showToast("Hindi ma-verify ang Google credential. Subukan ulit.");
+      }
+    }
+
+    // Offline Trial Simulator
+    function openOfflineDemoModal() { document.getElementById('offlineDemoModal').classList.remove('hidden'); }
+    function closeOfflineDemoModal() { document.getElementById('offlineDemoModal').classList.add('hidden'); }
+    function simulateGoogleUser(name, email) {
+      closeOfflineDemoModal();
+      verifyInstitutionalAccount(name, email, "");
+    }
+
+    // Strict @neu.edu.ph Domain Gate
+    function verifyInstitutionalAccount(name, email, pictureUrl) {
+      const cleanEmail = (email || "").trim().toLowerCase();
+      const domainErrorBox = document.getElementById('domainErrorBox');
+      const verifiedBox = document.getElementById('verifiedGoogleBox');
+      const step2Form = document.getElementById('portalLoginForm');
+      const badge = document.getElementById('googleStepBadge');
+
+      if (!cleanEmail.endsWith(ALLOWED_DOMAIN)) {
+        currentGoogleUser = null;
+        verifiedBox.classList.add('hidden');
+        domainErrorBox.classList.remove('hidden');
+        document.getElementById('domainErrorText').textContent =
+          `Blocked: "${cleanEmail}" ay hindi institutional account. Tanging @neu.edu.ph lang ang maaaring mag-access sa portal na ito.`;
+        step2Form.classList.add('opacity-50', 'pointer-events-none');
+        badge.textContent = "Blocked Domain";
+        badge.className = "text-xs font-semibold px-2 py-0.5 rounded bg-red-100 text-red-800";
+        return;
+      }
+
+      // Valid @neu.edu.ph account
+      currentGoogleUser = { name, email: cleanEmail, picture: pictureUrl };
+      domainErrorBox.classList.add('hidden');
+      verifiedBox.classList.remove('hidden');
+      document.getElementById('verifiedName').textContent = name;
+      document.getElementById('verifiedEmail').textContent = cleanEmail;
+      document.getElementById('verifiedAvatar').src = pictureUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=065f46&color=fff`;
+
+      badge.textContent = "Verified @neu.edu.ph";
+      badge.className = "text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+
+      // Enable Step 2 (Portal Duty Password/PIN)
+      step2Form.classList.remove('opacity-50', 'pointer-events-none');
+      document.getElementById('vaultPinInput').focus();
+    }
+
+    function resetGoogleSession() {
+      currentGoogleUser = null;
+      document.getElementById('verifiedGoogleBox').classList.add('hidden');
+      document.getElementById('domainErrorBox').classList.add('hidden');
+      document.getElementById('portalLoginForm').classList.add('opacity-50', 'pointer-events-none');
+      document.getElementById('googleStepBadge').textContent = "Required (@neu.edu.ph)";
+      document.getElementById('googleStepBadge').className = "text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800";
+    }
+
+    // Web Crypto AES-GCM Key Derivation (Email + Portal PIN)
+    async function deriveVaultKey(email, pin) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw", enc.encode(`${email}::${pin}::NEU-GCC-VAULT`), { name: "PBKDF2" }, false, ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: enc.encode("NEU-GCC-RA9258-SALT"), iterations: 100000, hash: "SHA-256" },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptVaultPayload(records, email, pin) {
+      const key = await deriveVaultKey(email, pin);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const encoded = new TextEncoder().encode(JSON.stringify(records));
+      const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+      return {
+        iv: Array.from(iv),
+        data: Array.from(new Uint8Array(ciphertext)),
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    async function decryptVaultPayload(encryptedObj, email, pin) {
+      const key = await deriveVaultKey(email, pin);
+      const iv = new Uint8Array(encryptedObj.iv);
+      const data = new Uint8Array(encryptedObj.data);
+      const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+      return JSON.parse(new TextDecoder().decode(decrypted));
+    }
+
+    // Step 2: Unlock Portal & Load Per-Counselor Vault
+    async function handlePortalUnlock(e) {
+      e.preventDefault();
+      if (!currentGoogleUser || !currentGoogleUser.email.endsWith(ALLOWED_DOMAIN)) {
+        showToast("Mag-sign in muna gamit ang iyong @neu.edu.ph Google account.");
+        return;
+      }
+
+      const pin = document.getElementById('vaultPinInput').value.trim();
+      const room = document.getElementById('dutyRoomSelect').value;
+      const setAvailable = document.getElementById('setAvailableCheck').checked;
+      const storageKey = `neu_rgc_vault_${currentGoogleUser.email}`;
+      const existingEncrypted = localStorage.getItem(storageKey);
+
+      if (existingEncrypted) {
+        try {
+          decryptedVaultRecords = await decryptVaultPayload(JSON.parse(existingEncrypted), currentGoogleUser.email, pin);
+        } catch (err) {
+          alert("Maling Portal Duty PIN/Password para sa iyong existing encrypted vault. Hindi mabuksan ang records.");
+          return;
+        }
+      } else {
+        decryptedVaultRecords = [];
+        const initEnc = await encryptVaultPayload([], currentGoogleUser.email, pin);
+        localStorage.setItem(storageKey, JSON.stringify(initEnc));
+      }
+
+      currentVaultPin = pin;
+      document.getElementById('authGateModal').classList.add('hidden');
+      document.getElementById('portalMainShell').classList.remove('vault-blur');
+
+      document.getElementById('headerCounselorName').textContent = currentGoogleUser.name;
+      document.getElementById('headerCounselorEmail').textContent = currentGoogleUser.email;
+      document.getElementById('vaultOwnerLabel').textContent = currentGoogleUser.email;
+      document.getElementById('overviewRoomLabel').textContent = room;
+
+      const statusSelect = document.getElementById('kioskStatusSelect');
+      statusSelect.value = setAvailable ? "Available" : "Not Available";
+      updateKioskStatus();
+      refreshVaultCounters();
+      showToast(`Welcome, ${currentGoogleUser.name}! Unlocked Private Vault.`);
+    }
+
+    // Lock & Sign Out (Wipes decrypted records from memory)
+    function signOutAndLock() {
+      currentVaultPin = null;
+      decryptedVaultRecords = [];
+      googleAccessToken = null;
+      document.getElementById('vaultPinInput').value = "";
+      document.getElementById('kioskStatusSelect').value = "Not Available";
+      updateKioskStatus();
+      document.getElementById('portalMainShell').classList.add('vault-blur');
+      document.getElementById('authGateModal').classList.remove('hidden');
+      showToast("Portal locked & decrypted vault wiped from memory.");
+    }
+
+    function updateKioskStatus() {
+      const val = document.getElementById('kioskStatusSelect').value;
+      const dot = document.getElementById('kioskStatusDot');
+      document.getElementById('overviewStatusText').textContent = val;
+      if (val === "Available") dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+      else if (val === "In Session") dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+      else dot.className = "w-2.5 h-2.5 rounded-full bg-slate-400";
+    }
+
+    function switchTab(tabName) {
+      ['overview', 'soap', 'referrals', 'reports'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-${t}`);
+        btn.classList.remove('border-amber-400', 'text-white', 'font-semibold');
+        btn.classList.add('border-transparent', 'text-emerald-200');
+      });
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.classList.add('border-amber-400', 'text-white', 'font-semibold');
+      activeBtn.classList.remove('border-transparent', 'text-emerald-200');
+    }
+
+    function loadStudentToSoap(id, name, college, domain) {
+      switchTab('soap');
+      document.getElementById('soapStudentId').value = id;
+      document.getElementById('soapStudentName').value = name;
+      document.getElementById('soapCollege').value = college;
+      document.getElementById('soapDomain').value = domain;
+    }
+
+    async function saveSoapToPrivateVault(e) {
+      e.preventDefault();
+      if (!currentGoogleUser || !currentVaultPin) return;
+
+      const record = {
+        id: "SOAP-" + Date.now(),
+        timestamp: new Date().toLocaleString('en-PH'),
+        studentId: document.getElementById('soapStudentId').value.trim(),
+        studentName: document.getElementById('soapStudentName').value.trim(),
+        college: document.getElementById('soapCollege').value.trim(),
+        domain: document.getElementById('soapDomain').value,
+        S: document.getElementById('soapS').value.trim(),
+        O: document.getElementById('soapO').value.trim(),
+        A: document.getElementById('soapA').value.trim(),
+        P: document.getElementById('soapP').value.trim()
+      };
+
+      decryptedVaultRecords.unshift(record);
+      const storageKey = `neu_rgc_vault_${currentGoogleUser.email}`;
+      const encrypted = await encryptVaultPayload(decryptedVaultRecords, currentGoogleUser.email, currentVaultPin);
+      localStorage.setItem(storageKey, JSON.stringify(encrypted));
+
+      // Append non-confidential log to GRF2-01
+      grfLogs.unshift({
+        timestamp: record.timestamp,
+        studentId: record.studentId,
+        college: record.college,
+        domain: record.domain,
+        counselor: currentGoogleUser.email
+      });
+      renderGrfTable();
+      refreshVaultCounters();
+      document.getElementById('soapEditorForm').reset();
+      showToast("Encrypted SOAP Note saved to your Private RGC Vault!");
+    }
+
+    function refreshVaultCounters() {
+      document.getElementById('vaultCountCard').textContent = decryptedVaultRecords.length;
+      document.getElementById('vaultDrawerBtnCount').textContent = decryptedVaultRecords.length;
+    }
+
+    function openVaultDrawer() {
+      const container = document.getElementById('vaultRecordsList');
+      if (decryptedVaultRecords.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">Wala pang naka-save na SOAP note sa vault ni <strong>${currentGoogleUser.email}</strong>.</p>`;
+      } else {
+        container.innerHTML = decryptedVaultRecords.map(r => `
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div>
+                <span class="font-bold text-slate-900">${r.studentName}</span> (${r.studentId}) &bull; <span class="text-emerald-700 font-medium">${r.college}</span>
+              </div>
+              <span class="text-slate-400">${r.timestamp}</span>
+            </div>
+            <p><strong>S:</strong> ${r.S}</p>
+            <p><strong>O:</strong> ${r.O}</p>
+            <p><strong>A:</strong> ${r.A}</p>
+            <p><strong>P:</strong> ${r.P}</p>
+          </div>
+        `).join('');
+      }
+      document.getElementById('vaultDrawerModal').classList.remove('hidden');
+    }
+
+    function closeVaultDrawer() {
+      document.getElementById('vaultDrawerModal').classList.add('hidden');
+    }
+
+    function downloadEncryptedBackup() {
+      if (!currentGoogleUser) return;
+      const storageKey = `neu_rgc_vault_${currentGoogleUser.email}`;
+      const raw = localStorage.getItem(storageKey) || "{}";
+      const blob = new Blob([raw], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `NEU_RGC_Private_Vault_${currentGoogleUser.email.split('@')[0]}.rgcvault`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Google Drive API Sync (drive.file scope)
+    function syncVaultToGoogleDrive() {
+      if (!currentGoogleUser) return;
+      if (typeof google === "undefined" || !google.accounts || !google.accounts.oauth2) {
+        showToast("Google Identity script hindi pa naka-load (check internet connection).");
+        return;
+      }
+      if (!driveTokenClient) {
+        driveTokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: "https://www.googleapis.com/auth/drive.file",
+          hint: currentGoogleUser.email,
+          callback: async (tokenResponse) => {
+            if (tokenResponse && tokenResponse.access_token) {
+              googleAccessToken = tokenResponse.access_token;
+              await uploadEncryptedVaultToDrive();
+            }
+          }
+        });
+      }
+      driveTokenClient.requestAccessToken({ prompt: "" });
+    }
+
+    async function uploadEncryptedVaultToDrive() {
+      const storageKey = `neu_rgc_vault_${currentGoogleUser.email}`;
+      const encryptedContent = localStorage.getItem(storageKey) || "{}";
+      const fileName = `NEU_RGC_Private_Vault_${currentGoogleUser.email.split('@')[0]}.rgcvault`;
+
+      try {
+        document.getElementById('driveSyncStatusCard').textContent = "Syncing to Drive...";
+        const searchRes = await fetch(
+          `https://www.googleapis.com/drive/v3/files?q=name='${fileName}' and trashed=false&fields=files(id,name)`,
+          { headers: { Authorization: `Bearer ${googleAccessToken}` } }
+        );
+        const searchData = await searchRes.json();
+        const existingFile = searchData.files && searchData.files[0];
+
+        const metadata = { name: fileName, mimeType: "application/json" };
+        const boundary = "-------neu_rgc_vault_boundary";
+        const body =
+          `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+          `--${boundary}\r\nContent-Type: application/json\r\n\r\n${encryptedContent}\r\n` +
+          `--${boundary}--`;
+
+        const uploadUrl = existingFile
+          ? `https://www.googleapis.com/upload/drive/v3/files/${existingFile.id}?uploadType=multipart`
+          : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
+
+        const res = await fetch(uploadUrl, {
+          method: existingFile ? "PATCH" : "POST",
+          headers: {
+            Authorization: `Bearer ${googleAccessToken}`,
+            "Content-Type": `multipart/related; boundary=${boundary}`
+          },
+          body
+        });
+
+        if (res.ok) {
+          const timeStr = new Date().toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' });
+          document.getElementById('driveSyncStatusCard').textContent = `Synced (${timeStr})`;
+          showToast(`Synced "${fileName}" sa iyong institutional Google Drive!`);
+        } else {
+          throw new Error("Drive upload failed");
+        }
+      } catch (err) {
+        document.getElementById('driveSyncStatusCard').textContent = "Sync Error";
+        showToast("Nagka-error sa Google Drive sync. Tiyaking naka-enable ang Drive API.");
+      }
+    }
+
+    function renderGrfTable() {
+      const tbody = document.getElementById('grfLogTableBody');
+      if (grfLogs.length === 0) return;
+      tbody.innerHTML = grfLogs.map(row => `
+        <tr>
+          <td class="px-4 py-2.5">${row.timestamp}</td>
+          <td class="px-4 py-2.5 font-semibold">${row.studentId}</td>
+          <td class="px-4 py-2.5">${row.college}</td>
+          <td class="px-4 py-2.5">${row.domain}</td>
+          <td class="px-4 py-2.5 text-emerald-700">${row.counselor}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportGrfCsv() {
+      if (grfLogs.length === 0) {
+        showToast("Wala pang GRF2-01 entries na mae-export.");
+        return;
+      }
+      const headers = ["Date_Time", "Student_ID", "College_Program", "Domain", "Attending_RGC"];
+      const rows = grfLogs.map(r => [r.timestamp, r.studentId, r.college, r.domain, r.counselor].map(v => `"${v}"`).join(","));
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `GRF2-01_Log_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 4000);
+    }
+  </script>
+</body>
+</html>
