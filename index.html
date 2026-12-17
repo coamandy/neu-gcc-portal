@@ -1767,48 +1767,400 @@
       showToast(`Faculty referral slip logged for ${studentName}.`, 'success');
     });
 
-    // 11. OFFICIAL FORMS & MONTHLY DUTY REPORTS
+    // 11. OFFICIAL FORMS & MONTHLY DUTY REPORTS (LONG BOND 8.5x13 PORTRAIT, PRINTABLE & FILLABLE)
     const OFFICIAL_FORMS = [
       { id: 'counseling-call-slip', title: 'Counseling Call Slip', desc: 'Official class excuse & attendance verification slip.', previewHeading: 'NEU-GCC Official Counseling Call / Class Excuse Slip', docTitle: 'COUNSELING ATTENDANCE & CALL SLIP', controlPrefix: 'NEUGCC-CS-2026', icon: 'ticket', iconBg: 'bg-emerald-50 text-emerald-600' },
-      { id: 'referral-feedback', title: 'Referral Feedback Form', desc: 'RA 9258 compliant feedback memo to referring faculty.', previewHeading: 'NEU-GCC Counseling Referral Feedback Slip', docTitle: 'COUNSELING REFERRAL FEEDBACK SLIP', controlPrefix: 'NEUGCC-RF-2026', icon: 'check-circle-2', iconBg: 'bg-amber-50 text-amber-600' },
-      { id: 'informed-parental-consent', title: 'Informed & Parental Consent', desc: 'Consent for minor students (under 18) or external referral.', previewHeading: 'NEU-GCC Informed & Parental Consent Form', docTitle: 'INFORMED & PARENTAL CONSENT FOR COUNSELING', controlPrefix: 'NEUGCC-PC-2026', icon: 'file-text', iconBg: 'bg-indigo-50 text-indigo-600' },
+      { id: 'referral-feedback', title: 'Referral Feedback Form', desc: 'Confidential Referral Feedback Form (RA 9258 Compliant).', previewHeading: 'Confidential Referral Feedback Form (RA 9258 Compliant)', docTitle: 'FACULTY REFERRAL FEEDBACK SLIP', controlPrefix: 'NEUGCC-RF-2026', icon: 'check-circle-2', iconBg: 'bg-amber-50 text-amber-600' },
+      { id: 'informed-assent', title: 'Informed Assent (Student)', desc: 'Informed Assent for Psychotherapy & Psychological Assessment.', previewHeading: 'NEU-GCC Informed Assent for Psychotherapy & Psychological Assessment', docTitle: 'INFORMED ASSENT FOR PSYCHOTHERAPY AND PSYCHOLOGICAL ASSESSMENT', controlPrefix: 'NEUGCC-IA-2026', icon: 'user-check', iconBg: 'bg-indigo-50 text-indigo-600' },
+      { id: 'informed-parental-consent', title: 'Parent/Guardian Consent', desc: 'Parent/Guardian Informed Consent (Psychotherapy & Assessment).', previewHeading: 'NEU-GCC Parent/Guardian Informed Consent (Psychotherapy & Assessment)', docTitle: 'PARENT/GUARDIAN INFORMED CONSENT FOR PSYCHOTHERAPY AND PSYCHOLOGICAL ASSESSMENT', controlPrefix: 'NEUGCC-PC-2026', icon: 'file-text', iconBg: 'bg-violet-50 text-violet-600' },
+      { id: 'counselor-referral-form', title: 'Counselor Referral Form', desc: 'Official Counselor Referral Form (Fillable) to Psychologist.', previewHeading: 'NEU-GCC Official Counselor Referral Form (Fillable)', docTitle: 'COUNSELOR REFERRAL FORM', controlPrefix: 'NEUGCC-CRF-2026', icon: 'clipboard-list', iconBg: 'bg-slate-100 text-slate-700' },
+      { id: 'external-clinical-referral', title: 'External Clinical Referral', desc: 'Endorsement to RPsy or Psychiatrist (MD).', previewHeading: 'External Clinical Referral & Endorsement (RPsy / Psychiatrist)', docTitle: 'EXTERNAL CLINICAL REFERRAL & ENDORSEMENT FORM', controlPrefix: 'NEUGCC-EXT-2026', icon: 'plus', iconBg: 'bg-rose-50 text-rose-600' },
+      { id: 'release-of-information', title: 'Release of Information (ROI)', desc: 'RA 10173 & RA 9258 written waiver to disclose records.', previewHeading: 'Authorization for Release of Information (ROI) Waiver', docTitle: 'AUTHORIZATION FOR RELEASE OF CONFIDENTIAL INFORMATION', controlPrefix: 'NEUGCC-ROI-2026', icon: 'lock', iconBg: 'bg-sky-50 text-sky-600' },
       { id: 'monthly-accomplishment', title: 'Monthly Accomplishment Report', desc: 'Auto-generated office statistics from your private caseload.', previewHeading: 'NEU-GCC Monthly Guidance & Counseling Accomplishment Report', docTitle: 'MONTHLY GUIDANCE & COUNSELING ACCOMPLISHMENT REPORT', controlPrefix: 'NEUGCC-MAR-2026', icon: 'file-bar-chart', iconBg: 'bg-emerald-50 text-emerald-600' },
-      { id: 'external-clinical-referral', title: 'External Clinical Referral', desc: 'Endorsement to RPsy or Psychiatrist (MD).', previewHeading: 'NEU-GCC External Clinical & Psychiatric Endorsement', docTitle: 'EXTERNAL CLINICAL REFERRAL & ENDORSEMENT FORM', controlPrefix: 'NEUGCC-ECR-2026', icon: 'plus', iconBg: 'bg-rose-50 text-rose-600' },
-      { id: 'release-of-information', title: 'Release of Information (ROI)', desc: 'RA 10173 & RA 9258 written waiver to disclose records.', previewHeading: 'NEU-GCC Authorization for Release of Information (ROI)', docTitle: 'AUTHORIZATION FOR RELEASE OF CONFIDENTIAL INFORMATION', controlPrefix: 'NEUGCC-ROI-2026', icon: 'lock', iconBg: 'bg-sky-50 text-sky-600' },
-      { id: 'crisis-risk-safety', title: 'Crisis Risk & Safety Plan', desc: 'RA 11036 acute risk documentation & emergency log.', previewHeading: 'NEU-GCC Student Crisis Risk Assessment & Safety Plan', docTitle: 'CRISIS RISK DOCUMENTATION & SAFETY PLAN', controlPrefix: 'NEUGCC-CRS-2026', icon: 'alert-triangle', iconBg: 'bg-amber-50 text-amber-600' },
-      { id: 'exit-interview-clearance', title: 'Exit Interview & Clearance', desc: 'Exit counseling verification for graduating students.', previewHeading: 'NEU-GCC Exit Counseling & Clearance Verification Slip', docTitle: 'EXIT COUNSELING & CLEARANCE CERTIFICATE', controlPrefix: 'NEUGCC-EXC-2026', icon: 'badge-check', iconBg: 'bg-teal-50 text-teal-600' },
     ];
+
     let selectedFormId = 'counseling-call-slip';
-    let activeFormContext = { studentName: '[Student Name]', studentId: '[Student ID]', programYear: '[Program / Year]', facultyName: 'THE CONCERNED FACULTY / PROFESSOR', controlNo: '' };
+    let activeFormContext = { studentName: '[Student Name]', studentId: '[Student ID]', programYear: '[Program / Year]', facultyName: 'Referring Faculty / College Dean', controlNo: '' };
     const formsGridContainer = document.getElementById('forms-grid-container');
     const docPreviewHeading = document.getElementById('doc-preview-heading');
     const printableDocumentArea = document.getElementById('printable-document-area');
 
     function renderFormCards() {
       if (!formsGridContainer) return;
-      formsGridContainer.innerHTML = OFFICIAL_FORMS.map((f) => `<button type="button" onclick="selectOfficialForm('${f.id}')" class="text-left p-4 rounded-2xl bg-white transition cursor-pointer flex flex-col justify-between ${f.id === selectedFormId ? 'border-[1.5px] border-[#136F42] ring-2 ring-emerald-500/10 shadow-xs' : 'border border-slate-200/80 hover:border-slate-300 shadow-2xs'}"><div><div class="w-8 h-8 rounded-lg ${f.iconBg} flex items-center justify-center mb-3"><i data-lucide="${f.icon}" class="w-4 h-4"></i></div><h3 class="text-xs font-bold text-slate-900">${f.title}</h3><p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${f.desc}</p></div></button>`).join('');
+      formsGridContainer.innerHTML = OFFICIAL_FORMS.map((f) => `
+        <button type="button" onclick="selectOfficialForm('${f.id}')" class="text-left p-4 rounded-2xl bg-white transition cursor-pointer flex flex-col justify-between ${f.id === selectedFormId ? 'border-[1.5px] border-[#136F42] ring-2 ring-emerald-500/10 shadow-xs' : 'border border-slate-200/80 hover:border-slate-300 shadow-2xs'}">
+          <div>
+            <div class="w-8 h-8 rounded-lg ${f.iconBg} flex items-center justify-center mb-3"><i data-lucide="${f.icon}" class="w-4 h-4"></i></div>
+            <h3 class="text-xs font-bold text-slate-900">${f.title}</h3>
+            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${f.desc}</p>
+          </div>
+        </button>`).join('');
       if (window.lucide) lucide.createIcons();
     }
 
     function buildOfficialDocumentMarkup(formId) {
       const m = OFFICIAL_FORMS.find((f) => f.id === formId) || OFFICIAL_FORMS[0];
-      const hdr = `<div class="text-center pb-4 border-b border-slate-200"><div class="text-xs sm:text-sm font-extrabold tracking-wide text-slate-900 uppercase">NEW ERA UNIVERSITY</div><div class="text-xs font-bold text-[#136F42] mt-0.5">Guidance and Counseling Center</div><div class="text-[10px] text-slate-400 mt-0.5">Main Campus, Quezon City, Philippines</div><div class="text-xs sm:text-sm font-extrabold tracking-wide text-slate-900 uppercase mt-4">${m.docTitle}</div></div><div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 py-3.5"><div><span class="font-bold text-slate-800">Date:</span> December 16, 2026</div><div><span class="font-bold text-slate-800">Control No.:</span> <span class="font-mono">${activeFormContext.controlNo || m.controlPrefix}</span></div></div>`;
-      const ftr = `<div class="mt-8 pt-4 flex flex-wrap items-end justify-between gap-4"><div><div class="text-[11px] font-extrabold text-slate-900 uppercase">GUIDANCE AND COUNSELING CENTER</div><div class="text-[10px] text-slate-500 mt-0.5">Guidance Counselor</div></div><div class="text-[10px] text-slate-400">Digitally Verified &bull; NEU-GCC Counselor Portal</div></div>`;
-      if (formId === 'referral-feedback') return `${hdr}<div class="space-y-3.5 text-xs text-slate-700 leading-relaxed mt-1"><div class="font-bold text-slate-900 uppercase">TO: <span class="underline decoration-dotted underline-offset-4">${activeFormContext.facultyName}</span></div><p>This acknowledges your referral of <span class="font-bold underline decoration-dotted">${activeFormContext.studentName}</span> (${activeFormContext.studentId}, ${activeFormContext.programYear}) to NEU-GCC.</p><div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-1.5 text-[11px]"><div>&#9745; Student has reported for initial intake and counseling session.</div><div>&#9744; Student is scheduled for ongoing follow-up guidance sessions.</div></div></div>${ftr}`;
-      if (formId === 'monthly-accomplishment') return `${hdr}<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center mt-2"><div class="border border-slate-200 rounded-xl p-3"><div class="text-base font-extrabold text-slate-900">${savedSoapRecords.length}</div><div class="text-[10px] text-slate-500 mt-0.5">SOAP Logged</div></div><div class="border border-slate-200 rounded-xl p-3"><div class="text-base font-extrabold text-slate-900">${appointmentsList.length}</div><div class="text-[10px] text-slate-500 mt-0.5">Appointments</div></div><div class="border border-slate-200 rounded-xl p-3"><div class="text-base font-extrabold text-slate-900">${facultyReferralsList.length}</div><div class="text-[10px] text-slate-500 mt-0.5">Referrals</div></div><div class="border border-slate-200 rounded-xl p-3"><div class="text-base font-extrabold text-slate-900">${queueClients.length}</div><div class="text-[10px] text-slate-500 mt-0.5">Active Queue</div></div></div>${ftr}`;
-      return `${hdr}<div class="space-y-3.5 text-xs text-slate-700 leading-relaxed mt-1"><div class="font-bold text-slate-900 uppercase">TO THE CONCERNED FACULTY / PROFESSOR:</div><p>This certifies that <span class="font-bold underline decoration-dotted">${activeFormContext.studentName}</span> (${activeFormContext.studentId}, ${activeFormContext.programYear}) appeared at NEU-GCC for a scheduled guidance session. Kindly excuse the student from class during the stated period.</p></div>${ftr}`;
+      const todayStr = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      const activeName = (document.getElementById('sidebar-profile-name')?.textContent || 'GUIDANCE AND COUNSELING CENTER').trim().toUpperCase();
+      const counselorDisplay = activeName.includes('GUIDANCE AND COUNSEL') ? 'GUIDANCE AND COUNSELING CENTER' : activeName;
+      const counselorRole = (document.getElementById('sidebar-profile-role')?.textContent || 'Guidance Counselor').trim();
+
+      const lineInput = (placeholder = '', width = 'flex-1') =>
+        `<input type="text" placeholder="${placeholder}" class="${width} border-b border-slate-800 bg-transparent px-1 py-0.5 text-xs text-slate-900 focus:outline-none focus:bg-emerald-50/40" />`;
+
+      const hdr = (showControl = true) => `
+        <div class="text-center pb-3 border-b border-slate-200">
+          <div class="text-xs sm:text-sm font-extrabold tracking-wide text-slate-900 uppercase">NEW ERA UNIVERSITY</div>
+          <div class="text-xs font-bold text-[#136F42] mt-0.5">Guidance and Counseling Center</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">Main Campus, Quezon City, Philippines</div>
+          <div class="text-xs sm:text-sm font-extrabold tracking-wide text-slate-900 uppercase mt-3 leading-snug">${m.docTitle}</div>
+        </div>
+        ${showControl ? `
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 py-3">
+          <div><span class="font-bold text-slate-800">Date:</span> <span contenteditable="true" class="outline-none">${todayStr}</span></div>
+          <div><span class="font-bold text-slate-800">Control No.:</span> <span contenteditable="true" class="font-mono outline-none">${activeFormContext.controlNo || m.controlPrefix}</span></div>
+        </div>` : ''}`;
+
+      const ftr = (roleOverride = '') => `
+        <div class="mt-8 pt-4 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div class="text-[11px] font-extrabold text-slate-900 uppercase">${counselorDisplay}</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">${roleOverride || counselorRole}</div>
+          </div>
+          <div class="text-[10px] text-slate-400">Digitally Verified &bull; NEU-GCC Counselor Portal</div>
+        </div>`;
+
+      // 1. COUNSELING ATTENDANCE & CALL SLIP
+      if (formId === 'counseling-call-slip') {
+        return `${hdr(true)}
+        <div class="space-y-3.5 text-xs text-slate-700 leading-relaxed mt-1">
+          <div class="font-bold text-slate-900 uppercase">TO THE CONCERNED FACULTY / PROFESSOR:</div>
+          <p>This is to respectfully certify that <span contenteditable="true" class="font-bold underline decoration-dotted outline-none">${activeFormContext.studentName}</span> (Student ID: <span contenteditable="true" class="font-bold underline decoration-dotted outline-none">${activeFormContext.studentId}</span>, <span contenteditable="true" class="font-bold underline decoration-dotted outline-none">${activeFormContext.programYear}</span>) appeared at the NEU-Guidance and Counseling Center for a scheduled guidance/counseling session.</p>
+          <p>Kindly excuse the student from class during the stated period and extend consideration for any missed quiz or classroom activity in accordance with University Student Handbook provisions.</p>
+        </div>${ftr('Guidance Counselor')}`;
+      }
+
+      // 2. FACULTY REFERRAL FEEDBACK SLIP
+      if (formId === 'referral-feedback') {
+        return `${hdr(false)}
+        <div class="space-y-1.5 text-xs text-slate-800 mt-4">
+          <div><span class="font-bold">To:</span> <span contenteditable="true" class="outline-none">${activeFormContext.facultyName}</span></div>
+          <div><span class="font-bold">From:</span> ${counselorDisplay}</div>
+          <div><span class="font-bold">Date:</span> <span contenteditable="true" class="outline-none">${todayStr}</span></div>
+          <div><span class="font-bold">Referred Student:</span> <span contenteditable="true" class="outline-none">${activeFormContext.studentName} (${activeFormContext.studentId})</span></div>
+        </div>
+        <div class="mt-4 border border-slate-200 rounded-xl p-4 space-y-2.5 text-xs text-slate-700">
+          <div class="font-bold text-slate-900">Status of Referral Action:</div>
+          <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" checked class="mt-0.5 accent-[#136F42]" /><span>Student was contacted and attended an intake/counseling session on ${todayStr}.</span></label>
+          <label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" checked class="mt-0.5 accent-[#136F42]" /><span>Ongoing academic &amp; emotional support monitoring is in place.</span></label>
+          <p class="text-[11px] italic text-slate-500 pt-1">Note: In compliance with RA 9258 (Guidance and Counseling Act of 2004), specific personal disclosures remain strictly confidential unless written student consent is obtained.</p>
+        </div>
+        <div class="mt-8 pt-4">
+          <div class="text-[11px] font-extrabold text-slate-900 uppercase">${counselorDisplay}</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Guidance Counselor, NEU-GCC</div>
+        </div>`;
+      }
+
+      // 3. INFORMED ASSENT FOR PSYCHOTHERAPY AND PSYCHOLOGICAL ASSESSMENT
+      if (formId === 'informed-assent') {
+        return `${hdr(false)}
+        <div class="space-y-2 text-[11px] text-slate-800 mt-3 border-b border-slate-300 pb-3">
+          <div class="flex items-center gap-2"><span class="font-bold shrink-0">Student Name:</span>${lineInput()}</div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1 w-24"><span class="font-bold">Age:</span>${lineInput()}</div>
+            <div class="flex items-center gap-1 w-24"><span class="font-bold">Sex:</span>${lineInput()}</div>
+            <div class="flex items-center gap-1 flex-1"><span class="font-bold">Date:</span><input type="text" value="${todayStr}" class="flex-1 border-b border-slate-800 bg-transparent px-1 py-0.5 text-xs focus:outline-none" /></div>
+          </div>
+          <div class="flex items-center gap-2"><span class="font-bold shrink-0">Grade/Yr/Course/Program:</span>${lineInput()}</div>
+        </div>
+        <div class="space-y-2.5 text-[11px] text-slate-700 leading-relaxed mt-3">
+          <div><div class="font-bold text-slate-900">Purpose of the Sessions</div><p>You are invited to meet with the school counselor/psychologist for counseling, where you will talk about your thoughts, feelings, and experiences, and/or for psychological assessment, where you will answer questions or take tests to understand how you think, feel, and learn.</p></div>
+          <div><div class="font-bold text-slate-900">Procedures</div><p>If you agree to participate:</p><ul class="list-disc pl-5 space-y-0.5"><li>You will attend sessions to discuss your concerns, feelings, or experiences.</li><li>You may be asked to answer questions, complete forms, or take tests.</li><li>Each session usually lasts about <input type="text" value="45-60" class="w-12 text-center border-b border-slate-800 bg-transparent font-semibold focus:outline-none" /> minutes.</li></ul></div>
+          <div><div class="font-bold text-slate-900">Voluntary Participation</div><p>Participation is completely your choice. You may say yes or no. Even if you agree now, you may stop at any time without getting in trouble.</p></div>
+          <div><div class="font-bold text-slate-900">Confidentiality</div><p>Information you share will be kept private, except in the following situations:</p><ul class="list-disc pl-5 space-y-0.5"><li>If you indicate that you might hurt yourself or someone else.</li><li>If someone is hurting you or you are not safe.</li><li>If the school or the law requires disclosure.</li></ul><p class="mt-0.5">In these cases, the counselor/psychologist will inform a trusted adult to help ensure safety.</p></div>
+          <div><div class="font-bold text-slate-900">Possible Risks or Discomfort</div><p>Some questions or activities may make you feel uncomfortable, sad, or worried. You may choose not to answer any question.</p></div>
+          <div><div class="font-bold text-slate-900">Potential Benefits</div><p>Participation may help you better understand your feelings, thoughts, and behavior, and you may receive guidance and support for your concerns.</p></div>
+          <div><div class="font-bold text-slate-900">Access to Support</div><p>You may talk to the school counselor/psychologist at any time for clarifications or additional information about the sessions or assessment.</p></div>
+          <div><div class="font-bold text-slate-900">Consent to Participate</div><p class="mb-1">Please indicate your choice:</p>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> I agree to participate in counseling and/or psychological assessment.</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> I do not want to participate.</label>
+          </div>
+        </div>
+        <div class="mt-5 space-y-2.5 text-[11px] text-slate-800">
+          <div class="flex items-center gap-2 max-w-md"><span class="font-bold shrink-0">Student Name:</span>${lineInput()}</div>
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="flex items-center gap-2 w-64"><span class="font-bold shrink-0">Student Signature:</span>${lineInput()}</div>
+            <div class="flex items-center gap-2 w-48"><span class="font-bold shrink-0">Date:</span><input type="text" value="${todayStr}" class="flex-1 border-b border-slate-800 bg-transparent px-1 text-xs focus:outline-none" /></div>
+          </div>
+          <div class="flex items-center gap-2 max-w-md pt-2"><span class="font-bold shrink-0">University Counselor / University Psychologist Name:</span><input type="text" value="${counselorDisplay}" class="flex-1 border-b border-slate-800 bg-transparent px-1 text-xs font-semibold focus:outline-none" /></div>
+          <div class="flex items-center gap-2 max-w-xs"><span class="font-bold shrink-0">Signature:</span>${lineInput()}</div>
+        </div>`;
+      }
+
+      // 4. PARENT/GUARDIAN INFORMED CONSENT
+      if (formId === 'informed-parental-consent') {
+        return `${hdr(false)}
+        <div class="space-y-2 text-[11px] text-slate-800 mt-3 border-b border-slate-300 pb-3">
+          <div class="flex items-center gap-2"><span class="font-bold shrink-0">Student Name:</span>${lineInput()}</div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1 w-24"><span class="font-bold">Age:</span>${lineInput()}</div>
+            <div class="flex items-center gap-1 w-24"><span class="font-bold">Sex:</span>${lineInput()}</div>
+            <div class="flex items-center gap-1 flex-1"><span class="font-bold">Date:</span><input type="text" value="${todayStr}" class="flex-1 border-b border-slate-800 bg-transparent px-1 py-0.5 text-xs focus:outline-none" /></div>
+          </div>
+          <div class="flex items-center gap-2"><span class="font-bold shrink-0">Grade/Yr/Course/Program:</span>${lineInput()}</div>
+        </div>
+        <div class="space-y-2 text-[11px] text-slate-700 leading-relaxed mt-3">
+          <div><div class="font-bold text-slate-900">Purpose</div><p>Your child is being invited to participate in <strong>counseling (psychotherapy) and/or psychological assessment</strong>. The goal is to help understand your child's thoughts, emotions, and behaviors, and to provide support and guidance.</p></div>
+          <div><div class="font-bold text-slate-900">Procedures</div><ul class="list-disc pl-5 space-y-0.5"><li>Your child may attend counseling sessions with the school psychologist/counselor.</li><li>Your child may be asked to answer questions, complete forms, or take psychological tests.</li><li>Sessions will usually last about <input type="text" value="45-60" class="w-12 text-center border-b border-slate-800 bg-transparent font-semibold focus:outline-none" /> minutes and may occur weekly or as needed.</li></ul></div>
+          <div><div class="font-bold text-slate-900">Voluntary Participation</div><ul class="list-disc pl-5 space-y-0.5"><li>Participation is <strong>completely voluntary</strong>.</li><li>You and your child may <strong>withdraw at any time</strong> without penalty.</li><li>Your child may choose to <strong>refuse any activity or question</strong> during the sessions.</li></ul></div>
+          <div><div class="font-bold text-slate-900">Confidentiality</div><ul class="list-disc pl-5 space-y-0.5"><li>Information shared during counseling or assessment is <strong>kept private</strong>.</li><li>Exceptions where confidentiality may be broken include:<ul class="list-disc pl-5"><li>Risk of <strong>harm to self or others</strong></li><li><strong>Abuse or neglect</strong></li><li>Situations required by <strong>school policy or law</strong></li></ul></li><li>In such cases, the psychologist/counselor will inform appropriate adults to ensure safety.</li></ul></div>
+          <div><div class="font-bold text-slate-900">Risks</div><ul class="list-disc pl-5 space-y-0.5"><li>Some topics may make your child feel <strong>uncomfortable, sad, or anxious</strong>.</li><li>Participation may involve <strong>reflecting on personal experiences</strong> that could temporarily cause emotional discomfort.</li></ul></div>
+          <div><div class="font-bold text-slate-900">Benefits</div><ul class="list-disc pl-5 space-y-0.5"><li>Better understanding of your child's <strong>emotional, behavioral, and learning patterns</strong>.</li><li>Access to <strong>appropriate support or interventions</strong> based on assessment results.</li></ul></div>
+          <div><div class="font-bold text-slate-900">Clarifications</div><p>You may ask the school psychologist/counselor any questions at any time regarding the sessions, assessments, or your child's participation.</p></div>
+          <div><div class="font-bold text-slate-900">Consent</div><p class="mb-1">I have read and understood the information above. I understand the purpose, procedures, risks, benefits, and confidentiality policies. I voluntarily give my <strong>consent for my child to participate</strong> in counseling and/or psychological assessment.</p>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> I give my consent</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> I do not give my consent</label>
+          </div>
+        </div>
+        <div class="mt-4 space-y-2 text-[11px] text-slate-800">
+          <div class="flex items-center gap-2 max-w-md"><span class="font-bold shrink-0">Parent/Guardian Name:</span>${lineInput()}</div>
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="flex items-center gap-2 w-56"><span class="font-bold shrink-0">Signature:</span>${lineInput()}</div>
+            <div class="flex items-center gap-2 flex-1 max-w-xs"><span class="font-bold shrink-0">Relationship to Student:</span>${lineInput()}</div>
+          </div>
+          <div class="flex items-center gap-2 w-56"><span class="font-bold shrink-0">Date:</span><input type="text" value="${todayStr}" class="flex-1 border-b border-slate-800 bg-transparent px-1 text-xs focus:outline-none" /></div>
+          <div class="flex items-center gap-2 max-w-md pt-2"><span class="font-bold shrink-0">University Counselor / Psychologist Name:</span><input type="text" value="${counselorDisplay}" class="flex-1 border-b border-slate-800 bg-transparent px-1 text-xs font-semibold focus:outline-none" /></div>
+          <div class="flex items-center gap-2 max-w-xs"><span class="font-bold shrink-0">Signature:</span>${lineInput()}</div>
+        </div>`;
+      }
+
+      // 5. OFFICIAL COUNSELOR REFERRAL FORM (FILLABLE)
+      if (formId === 'counselor-referral-form') {
+        return `${hdr(false)}
+        <div class="mt-3 text-[11px] text-slate-800 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+            <span class="font-bold italic">Urgency Level:</span>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" /> <span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> High (Immediate)</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" /> <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Moderate (Within 2-3 days)</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" /> <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> Low (Within a week)</label>
+          </div>
+          <div class="bg-[#0B1120] text-white font-bold px-2.5 py-1 text-[11px]">Part I. Student Information</div>
+          <div class="space-y-1.5 px-0.5">
+            <div class="flex flex-wrap gap-3">
+              <div class="flex items-center gap-1 flex-1 min-w-[200px]"><span class="font-semibold shrink-0">Name:</span>${lineInput()}</div>
+              <div class="flex items-center gap-1 w-36"><span class="font-semibold shrink-0">Grade/Year Level:</span>${lineInput()}</div>
+              <div class="flex items-center gap-1 w-40"><span class="font-semibold shrink-0">Section/ Course:</span>${lineInput()}</div>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <div class="flex items-center gap-1 w-20"><span class="font-semibold">Age:</span>${lineInput()}</div>
+              <div class="flex items-center gap-1 w-20"><span class="font-semibold">Sex:</span>${lineInput()}</div>
+              <div class="flex items-center gap-1 w-44"><span class="font-semibold shrink-0">Contact Number:</span>${lineInput()}</div>
+              <div class="flex items-center gap-1 flex-1"><span class="font-semibold shrink-0">Institutional Email Add:</span>${lineInput()}</div>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <div class="flex items-center gap-1 flex-1"><span class="font-semibold shrink-0">Parent/ Guardian:</span>${lineInput()}</div>
+              <div class="flex items-center gap-1 w-56"><span class="font-semibold shrink-0">Contact Number:</span>${lineInput()}</div>
+            </div>
+          </div>
+
+          <div class="bg-[#0B1120] text-white font-bold px-2.5 py-1 text-[11px]">Part II. Referral Information</div>
+          <div class="font-bold italic text-[10.5px]">Reasons for Referring to Psychologist:</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10.5px]">
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> Needs Psychological Assessment</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> Needs Specialized Mental Health Intervention</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> Possible Emotional/Behavioral Disorder</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> Risk Concerns <em>(e.g., self-harm, severe distress)</em></label>
+            <label class="flex items-center gap-1.5 sm:col-span-2"><input type="checkbox" /> others ${lineInput('', 'w-56')}</label>
+          </div>
+          <div class="font-bold text-[10.5px] pt-1">Assessment result:</div>
+          <table class="w-full border-collapse border border-slate-800 text-[10.5px]">
+            <thead><tr class="bg-slate-50"><th class="border border-slate-800 px-2 py-1 text-center">Name of Test</th><th class="border border-slate-800 px-2 py-1 text-center w-32">Date of Exam</th><th class="border border-slate-800 px-2 py-1 text-center">Result</th></tr></thead>
+            <tbody>
+              ${[1,2,3,4].map(() => `<tr><td class="border border-slate-800 p-0.5"><input type="text" class="w-full px-1.5 py-0.5 bg-transparent outline-none" /></td><td class="border border-slate-800 p-0.5"><input type="text" class="w-full px-1.5 py-0.5 bg-transparent outline-none" /></td><td class="border border-slate-800 p-0.5"><input type="text" class="w-full px-1.5 py-0.5 bg-transparent outline-none" /></td></tr>`).join('')}
+            </tbody>
+          </table>
+          <div class="font-bold text-[10.5px] pt-1">Referral Concerns <em class="font-normal">(check all that apply)</em></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1 text-[10.5px]">
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> A - Absences</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> D - Personal / Home Problems</label>
+            <label class="flex items-start gap-1.5"><input type="checkbox" class="mt-0.5" /> G - Consistent Neglect of School Work (Lack of Motivation)</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> B - Academic Deficiency</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> E - Anti-Social Behavior</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> Others: ${lineInput('', 'flex-1')}</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> C - Disruptive Behavior</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> F - Self-harm</label>
+          </div>
+
+          <div class="bg-[#0B1120] text-white font-bold px-2.5 py-1 text-[11px]">Part III. Interventions Already Provided by Guidance Office</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[10.5px]">
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> Initial Interview</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> Parent/Guardian Conference</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> Individual Counseling</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> Coordination with Instructor/Class Adviser</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" /> Group Counseling</label>
+          </div>
+
+          <div class="bg-[#0B1120] text-white font-bold px-2.5 py-1 text-[11px]">Part IV. Appointment Details</div>
+          <div class="space-y-1.5 text-[10.5px]">
+            <div class="flex flex-wrap gap-3">
+              <div class="flex items-center gap-1 flex-1"><span class="font-semibold shrink-0">Initial Assessment Schedule:</span>${lineInput()}</div>
+              <div class="flex items-center gap-1 w-28"><span class="font-semibold shrink-0">Time:</span>${lineInput()}</div>
+              <div class="flex items-center gap-1 w-36"><span class="font-semibold shrink-0">Location:</span>${lineInput()}</div>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <div class="flex items-center gap-1 flex-1"><span class="font-semibold shrink-0">Counselor Assigned:</span><input type="text" value="${counselorDisplay}" class="flex-1 border-b border-slate-800 bg-transparent px-1 font-semibold outline-none" /></div>
+              <div class="flex items-center gap-1 flex-1"><span class="font-semibold shrink-0">Attending Psychologist:</span>${lineInput()}</div>
+            </div>
+          </div>
+
+          <table class="w-full border-collapse border border-slate-800 text-[10.5px] mt-3">
+            <tr>
+              <td class="border border-slate-800 px-2 py-1.5 w-1/2"><strong>Prepared by:</strong> <input type="text" value="${counselorDisplay}" class="w-44 bg-transparent outline-none font-semibold" /></td>
+              <td class="border border-slate-800 px-2 py-1.5 w-1/2"><strong>Noted by:</strong> <input type="text" class="w-44 bg-transparent outline-none" /></td>
+            </tr>
+            <tr>
+              <td class="border border-slate-800 px-2 py-1.5"><strong>Date endorsed:</strong> <input type="text" value="${todayStr}" class="w-36 bg-transparent outline-none" /></td>
+              <td class="border border-slate-800 px-2 py-1.5"><strong>Signature:</strong></td>
+            </tr>
+          </table>
+        </div>`;
+      }
+
+      // 6. EXTERNAL CLINICAL REFERRAL & ENDORSEMENT FORM
+      if (formId === 'external-clinical-referral') {
+        return `${hdr(true)}
+        <div class="bg-rose-50 border border-rose-200 text-rose-700 font-bold text-[10px] px-3 py-1.5 rounded-lg uppercase tracking-wide">
+          Strictly Confidential — For Receiving Specialist Only (RA 9258, RA 10173 &amp; RA 11036)
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-700 mt-3 pb-3 border-b border-slate-200">
+          <div><span class="font-bold text-slate-900">Referred To:</span> <span contenteditable="true" class="underline decoration-dotted outline-none">[Dr. / Specialist Name, RPsy / MD]</span></div>
+          <div><span class="font-bold text-slate-900">Specialty:</span> <span contenteditable="true" class="underline decoration-dotted outline-none">[Registered Psychologist / Psychiatrist]</span></div>
+          <div><span class="font-bold text-slate-900">Clinic / Hospital:</span> <span contenteditable="true" class="underline decoration-dotted outline-none">[Hospital / Clinic Name &amp; Address]</span></div>
+          <div><span class="font-bold text-slate-900">Urgency Level:</span> <span contenteditable="true" class="underline decoration-dotted outline-none">[Routine / Priority / Urgent]</span></div>
+        </div>
+        <div class="space-y-3 text-[11px] text-slate-700 mt-3">
+          <div>
+            <div class="font-bold text-slate-900 uppercase">I. Client Identifying Information</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 mt-1">
+              <div><span class="font-semibold">Student Name:</span> <span contenteditable="true" class="underline decoration-dotted outline-none">${activeFormContext.studentName}</span></div>
+              <div><span class="font-semibold">Student ID:</span> <span contenteditable="true" class="underline decoration-dotted outline-none">${activeFormContext.studentId}</span></div>
+              <div><span class="font-semibold">College / Program:</span> <span contenteditable="true" class="underline decoration-dotted outline-none">${activeFormContext.programYear}</span></div>
+              <div><span class="font-semibold">Age / Sex:</span> <span contenteditable="true" class="underline decoration-dotted outline-none">[Age / Sex]</span></div>
+              <div class="sm:col-span-2"><span class="font-semibold">Parent / Emergency Guardian:</span> <span contenteditable="true" class="underline decoration-dotted outline-none">[Guardian Name &amp; Contact No.]</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="font-bold text-slate-900 uppercase">II. Reason for Referral &amp; Objective Observations (Non-Diagnostic)</div>
+            <textarea rows="3" placeholder="[Describe presenting concerns, duration, functional/academic impact, and initial guidance interventions provided. Note: RGC provides behavioral/counseling observations only; formal clinical diagnosis is deferred to the receiving specialist.]" class="w-full mt-1 border border-slate-300 rounded-lg p-2.5 text-[11px] bg-slate-50/50 focus:outline-none focus:border-[#136F42]"></textarea>
+          </div>
+          <div>
+            <div class="font-bold text-slate-900 uppercase">III. Informed Consent to Refer &amp; Exchange Clinical Feedback (RA 10173)</div>
+            <p class="mt-0.5 text-[10.5px]">I voluntarily consent to this referral by NEU-GCC to the above-named specialist and authorize a limited exchange of clinical recommendations (e.g., fitness for academic load, accommodations, or safety precautions) back to NEU-GCC solely for my academic and wellness support.</p>
+            <div class="grid grid-cols-2 gap-6 pt-6 text-[10px] font-bold text-slate-800">
+              <div class="border-t border-slate-800 pt-1">Student Signature over Printed Name</div>
+              <div class="border-t border-slate-800 pt-1">Parent/Guardian Signature (if Minor)</div>
+            </div>
+          </div>
+          <div class="border border-dashed border-slate-300 rounded-xl p-3 space-y-1.5 bg-slate-50/40">
+            <div class="font-bold text-slate-900 uppercase text-[10.5px]">IV. Return Clinical Feedback Slip (To be accomplished by RPsy / Psychiatrist)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[10.5px]">
+              <label class="flex items-center gap-1.5"><input type="checkbox" /> Evaluated on: ${lineInput('', 'w-24')}</label>
+              <label class="flex items-center gap-1.5"><input type="checkbox" /> Recommended for ongoing psychotherapy / medical management</label>
+              <label class="flex items-center gap-1.5"><input type="checkbox" /> Fit to continue regular classes</label>
+              <label class="flex items-center gap-1.5"><input type="checkbox" /> Recommended for reduced academic load / medical LOA</label>
+            </div>
+            <div class="pt-1 text-[10.5px]"><span class="font-semibold">Campus Support Recommendations:</span> <span contenteditable="true" class="underline decoration-dotted outline-none">[Specialist remarks / license no. &amp; signature]</span></div>
+          </div>
+        </div>
+        <div class="mt-6 pt-3">
+          <div class="text-[11px] font-extrabold text-slate-900 uppercase">${counselorDisplay}</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Registered Guidance Counselor, NEU-GCC</div>
+        </div>`;
+      }
+
+      // 7. AUTHORIZATION FOR RELEASE OF CONFIDENTIAL INFORMATION (ROI)
+      if (formId === 'release-of-information') {
+        return `${hdr(true)}
+        <div class="space-y-3 text-xs text-slate-700 leading-relaxed mt-1">
+          <p class="text-[10.5px] italic text-slate-500">Executed pursuant to Sec. 28 of RA 9258 (Guidance and Counseling Act of 2004) and RA 10173 (Data Privacy Act of 2012).</p>
+          <p>I, <span contenteditable="true" class="font-bold underline decoration-dotted outline-none">${activeFormContext.studentName}</span> (Student ID: <span contenteditable="true" class="font-bold underline decoration-dotted outline-none">${activeFormContext.studentId}</span>, <span contenteditable="true" class="font-bold underline decoration-dotted outline-none">${activeFormContext.programYear}</span>), hereby voluntarily authorize the <strong>NEU-Guidance and Counseling Center (NEU-GCC)</strong> to release/disclose specific information described below:</p>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-[11px]">
+            <div><span class="font-bold text-slate-900">Authorized Recipient (Name / Office / Relationship):</span> <span contenteditable="true" class="underline decoration-dotted outline-none">[e.g., Parent / College Dean / Receiving Clinician]</span></div>
+            <div><span class="font-bold text-slate-900">Specific Information to be Disclosed:</span> <span contenteditable="true" class="underline decoration-dotted outline-none">[e.g., Attendance verification, Psychological Test Summary, or Fitness-to-Study Recommendation — excluding raw counseling verbatim notes]</span></div>
+            <div><span class="font-bold text-slate-900">Specific Purpose of Disclosure:</span> <span contenteditable="true" class="underline decoration-dotted outline-none">[e.g., Academic accommodation / Parental coordination / Clinical continuity of care]</span></div>
+            <div><span class="font-bold text-slate-900">Validity Period:</span> Valid for <span contenteditable="true" class="underline decoration-dotted outline-none">[30 / 60 / 90 days]</span> from ${todayStr}, unless revoked earlier in writing.</div>
+          </div>
+          <p class="text-[10.5px] text-slate-500">I understand that my guidance records are protected by privileged communication and that refusing to sign this waiver will not affect my right to receive counseling services at NEU-GCC.</p>
+          <div class="grid grid-cols-2 gap-6 pt-8 text-[10.5px] font-bold text-slate-800">
+            <div class="border-t border-slate-800 pt-1">Student Signature &amp; Date</div>
+            <div class="border-t border-slate-800 pt-1">Parent / Legal Guardian (if under 18)</div>
+          </div>
+        </div>
+        <div class="mt-8 pt-3">
+          <div class="text-[11px] font-extrabold text-slate-900 uppercase">${counselorDisplay}</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Witnessing Guidance Counselor, NEU-GCC</div>
+        </div>`;
+      }
+
+      // 8. MONTHLY ACCOMPLISHMENT REPORT
+      return `${hdr(true)}
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center mt-2">
+        <div class="border border-slate-200 rounded-xl p-3"><div class="text-base font-extrabold text-slate-900">${savedSoapRecords.length}</div><div class="text-[10px] text-slate-500 mt-0.5">SOAP Logged</div></div>
+        <div class="border border-slate-200 rounded-xl p-3"><div class="text-base font-extrabold text-slate-900">${appointmentsList.length}</div><div class="text-[10px] text-slate-500 mt-0.5">Appointments</div></div>
+        <div class="border border-slate-200 rounded-xl p-3"><div class="text-base font-extrabold text-slate-900">${facultyReferralsList.length}</div><div class="text-[10px] text-slate-500 mt-0.5">Referrals</div></div>
+        <div class="border border-slate-200 rounded-xl p-3"><div class="text-base font-extrabold text-slate-900">${queueClients.length}</div><div class="text-[10px] text-slate-500 mt-0.5">Active Queue</div></div>
+      </div>${ftr('Guidance Counselor')}`;
     }
 
-    function renderDocumentPreview() { const m = OFFICIAL_FORMS.find((f) => f.id === selectedFormId) || OFFICIAL_FORMS[0]; if (docPreviewHeading) docPreviewHeading.textContent = m.previewHeading; if (printableDocumentArea) printableDocumentArea.innerHTML = buildOfficialDocumentMarkup(selectedFormId); }
-    window.selectOfficialForm = function (id) { selectedFormId = id; activeFormContext.controlNo = ''; renderFormCards(); renderDocumentPreview(); };
-    window.printOfficialForm = function () {
-      if (!printableDocumentArea) return;
-      const w = window.open('', '_blank', 'width=850,height=700'); if (!w) { window.print(); return; }
-      w.document.write(`<!DOCTYPE html><html><head><title>NEU-GCC Official Form</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="p-8 bg-white text-slate-900 font-sans"><div class="max-w-3xl mx-auto border border-slate-300 rounded-xl p-8">${printableDocumentArea.innerHTML}</div><script>setTimeout(()=>window.print(),400);<\/script></body></html>`);
-      w.document.close();
+    function renderDocumentPreview() {
+      const m = OFFICIAL_FORMS.find((f) => f.id === selectedFormId) || OFFICIAL_FORMS[0];
+      if (docPreviewHeading) docPreviewHeading.textContent = m.previewHeading;
+      if (printableDocumentArea) printableDocumentArea.innerHTML = buildOfficialDocumentMarkup(selectedFormId);
+    }
+
+    window.selectOfficialForm = function (id) {
+      selectedFormId = id;
+      activeFormContext.controlNo = '';
+      renderFormCards();
+      renderDocumentPreview();
     };
 
-    renderQueue(); renderAppointments(); renderReferrals(); renderFormCards(); renderDocumentPreview();
+    window.printOfficialForm = function () {
+      if (!printableDocumentArea) return;
+      // Kopyahin ang kasalukuyang values ng inputs at checkboxes para lumabas sa print/PDF
+      const clone = printableDocumentArea.cloneNode(true);
+      const origInputs = printableDocumentArea.querySelectorAll('input, textarea');
+      const cloneInputs = clone.querySelectorAll('input, textarea');
+      origInputs.forEach((el, idx) => {
+        if (el.type === 'checkbox') {
+          if (el.checked) cloneInputs[idx].setAttribute('checked', 'checked');
+          else cloneInputs[idx].removeAttribute('checked');
+        } else if (el.tagName === 'TEXTAREA') {
+          cloneInputs[idx].textContent = el.value;
+        } else {
+          cloneInputs[idx].setAttribute('value', el.value);
+        }
+      });
+
+      const w = window.open('', '_blank', 'width=850,height=1100');
+      if (!w) { window.print(); return; }
+      w.document.write(`<!DOCTYPE html><html><head><title>NEU-GCC Official Form</title>
+        <script src="https://cdn.tailwindcss.com"><\/script>
+        <style>
+          @page { size: 8.5in 13in portrait; margin: 0.55in 0.6in; }
+          @media print {
+            body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+            .print-sheet { border: none !important; box-shadow: none !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
+          }
+          body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: #0F172A; background: #F1F5F9; padding: 24px; }
+          .print-sheet { width: 8.5in; min-height: 13in; margin: 0 auto; background: #fff; padding: 0.55in 0.6in; box-sizing: border-box; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        </style>
+      </head><body>
+        <div class="print-sheet">${clone.innerHTML}</div>
+        <script>setTimeout(() => window.print(), 450);<\/script>
+      </body></html>`);
+      w.document.close();
+    };
 
     // 12. EDIT COUNSELOR DISPLAY PROFILE
     let counselorProfile = { displayName: 'Guidance and Counseling Center', role: 'Guidance Counselor', unit: 'NEU-GCC' };
