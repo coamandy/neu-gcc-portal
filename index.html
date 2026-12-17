@@ -2009,29 +2009,82 @@
       const digits = formattedSN.replace(/\D/g, '');
       if (digits.length !== 10) return;
 
-      try {
-        const res = await fetch(`${LIVE_DUTY_API_URL}?sn=${encodeURIComponent(digits)}`);
-        const data = await res.json();
-        if (!data.found) return;
+      const apiUrl = (typeof LIVE_DUTY_API_URL !== 'undefined') ? LIVE_DUTY_API_URL : '';
+      if (!apiUrl) return;
 
+      try {
+        const res = await fetch(`${apiUrl}?sn=${encodeURIComponent(digits)}`);
+        const data = await res.json();
+        if (!data || !data.found) return;
+
+        // Hanapin ang pinakamalapit na form/modal container
         const scope = containerEl || document;
-        const setField = (selectors, val) => {
-          if (!val) return;
-          for (const sel of selectors) {
-            const el = scope.querySelector(sel);
-            if (el) {
-              el.value = val;
-              el.dispatchEvent(new Event('input', { bubbles: true }));
-              el.dispatchEvent(new Event('change', { bubbles: true }));
-              break;
+
+        const college = String(data.college || '').trim();
+        const year = String(data.year || '').trim();
+        const course = String(data.course || '').trim();
+        const fullName = String(data.fullName || '').trim();
+
+        const yearAndCourse = [year, course].filter(Boolean).join(' - ');
+        const collegeAndProgram = [college, course].filter(Boolean).join(' - ');
+
+        const setInputValue = (el, val) => {
+          if (!el || !val) return;
+          if (el.tagName === 'SELECT') {
+            const target = val.toLowerCase();
+            let matched = false;
+            for (const opt of el.options) {
+              const ot = opt.text.toLowerCase();
+              const ov = opt.value.toLowerCase();
+              if (ov === target || ot === target || ot.includes(target) || target.includes(ot) || target.includes(ov)) {
+                el.value = opt.value;
+                matched = true;
+                break;
+              }
             }
+            if (!matched) {
+              const newOpt = new Option(val, val, true, true);
+              el.add(newOpt);
+            }
+          } else {
+            el.value = val;
           }
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
         };
 
-        setField(['[id*="name" i]', '[name*="name" i]', 'input[placeholder*="full name" i]'], data.fullName);
-        setField(['[id*="college" i]', '[name*="college" i]', 'input[placeholder*="college" i]', 'select[id*="college" i]'], data.college);
-        setField(['[id*="year" i]', '[name*="year" i]', 'input[placeholder*="year" i]', 'select[id*="year" i]'], data.year);
-        setField(['[id*="course" i]', '[name*="course" i]', '[id*="program" i]', '[name*="program" i]', 'input[placeholder*="course" i]', 'input[placeholder*="program" i]'], data.course);
+        const fields = scope.querySelectorAll('input, select, textarea');
+        fields.forEach((el) => {
+          if (el.type === 'hidden' || el.type === 'date' || el.type === 'time') return;
+
+          // Kunin ang label text sa itaas/tabi ng input
+          const labelEl = el.id ? document.querySelector(`label[for="${el.id}"]`) : el.closest('div')?.querySelector('label');
+          const sig = `${labelEl ? labelEl.innerText : ''} ${el.id} ${el.name} ${el.placeholder}`.toLowerCase();
+
+          // 1. Student Name / Full Name
+          if (sig.includes('student full name') || sig.includes('student name') || sig.includes('fullname') || sig.includes('full name') || sig.includes('juan dela cruz') || sig.includes('marco reyes')) {
+            setInputValue(el, fullName);
+          }
+          // 2. College / Program OR College / Department (text input sa Appointments & Referral)
+          else if ((sig.includes('college / program') || sig.includes('college / department') || sig.includes('cics - bsit') || sig.includes('cas - psychology')) && el.tagName !== 'SELECT') {
+            setInputValue(el, collegeAndProgram);
+          }
+          // 3. Year & Course (pinagsamang Year Level + Course sa Walk-In & SOAP)
+          else if (sig.includes('year & course') || sig.includes('year and course') || (sig.includes('year') && sig.includes('course'))) {
+            setInputValue(el, yearAndCourse);
+          }
+          // 4. College dropdown (sa Walk-In & SOAP)
+          else if (sig.includes('college') && el.tagName === 'SELECT') {
+            setInputValue(el, college);
+          }
+          // 5. Fallback para sa hiwalay na Year o Course fields
+          else if (sig.includes('course') || sig.includes('program')) {
+            setInputValue(el, course);
+          }
+          else if (sig.includes('year level') || sig.includes('year')) {
+            setInputValue(el, year);
+          }
+        });
       } catch (e) {
         console.warn('Student lookup failed:', e);
       }
@@ -2063,11 +2116,5 @@
     const _snObserver = new MutationObserver(attachUniformSNInputs);
     _snObserver.observe(document.body, { childList: true, subtree: true });
   </script>
-  <style>
-    html, body {
-      font-size: 16px !important;
-      zoom: 1 !important;
-    }
-  </style>
 </body>
 </html>
