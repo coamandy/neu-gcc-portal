@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Front Desk Queueing System | NEU-Guidance and Counseling Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .cat-btn-active {
+      border-color: #0f766e !important;
+      background-color: #f0fdfa !important;
+      box-shadow: 0 4px 12px -2px rgba(15, 118, 110, 0.14);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-100 selection:text-brand-900 min-h-screen flex flex-col">
+
+  <!-- Top Front Desk Header -->
+  <header class="bg-gradient-to-r from-brand-900 via-brand-800 to-teal-800 text-white border-b border-brand-950/30 sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-8 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-extrabold text-white text-2xl sm:text-3xl lg:text-4xl tracking-tight leading-tight">Welcome to NEU-Guidance and Counseling Center</h1>
+        <div class="flex flex-wrap items-center gap-2 mt-1.5">
+          <span id="kiosk-sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Connecting...
+          </span>
+          <span class="hidden">
+            <span id="counselor-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="counselor-status-label">Counselor On Duty • Available</span>
+          </span>
+          <span class="text-xs text-brand-100 hidden md:inline">• Front Desk Lobby Queueing & Client Registration</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 ml-auto">
+        <div class="text-right">
+          <div id="kiosk-clock" class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums tracking-tight leading-none">08:00:00 AM</div>
+          <div id="kiosk-date" class="text-xs sm:text-sm font-medium text-brand-100 mt-1">New Era University</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Kiosk Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- 2-Column Layout: Queue Registration Form (Left) + Privacy-Safe Live Lobby Monitor (Right) -->
+    <div class="grid lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT: Registration / Ticket Generator Card -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+        
+        <!-- VIEW A: Registration Form -->
+        <div id="form-view">
+          <div class="mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-700">Step 1: Select Client Category</span>
+            <h3 class="text-base font-bold text-slate-900 mt-0.5">Who is visiting the office today?</h3>
+          </div>
+
+          <!-- 4 Category Buttons -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
+            <button type="button" onclick="selectCategory('Student')" id="cat-btn-Student" class="cat-btn cat-btn-active p-3 rounded-xl border-2 border-slate-200 text-left transition hover:border-brand-600">
+              <div class="w-8 h-8 rounded-lg bg-brand-100 text-brand-800 flex items-center justify-center font-bold text-xs mb-2">S</div>
+              <div class="font-bold text-xs text-slate-900">Student</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Enrolled NEU Student</div>
+            </button>
+
+            <button type="button" onclick="selectCategory('Parent / Guardian')" id="cat-btn-Parent / Guardian" class="cat-btn p-3 rounded-xl border-2 border-slate-200 text-left transition hover:border-brand-600">
+              <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center font-bold text-xs mb-2">P</div>
+              <div class="font-bold text-xs text-slate-900">Parent / Guardian</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Family / Representative</div>
+            </button>
+
+            <button type="button" onclick="selectCategory('School Personnel')" id="cat-btn-School Personnel" class="cat-btn p-3 rounded-xl border-2 border-slate-200 text-left transition hover:border-brand-600">
+              <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs mb-2">F</div>
+              <div class="font-bold text-xs text-slate-900">School Personnel</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Faculty / Admin Staff</div>
+            </button>
+
+            <button type="button" onclick="selectCategory('Visitor')" id="cat-btn-Visitor" class="cat-btn p-3 rounded-xl border-2 border-slate-200 text-left transition hover:border-brand-600">
+              <div class="w-8 h-8 rounded-lg bg-slate-200 text-slate-800 flex items-center justify-center font-bold text-xs mb-2">V</div>
+              <div class="font-bold text-xs text-slate-900">Visitor</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Guest / External Agency</div>
+            </button>
+          </div>
+
+          <div class="mb-3 pt-3 border-t border-slate-100">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-700">Step 2: Visitor Information</span>
+          </div>
+
+          <!-- Dynamic Form -->
+          <form id="queue-form" onsubmit="submitQueueTicket(event)" class="space-y-4">
+            
+            <!-- Dynamic Fields Container -->
+            <div id="dynamic-fields" class="space-y-3.5"></div>
+
+            <!-- Purpose / Service Needed -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Purpose of Visit / Service Needed <span class="text-rose-500">*</span></label>
+              <select id="q-service" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600"></select>
+            </div>
+
+            <!-- Counselor to Visit -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                Counselor to Visit <span class="text-rose-500">*</span>
+              </label>
+              <select id="q-counselor" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600">
+                <option value="" disabled selected>Loading on-duty counselors...</option>
+              </select>
+            </div>
+
+            <!-- Specific Details / Brief Note -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Brief Note or Specific Concern <span class="text-slate-400 font-normal">(Optional)</span></label>
+              <input id="q-notes" type="text" placeholder="Enter brief note or concern..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+            </div>
+
+            <!-- Urgency / Priority Level -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Urgency Level</label>
+              <div class="grid grid-cols-3 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="q-priority" value="Routine" checked class="peer sr-only" />
+                  <div class="p-2.5 rounded-xl border border-slate-200 text-center text-xs font-semibold text-slate-600 peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-800 transition">
+                    Standard / Routine
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="q-priority" value="Moderate" class="peer sr-only" />
+                  <div class="p-2.5 rounded-xl border border-slate-200 text-center text-xs font-semibold text-slate-600 peer-checked:border-amber-500 peer-checked:bg-amber-50 peer-checked:text-amber-800 transition">
+                    Priority / Scheduled
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="q-priority" value="Urgent" class="peer sr-only" />
+                  <div class="p-2.5 rounded-xl border border-slate-200 text-center text-xs font-semibold text-slate-600 peer-checked:border-rose-600 peer-checked:bg-rose-50 peer-checked:text-rose-800 transition">
+                    Urgent Support
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Data Privacy Notice -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 leading-relaxed">
+              <strong>Data Privacy Notice (RA 10173 & RA 9258):</strong> Information submitted here is used strictly for NEU-Guidance and Counseling Center reception, triage, and official service documentation.
+            </div>
+
+            <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <span>Get Queue Ticket Number</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- VIEW B: Issued Queue Ticket Receipt -->
+        <div id="ticket-view" class="hidden text-center py-4 space-y-5">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            ✓ Registered in Lobby Queue
+          </div>
+
+          <div class="max-w-sm mx-auto p-6 rounded-2xl bg-slate-900 text-white shadow-md border border-slate-800 space-y-3">
+            <div class="text-[11px] font-bold uppercase tracking-widest text-brand-200">NEU-GCC Queue Ticket</div>
+            <div id="issued-ticket-number" class="text-6xl font-black tracking-tight text-white py-2">S-01</div>
+            <div id="issued-ticket-category" class="inline-block px-3 py-0.5 rounded-full text-xs font-semibold bg-brand-700 text-white">Student</div>
+            <div class="pt-3 border-t border-slate-800 text-xs text-slate-300 space-y-1">
+              <div id="issued-ticket-name" class="font-bold text-white text-sm">Client Name</div>
+              <div id="issued-ticket-details" class="text-slate-400">Program / Affiliation</div>
+              <div id="issued-ticket-service" class="text-brand-200 font-medium pt-1">Purpose of Visit</div>
+              <div id="issued-ticket-counselor" class="text-amber-300 text-[11px] font-semibold">Counselor to Visit: Any Available Counselor</div>
+              <div id="issued-ticket-time" class="text-[11px] text-slate-400 pt-1">Time Logged: 08:00 AM</div>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-600 max-w-md mx-auto">
+            Please remember your <strong>Queue Ticket Number</strong> and take a seat at the waiting lounge. Watch the <strong>Live Lobby Queue Monitor</strong> on the right for your ticket status.
+          </p>
+
+          <div class="pt-2">
+            <button type="button" onclick="resetKioskForm()" class="px-6 py-3 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shadow-xs transition">
+              + Next Client / Register Another Visit
+            </button>
+            <div id="auto-reset-hint" class="text-[11px] text-slate-400 mt-2">Screen will reset for the next visitor in 15 seconds...</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Privacy-Safe Live Lobby Queue Monitor (Queue No. + Status Only) -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+          <div>
+            <h3 class="font-bold text-base text-slate-900">Live Lobby Queue Monitor</h3>
+            <p class="text-xs text-slate-500">Now Serving & Waiting Ticket Numbers</p>
+          </div>
+          <span id="lobby-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-800 border border-brand-200">
+            0 In Queue
+          </span>
+        </div>
+
+        <div id="lobby-monitor-list" class="divide-y divide-slate-200 max-h-[580px] overflow-y-auto">
+          <div class="p-10 text-center text-sm text-slate-500">
+            No queue tickets currently active.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  <section id="gcc-dtr-embed-section" class="max-w-7xl mx-auto px-4 sm:px-6 pb-10">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-sm font-extrabold text-slate-900">NEU-Guidance and Counseling Center DTR</h2>
+        <p class="text-xs text-slate-500">Staff &amp; Counselor Time Record Kiosk</p>
+      </div>
+      <a href="https://script.google.com/macros/s/AKfycbyw9SiBnh9Xicfs1s5I__-5dwGMcfruJk3fUOFg5CBt4IyUtksgesTsX5CNWdTel_h9/exec" target="_blank" rel="noopener" class="text-xs font-bold text-brand-700 hover:underline">Open DTR in New Tab &rarr;</a>
+    </div>
+    <div class="w-full bg-slate-900">
+      <iframe src="https://script.google.com/macros/s/AKfycbyw9SiBnh9Xicfs1s5I__-5dwGMcfruJk3fUOFg5CBt4IyUtksgesTsX5CNWdTel_h9/exec" title="NEU-GCC DTR" class="w-full border-0" style="height: 620px;" loading="lazy" allow="clipboard-write"></iframe>
+    </div>
+  </div>
+</section>
+</main>
+
+  <!-- Firebase Live Cloud Sync Engine -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAv5yjanucRMigN3LOozu_5FnXYB_xEzAU",
+      authDomain: "neu-gcc-counselor-portal.firebaseapp.com",
+      projectId: "neu-gcc-counselor-portal",
+      storageBucket: "neu-gcc-counselor-portal.firebasestorage.app",
+      messagingSenderId: "490256793589",
+      appId: "1:490256793589:web:a658432ef57356b0df2abc",
+      measurementId: "G-28QBQRQ7E7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const sharedStateDocRef = doc(db, "ugco_portal_data", "live_state");
+
+    window.livePortalState = {
+      counselor: {
+        room: 'NEU-GCC Office'
+      },
+      activeCounselors: {},
+      dutyStatus: 'available',
+      queue: []
+    };
+
+    function updateSyncPill(connected) {
+      const pill = document.getElementById('kiosk-sync-pill');
+      if (!pill) return;
+      if (connected) {
+        pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Live Kiosk Connected`;
+      } else {
+        pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200";
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Reconnecting...`;
+      }
+    }
+
+    onSnapshot(sharedStateDocRef, (snapshot) => {
+      updateSyncPill(true);
+      if (snapshot.exists()) {
+        window.livePortalState = snapshot.data();
+        if (typeof window.renderKioskBoard === 'function') {
+          window.renderKioskBoard();
+        }
+      }
+    }, (error) => {
+      console.error("Firestore kiosk sync error:", error);
+      updateSyncPill(false);
+    });
+
+    window.pushNewQueueEntry = async function(newEntry) {
+      try {
+        const snap = await getDoc(sharedStateDocRef);
+        const currentData = snap.exists() ? snap.data() : {};
+        const updatedQueue = Array.isArray(currentData.queue) ? [...currentData.queue, newEntry] : [newEntry];
+
+        await setDoc(sharedStateDocRef, {
+          ...currentData,
+          queue: updatedQueue
+        }, { merge: true });
+      } catch (err) {
+        console.error("Error submitting ticket to Firestore:", err);
+        alert("Unable to connect to the server right now. Please notify the front desk staff.");
+      }
+    };
+  </script>
+
+  <script>
+    let selectedCategory = 'Student';
+    let autoResetTimer = null;
+
+    function formatStudentIdInput(inputEl) {
+      const digitsOnly = (inputEl.value || '').replace(/\D/g, '').slice(0, 10);
+      if (digitsOnly.length <= 7) {
+        inputEl.value = digitsOnly;
+      } else {
+        inputEl.value = `${digitsOnly.slice(0, 2)}-${digitsOnly.slice(2, 7)}-${digitsOnly.slice(7, 10)}`;
+      }
+      const errEl = document.getElementById('student-id-error');
+      if (errEl) errEl.classList.add('hidden');
+    }
+
+    function normalizeAndValidateStudentId(rawValue) {
+      const digitsOnly = (rawValue || '').replace(/\D/g, '');
+      if (digitsOnly.length === 7) {
+        return { valid: true, formatted: digitsOnly };
+      }
+      if (digitsOnly.length === 10) {
+        return {
+          valid: true,
+          formatted: `${digitsOnly.slice(0, 2)}-${digitsOnly.slice(2, 7)}-${digitsOnly.slice(7, 10)}`
+        };
+      }
+      return { valid: false, formatted: rawValue };
+    }
+
+    const CATEGORY_CONFIG = {
+      'Student': {
+        prefix: 'S',
+        services: [
+          'Individual Counseling',
+          'Academic Consultation / Coaching',
+          'Career Guidance & Course Shifting Appraisal',
+          'Psychological Testing & Interpretation',
+          'Graduating Exit Interview & Clearance',
+          'Counseling Call Slip / Excuse Verification'
+        ],
+        fieldsHtml: `
+          <div class="grid sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Student Number <span class="text-rose-500">*</span></label>
+              <input id="f-student-id" oninput="lookupStudentGrf201(this.value)" onblur="lookupStudentGrf201(this.value,true)" type="text" inputmode="numeric" maxlength="12" required oninput="formatStudentIdInput(this)" placeholder="12-34567-890 or 1234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+              <p id="student-id-error" class="hidden text-[11px] font-semibold text-rose-600 mt-1">Please enter a valid 7-digit or 10-digit Student Number.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Student Full Name <span class="text-rose-500">*</span></label>
+              <input id="f-name" type="text" required placeholder="First Name, M.I., Last Name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">College / Program & Year Level <span class="text-rose-500">*</span></label>
+            <input id="f-affiliation" type="text" required placeholder="College / Program & Year Level" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+          </div>
+        `
+      },
+      'Parent / Guardian': {
+        prefix: 'P',
+        services: [
+          'Parent-Counselor Conference',
+          'Student Welfare / Academic Follow-Up',
+          'Parental Consent Submission / Signing',
+          'General Guidance Inquiry'
+        ],
+        fieldsHtml: `
+          <div class="grid sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Parent / Guardian Full Name <span class="text-rose-500">*</span></label>
+              <input id="f-name" type="text" required placeholder="Enter full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Number <span class="text-rose-500">*</span></label>
+              <input id="f-contact" type="text" required placeholder="09XX-XXX-XXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Student's Name & Program / Year <span class="text-rose-500">*</span></label>
+            <input id="f-affiliation" type="text" required placeholder="Student's Name & Program / Year" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+          </div>
+        `
+      },
+      'School Personnel': {
+        prefix: 'F',
+        services: [
+          'Student Referral Submission / Discussion',
+          'Faculty / Adviser Consultation',
+          'Classroom Orientation / Guidance Program Coordination',
+          'Official Document / Clearance Transaction'
+        ],
+        fieldsHtml: `
+          <div class="grid sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Personnel Full Name <span class="text-rose-500">*</span></label>
+              <input id="f-name" type="text" required placeholder="Enter faculty or staff name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Role / Position <span class="text-rose-500">*</span></label>
+              <input id="f-role" type="text" required placeholder="Faculty / Staff / Adviser" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">College / Department / Office <span class="text-rose-500">*</span></label>
+            <input id="f-affiliation" type="text" required placeholder="College / Department / Office" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+          </div>
+        `
+      },
+      'Visitor': {
+        prefix: 'V',
+        services: [
+          'External Agency / Institutional Visit',
+          'Document Delivery / Official Transaction',
+          'Admission / Career Partnership Inquiry',
+          'Scheduled Appointment with Counselor'
+        ],
+        fieldsHtml: `
+          <div class="grid sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Visitor Full Name <span class="text-rose-500">*</span></label>
+              <input id="f-name" type="text" required placeholder="Enter visitor full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Number <span class="text-rose-500">*</span></label>
+              <input id="f-contact" type="text" required placeholder="09XX-XXX-XXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">School / Agency / Organization <span class="text-rose-500">*</span></label>
+            <input id="f-affiliation" type="text" required placeholder="School / Agency / Organization" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+          </div>
+        `
+      }
+    };
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('cat-btn-active'));
+      const activeBtn = document.getElementById(`cat-btn-${cat}`);
+      if (activeBtn) activeBtn.classList.add('cat-btn-active');
+
+      const cfg = CATEGORY_CONFIG[cat];
+      document.getElementById('dynamic-fields').innerHTML = cfg.fieldsHtml;
+
+      const serviceSelect = document.getElementById('q-service');
+      serviceSelect.innerHTML = cfg.services.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+
+    function generateTicketId(prefix) {
+      const existing = (window.livePortalState?.queue || []).filter(q => (q.id || '').startsWith(prefix + '-'));
+      let maxNum = existing.length;
+      existing.forEach(item => {
+        const num = parseInt((item.id || '').split('-')[1], 10);
+        if (!isNaN(num) && num > maxNum) maxNum = num;
+      });
+      return `${prefix}-${String(maxNum + 1).padStart(2, '0')}`;
+    }
+
+    function populateCounselorDropdown() {
+      const select = document.getElementById('q-counselor');
+      if (!select) return;
+
+      const currentVal = select.value;
+      const st = window.livePortalState || {};
+      const activeMap = st.activeCounselors || {};
+
+      const counselorEntries = Object.values(activeMap)
+        .filter(c => c && c.name && c.status !== 'offline' && c.status !== 'Off Duty')
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      if (counselorEntries.length === 0 && st.counselor && st.counselor.name && st.dutyStatus !== 'offline' && st.dutyStatus !== 'Off Duty') {
+        counselorEntries.push({
+          name: st.counselor.name,
+          room: st.counselor.room || 'NEU-GCC Office',
+          college: st.counselor.college || '',
+          status: st.dutyStatus || 'available'
+        });
+      }
+
+      const statusLabels = {
+        available: 'Available',
+        Available: 'Available',
+        session: 'In Session',
+        'In Session': 'In Session',
+        field: 'On Field',
+        'On Field': 'On Field',
+        break: 'On Break',
+        Break: 'On Break'
+      };
+
+      if (counselorEntries.length === 0) {
+        select.innerHTML = `<option value="" disabled selected>Walang naka-login na counselor</option>`;
+        return;
+      }
+
+      select.innerHTML = counselorEntries.map(c => {
+        const statusTag = statusLabels[c.status] || 'On Duty';
+        return `<option value="${c.name}">${c.name} (${statusTag})</option>`;
+      }).join('');
+
+      if ([...select.options].some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    const KIOSK_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxCOR9FKBpSIXy1u23rl0LhketcwHGgN8iAv-ZwkWZ2QdBjAPA2ZV4VdXe8XZ9-OaN9/exec';
+let lastGrfLookupId = '';
+document.addEventListener('DOMContentLoaded',()=>{const el=document.getElementById('f-student-id');if(el&&!el.dataset.grfBound){el.dataset.grfBound='1';el.addEventListener('input',()=>lookupStudentGrf201(el.value));el.addEventListener('blur',()=>lookupStudentGrf201(el.value,true));}});
+async function lookupStudentGrf201(v, force) {
+  const q = (v || '').trim();
+  if (!q || q.toUpperCase().startsWith('TEST-') || q === '0000') return;
+  const digits = q.replace(/\D/g, '');
+  if (digits.length < 10) { lastGrfLookupId = ''; const nm = document.getElementById('f-name'); const af = document.getElementById('f-affiliation'); if (nm) nm.value = ''; if (af) af.value = ''; const std = document.querySelector('input[name="q-priority"][value="Standard"]') || document.querySelectorAll('input[name="q-priority"]')[0]; if (std) std.checked = true; return; }
+  if (q === lastGrfLookupId) return;
+  lastGrfLookupId = q;
+  try {
+    const res = await fetch(KIOSK_APPS_SCRIPT_URL + '?action=searchFiles&q=' + encodeURIComponent(q));
+    const data = await res.json();
+    const list = Array.isArray(data?.results) ? data.results : [];
+    const hit = list.find(r => String(r.studentNo || '').trim() === q || String(r.fileName || '').includes(q));
+    if (hit) {
+      const nm = document.getElementById('f-name');
+      const af = document.getElementById('f-affiliation');
+      const fnRaw = String(hit.fileName || '').replace(/\.[^/.]+$/, '').trim();
+      const star = fnRaw.startsWith('\u2B50');
+      const parts = fnRaw.replace(/^\u2B50+\s*/, '').split('_').map(x => x.trim());
+      if (nm) nm.value = String(hit.fullName || parts[2] || '').trim();
+      if (af) {
+        const yr = parts[0] || String(hit.college || '').trim();
+        const cr = parts[1] || String(hit.course || '').trim();
+        af.value = [yr, cr].filter(Boolean).join(' - ');
+      }
+      if (star) {
+        const u = document.querySelector('input[name="q-priority"][value="Urgent"]') || document.querySelectorAll('input[name="q-priority"]')[1];
+        if (u) u.checked = true;
+      }
+    }
+  } catch (e) { console.error('GRF201 lookup error:', e); }
+}
+async function submitQueueTicket(e) {
+      e.preventDefault();
+      const cfg = CATEGORY_CONFIG[selectedCategory];
+      const nowStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+      const fullName = document.getElementById('f-name').value.trim();
+      const affiliation = document.getElementById('f-affiliation').value.trim();
+      const service = document.getElementById('q-service').value;
+      const preferredCounselor = document.getElementById('q-counselor').value || 'Any Available Counselor';
+      const notes = document.getElementById('q-notes').value.trim();
+      const priority = document.querySelector('input[name="q-priority"]:checked')?.value || 'Routine';
+
+      let studentIdValue = '';
+      let subLabel = affiliation;
+
+      if (selectedCategory === 'Student') {
+        const rawStudentId = document.getElementById('f-student-id').value;
+        const check = normalizeAndValidateStudentId(rawStudentId);
+        if (!check.valid) {
+          const errEl = document.getElementById('student-id-error');
+          if (errEl) errEl.classList.remove('hidden');
+          document.getElementById('f-student-id').focus();
+          return;
+        }
+        studentIdValue = check.formatted;
+        document.getElementById('f-student-id').value = studentIdValue;
+        subLabel = `${affiliation} • ID: ${studentIdValue}`;
+      } else if (selectedCategory === 'School Personnel') {
+        const role = document.getElementById('f-role').value.trim();
+        studentIdValue = `PERSONNEL-${Date.now().toString().slice(-4)}`;
+        subLabel = `${role} • ${affiliation}`;
+      } else {
+        const contact = document.getElementById('f-contact').value.trim();
+        studentIdValue = `${cfg.prefix}-${Date.now().toString().slice(-4)}`;
+        subLabel = `${affiliation} (${contact})`;
+      }
+
+      const ticketId = generateTicketId(cfg.prefix);
+      const counselorNote = preferredCounselor !== 'Any Available Counselor'
+        ? `[Requested: ${preferredCounselor}] `
+        : '';
+      const concernText = `${counselorNote}${service}${notes ? ' â€” ' + notes : ''}`;
+
+      const newEntry = {
+        id: ticketId,
+        studentId: studentIdValue,
+        name: fullName,
+        program: `[${selectedCategory}] ${subLabel}`,
+        type: selectedCategory,
+        preferredCounselor: preferredCounselor,
+        concern: concernText,
+        priority: priority,
+        timeArrived: nowStr,
+        status: 'Waiting'
+      };
+
+      if (typeof window.pushNewQueueEntry === 'function') {
+        await window.pushNewQueueEntry(newEntry);
+      }
+
+      // Display Ticket Receipt
+      document.getElementById('issued-ticket-number').textContent = ticketId;
+      document.getElementById('issued-ticket-category').textContent = selectedCategory;
+      document.getElementById('issued-ticket-name').textContent = fullName;
+      document.getElementById('issued-ticket-details').textContent = subLabel;
+      document.getElementById('issued-ticket-service').textContent = service;
+      document.getElementById('issued-ticket-counselor').textContent = `Counselor to Visit: ${preferredCounselor}`;
+      document.getElementById('issued-ticket-time').textContent = `Time Logged: ${nowStr}`;
+
+      document.getElementById('form-view').classList.add('hidden');
+      document.getElementById('ticket-view').classList.remove('hidden');
+
+      clearTimeout(autoResetTimer);
+      let secondsLeft = 15;
+      const hintEl = document.getElementById('auto-reset-hint');
+      hintEl.textContent = `Screen will reset for the next visitor in ${secondsLeft} seconds...`;
+      autoResetTimer = setInterval(() => {
+        secondsLeft--;
+        if (secondsLeft <= 0) {
+          resetKioskForm();
+        } else {
+          hintEl.textContent = `Screen will reset for the next visitor in ${secondsLeft} seconds...`;
+        }
+      }, 1000);
+    }
+
+    function resetKioskForm() {
+      clearInterval(autoResetTimer);
+      document.getElementById('queue-form').reset();
+      selectCategory('Student');
+      populateCounselorDropdown();
+      document.getElementById('ticket-view').classList.add('hidden');
+      document.getElementById('form-view').classList.remove('hidden');
+    }
+
+    window.renderKioskBoard = function() {
+      populateCounselorDropdown();
+      const st = window.livePortalState || {};
+
+      const statusMap = { available: { label: 'Counselor On Duty • Available', dot: 'bg-emerald-400' }, Available: { label: 'Counselor On Duty • Available', dot: 'bg-emerald-400' }, session: { label: 'In Counseling Session • Please Wait', dot: 'bg-rose-400' }, 'In Session': { label: 'In Counseling Session • Please Wait', dot: 'bg-rose-400' }, field: { label: 'On Field / Classroom Orientation', dot: 'bg-amber-400' }, break: { label: 'On Break • Leave Queue Ticket', dot: 'bg-sky-400' }, Break: { label: 'On Break • Leave Queue Ticket', dot: 'bg-sky-400' }, offline: { label: 'Office Closed / Off Duty', dot: 'bg-slate-400' }, 'Off Duty': { label: 'Office Closed / Off Duty', dot: 'bg-slate-400' } };
+      const curSt = statusMap[st.dutyStatus] || statusMap.available;
+      document.getElementById('counselor-status-label').textContent = curSt.label;
+      document.getElementById('counselor-status-dot').className = `w-2 h-2 rounded-full ${curSt.dot}`;
+
+      const queue = Array.isArray(st.queue) ? st.queue : [];
+      document.getElementById('lobby-count-badge').textContent = `${queue.length} In Queue`;
+
+      const listEl = document.getElementById('lobby-monitor-list');
+      if (queue.length === 0) {
+        listEl.innerHTML = `<div class="p-10 text-center text-sm text-slate-500">No queue tickets currently active.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = queue.map(item => {
+        const rawStatus = item.status || 'Waiting';
+        const isInSession = rawStatus === 'In Session';
+        const isCalled = rawStatus.startsWith('Called') || Boolean(item.assignedRoom && !isInSession);
+
+        const rowBg = isInSession
+          ? 'bg-rose-50/70'
+          : isCalled
+          ? 'bg-emerald-50/80'
+          : 'bg-white';
+
+        const ticketBoxStyle = isInSession
+          ? 'bg-rose-700 text-white'
+          : isCalled
+          ? 'bg-emerald-700 text-white'
+          : 'bg-slate-900 text-white';
+
+        const statusBadge = isInSession
+          ? 'bg-rose-100 text-rose-800 border-rose-300'
+          : isCalled
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-300 animate-pulse'
+          : 'bg-amber-50 text-amber-800 border-amber-200';
+
+        const displayStatus = isInSession ? 'In Session' : isCalled ? rawStatus : 'Waiting';
+
+        return `
+          <div class="px-5 py-4 flex items-center justify-between gap-4 ${rowBg}">
+            <div class="px-4 py-2.5 rounded-2xl font-mono text-2xl sm:text-3xl font-black tracking-wider shadow-2xs ${ticketBoxStyle}">
+              ${item.id || 'Q-01'}
+            </div>
+            <span class="px-4 py-1.5 rounded-full text-sm font-extrabold uppercase tracking-wide border ${statusBadge}">
+              ${displayStatus}
+            </span>
+          </div>
+        `;
+      }).join('');
+    };
+
+    function updateKioskClock() {
+      const now = new Date();
+      document.getElementById('kiosk-clock').textContent = now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      document.getElementById('kiosk-date').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+    setInterval(updateKioskClock, 1000);
+    updateKioskClock();
+
+    selectCategory('Student');
+    populateCounselorDropdown();
+  </script>
+</body>
+</html>
