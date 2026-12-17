@@ -1998,20 +1998,13 @@
     setInterval(fetchLiveCounselorsOnDuty, 15000);
 
 // 15. UNIFORM STUDENT NUMBER (AUTO-DASH 12-34567-890) & MASTER DIRECTORY LOOKUP
+    let _lastSNLookupId = 0;
+
     function formatStudentNumberValue(raw) {
       const digits = String(raw || '').replace(/\D/g, '').slice(0, 10);
       if (digits.length <= 2) return digits;
       if (digits.length <= 7) return `${digits.slice(0, 2)}-${digits.slice(2)}`;
       return `${digits.slice(0, 2)}-${digits.slice(2, 7)}-${digits.slice(7, 10)}`;
-    }
-
-    let _lastSNLookupId = 0;
-
-    function formatStudentNumberValue(val) {
-      const digits = String(val || '').replace(/\D/g, '').slice(0, 10);
-      if (digits.length > 7) return `${digits.slice(0, 2)}-${digits.slice(2, 7)}-${digits.slice(7)}`;
-      if (digits.length > 2) return `${digits.slice(0, 2)}-${digits.slice(2)}`;
-      return digits;
     }
 
     function clearStudentFields(scope) {
@@ -2050,9 +2043,9 @@
       const digits = formattedSN.replace(/\D/g, '');
       if (!containerEl) return;
 
-      // 1. AUTO-CLEAR: Kapag binura o kulang sa 10 digits, linisin agad ang name/college/course
+      // AUTO-CLEAR kapag binura o kulang sa 10 digits
       if (digits.length < 10) {
-        _lastSNLookupId++; // I-cancel ang anumang pending request
+        _lastSNLookupId++;
         clearStudentFields(containerEl);
         return;
       }
@@ -2066,10 +2059,9 @@
         const res = await fetch(`${apiUrl}?sn=${encodeURIComponent(digits)}`);
         const data = await res.json();
 
-        // Huwag ituloy kung may mas bago nang tinype
+        // Anti-halo guard
         if (currentLookupId !== _lastSNLookupId) return;
 
-        // Kung hindi nahanap sa Sheet, i-clear para hindi maiwan ang lumang info
         if (!data || !data.found) {
           clearStudentFields(containerEl);
           return;
@@ -2123,27 +2115,17 @@
           const labelEl = (el.id ? document.querySelector(`label[for="${el.id}"]`) : null) || el.closest('div')?.querySelector('label');
           const sig = `${labelEl ? labelEl.innerText : ''} ${el.id} ${el.name} ${el.placeholder}`.toLowerCase();
 
-          // 1. Student Name / Full Name
           if (sig.includes('student full name') || sig.includes('student name') || sig.includes('fullname') || sig.includes('full name') || sig.includes('juan dela cruz') || sig.includes('marco reyes')) {
             setInputValue(el, fullName);
-          }
-          // 2. College / Program OR College / Department (Appointments & Referral Slip)
-          else if ((sig.includes('college / program') || sig.includes('college / department') || sig.includes('cics - bsit') || sig.includes('cas - psychology')) && el.tagName !== 'SELECT') {
+          } else if ((sig.includes('college / program') || sig.includes('college / department') || sig.includes('cics - bsit') || sig.includes('cas - psychology')) && el.tagName !== 'SELECT') {
             setInputValue(el, collegeAndProgram);
-          }
-          // 3. Year & Course (Walk-In & SOAP)
-          else if (sig.includes('year & course') || sig.includes('year and course') || (sig.includes('year') && sig.includes('course'))) {
+          } else if (sig.includes('year & course') || sig.includes('year and course') || (sig.includes('year') && sig.includes('course'))) {
             setInputValue(el, yearAndCourse);
-          }
-          // 4. College dropdown (Walk-In & SOAP)
-          else if (sig.includes('college') && el.tagName === 'SELECT') {
+          } else if (sig.includes('college') && el.tagName === 'SELECT') {
             setInputValue(el, college);
-          }
-          // 5. Fallback para sa hiwalay na Year o Course
-          else if (sig.includes('course') || sig.includes('program')) {
+          } else if (sig.includes('course') || sig.includes('program')) {
             setInputValue(el, course);
-          }
-          else if (sig.includes('year level') || sig.includes('year')) {
+          } else if (sig.includes('year level') || sig.includes('year')) {
             setInputValue(el, year);
           }
         });
@@ -2173,7 +2155,6 @@
         if (input.type === 'number') input.type = 'text';
         input.maxLength = 12;
 
-        // Hanapin ang pinakamalapit na form/modal container
         const getFormContainer = (el) => {
           return (
             el.closest('form') ||
@@ -2191,13 +2172,21 @@
           e.target.value = formatted;
 
           const formContainer = getFormContainer(e.target);
-          // Kung nasa Search bar lang (walang formContainer), HUWAG pakialaman ang mga form
           if (!formContainer) return;
 
           lookupStudentBySN(formatted, formContainer);
         });
       });
     }
+
+    // PAANDARIN AGAD + BANTAYAN ANG MGA BUMUBUKAS NA MODALS/FORMS
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', attachUniformSNInputs);
+    } else {
+      attachUniformSNInputs();
+    }
+    const _snObserver = new MutationObserver(() => attachUniformSNInputs());
+    _snObserver.observe(document.body, { childList: true, subtree: true });
   </script>
 </body>
 </html>
