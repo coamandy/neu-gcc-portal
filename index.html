@@ -2267,8 +2267,7 @@
           const row = el.closest('.flex') || el.parentElement;
           if (row) row.style.display = 'none';
         }
-      });
-
+      
       // 2. Linisin lang kung "Guidance and Counseling" ang laman (huwag galawin kung totoong pangalan ng counselor)
         if (val.includes('guidance and counsel') || val === 'guidance and counseling center') {
           el.value = '';
