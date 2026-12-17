@@ -1848,7 +1848,7 @@
     const googleDomainError = document.getElementById('google-domain-error');
     const dutySigninSubmitBtn = document.getElementById('duty-signin-submit-btn');
 
-    // Siguraduhing blangko ang email at pangalan pagka-load kung hindi pa nagla-login
+    // Siguraduhing blangko ang email at pangalan pagka-load kung lumang guidance value pa rin
     if (signinGoogleEmail && signinGoogleEmail.value.toLowerCase() === 'guidance@neu.edu.ph') {
       signinGoogleEmail.value = '';
     }
@@ -1868,7 +1868,7 @@
           signinCounselorName.value = p.name;
         }
         if (validateInstitutionalDomain()) {
-          showToast(`Verified institutional Google account: ${p.email}`, 'success');
+          showToast(`Verified: ${p.email} | Name: ${p.name}`, 'success');
           document.getElementById('signin-portal-pin')?.focus();
         } else {
           showToast(`Access Denied: ${p.email} is not an @neu.edu.ph account.`, 'danger');
