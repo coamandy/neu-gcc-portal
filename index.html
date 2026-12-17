@@ -2257,6 +2257,48 @@
     }
     const _portalObserver = new MutationObserver(() => initAllSNAndSearch());
     _portalObserver.observe(document.body, { childList: true, subtree: true });
+
+// 17. AUTO-CLEAN: "G | guidance@neu.edu.ph", "Guidance and Counseling Center", AT "Search name, Student ID..."
+    function cleanPortalUI() {
+      document.querySelectorAll('input').forEach((el) => {
+        const val = String(el.value || '').trim().toLowerCase();
+        const ph = String(el.placeholder || '').trim().toLowerCase();
+
+        // 1. Alisin ang "G | guidance@neu.edu.ph" row
+        if (val.includes('guidance@neu.edu.ph') || ph.includes('guidance@neu.edu.ph')) {
+          const row = el.closest('.flex') || el.parentElement;
+          if (row) row.remove();
+          return;
+        }
+
+        // 2. Linisin ang value/placeholder na "Guidance and Counseling Center"
+        if (val.includes('guidance and counseling center')) {
+          el.value = '';
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (ph.includes('guidance and counseling center')) {
+          el.placeholder = '';
+        }
+
+        // 3. Alisin ang "Search name, Student ID..." sa tabi ng "My Private Vault"
+        if (ph.includes('search name, student id')) {
+          const box = el.closest('.relative') || el.parentElement;
+          if (box) {
+            box.style.display = 'none';
+          } else {
+            el.style.display = 'none';
+          }
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', cleanPortalUI);
+    } else {
+      cleanPortalUI();
+    }
+    new MutationObserver(() => cleanPortalUI()).observe(document.body, { childList: true, subtree: true });
   </script>
 </body>
 </html>
