@@ -2017,7 +2017,6 @@
         const data = await res.json();
         if (!data || !data.found) return;
 
-        // Hanapin ang pinakamalapit na form/modal container
         const scope = containerEl || document;
 
         const college = String(data.college || '').trim();
@@ -2034,9 +2033,18 @@
             const target = val.toLowerCase();
             let matched = false;
             for (const opt of el.options) {
-              const ot = opt.text.toLowerCase();
-              const ov = opt.value.toLowerCase();
-              if (ov === target || ot === target || ot.includes(target) || target.includes(ot) || target.includes(ov)) {
+              const ot = String(opt.text || '').trim().toLowerCase();
+              const ov = String(opt.value || '').trim().toLowerCase();
+              // Laktawan ang blangkong option o "Select..." placeholder
+              if (!ov && (!ot || ot.includes('select'))) continue;
+
+              if (
+                (ov && ov === target) ||
+                (ot && ot === target) ||
+                (ot && ot.includes(target)) ||
+                (ot && target.includes(ot)) ||
+                (ov && target.includes(ov))
+              ) {
                 el.value = opt.value;
                 matched = true;
                 break;
@@ -2057,8 +2065,8 @@
         fields.forEach((el) => {
           if (el.type === 'hidden' || el.type === 'date' || el.type === 'time') return;
 
-          // Kunin ang label text sa itaas/tabi ng input
-          const labelEl = el.id ? document.querySelector(`label[for="${el.id}"]`) : el.closest('div')?.querySelector('label');
+          // Mas siguradong label reader: i-check ang for=id, at kung null ay ang parent div label
+          const labelEl = (el.id ? document.querySelector(`label[for="${el.id}"]`) : null) || el.closest('div')?.querySelector('label');
           const sig = `${labelEl ? labelEl.innerText : ''} ${el.id} ${el.name} ${el.placeholder}`.toLowerCase();
 
           // 1. Student Name / Full Name
