@@ -2316,53 +2316,28 @@
       cleanPortalUI();
     }
 
-// 19. DYNAMIC COUNSELOR NAME SA LAHAT NG DOCUMENT GENERATOR FORMS
+// 19. DYNAMIC COUNSELOR NAME (fixed — hindi na gagalawin ang login input)
     function getLoggedInCounselorName() {
-      // 1. Subukan muna mula sa localStorage (kung doon naka-save ang session)
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const val = localStorage.getItem(localStorage.key(i));
-          if (val && val.includes('@neu.edu.ph') && val.includes('{')) {
-            const parsed = JSON.parse(val);
-            const name = parsed.displayName || parsed.name || parsed.counselorName;
-            if (name && name.trim()) return name.trim().toUpperCase();
-          }
-        }
-      } catch (e) {}
-
-      // 2. Kunin mula sa Sidebar Profile (element na nasa itaas ng "Guidance Counselor")
-      const allEls = document.querySelectorAll('div, span, p, h1, h2, h3, h4, strong, b');
-      for (const el of allEls) {
-        if (el.children.length === 0 && el.textContent.trim() === 'Guidance Counselor') {
-          const prev = el.previousElementSibling;
-          if (prev && prev.textContent.trim().length > 2) {
-            return prev.textContent.trim().toUpperCase();
-          }
-        }
+      const el = document.getElementById('sidebar-profile-name');
+      const name = (el?.textContent || '').trim();
+      if (name && !name.toLowerCase().includes('guidance and counsel')) {
+        return name.toUpperCase();
       }
-
       return '';
     }
 
     function applyDynamicCounselorName() {
       const currentCounselor = getLoggedInCounselorName();
-      if (!currentCounselor || currentCounselor === 'CAEZAR O. AMANDY') return;
+      if (!currentCounselor) return;
 
-      // 1. Palitan ang naka-hardcode na "CAEZAR O. AMANDY" sa mga <input> fields
-      document.querySelectorAll('input, textarea').forEach((el) => {
-        if (el.value && el.value.toUpperCase().includes('CAEZAR O. AMANDY')) {
-          el.value = el.value.replace(/CAEZAR O\. AMANDY/gi, currentCounselor);
-          el.dispatchEvent(new Event('input', { bubbles: true }));
-          el.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-      });
-
-      // 2. Palitan ang naka-hardcode na "CAEZAR O. AMANDY" sa lahat ng text nodes ng Document Preview
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+      // Sa Document Preview lang papalitan, HINDI sa login input fields
+      const previewArea = document.getElementById('printable-document-area');
+      if (!previewArea) return;
+      const walker = document.createTreeWalker(previewArea, NodeFilter.SHOW_TEXT, null, false);
       let node;
       while ((node = walker.nextNode())) {
-        if (node.nodeValue && /CAEZAR O\. AMANDY/i.test(node.nodeValue)) {
-          node.nodeValue = node.nodeValue.replace(/CAEZAR O\. AMANDY/gi, currentCounselor);
+        if (node.nodeValue && /GUIDANCE AND COUNSELING CENTER/i.test(node.nodeValue)) {
+          node.nodeValue = node.nodeValue.replace(/GUIDANCE AND COUNSELING CENTER/gi, currentCounselor);
         }
       }
     }
@@ -2372,7 +2347,6 @@
     } else {
       applyDynamicCounselorName();
     }
-    new MutationObserver(() => applyDynamicCounselorName()).observe(document.body, { childList: true, subtree: true });
   </script>
 </body>
 </html>
