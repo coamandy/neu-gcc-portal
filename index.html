@@ -2336,6 +2336,14 @@
       const currentCounselor = getLoggedInCounselorName();
       if (!currentCounselor) return;
 
+      // I-update ang "Good Day, ..." greeting gamit ang first name lang
+      const greetingEl = document.getElementById('greeting-counselor-name');
+      if (greetingEl) {
+        const firstWord = currentCounselor.split(/\s+/)[0] || 'Counselor';
+        const firstName = firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase();
+        greetingEl.textContent = `Good Day, ${firstName}!`;
+      }
+
       // Sa Document Preview lang papalitan, HINDI sa login input fields
       const previewArea = document.getElementById('printable-document-area');
       if (!previewArea) return;
