@@ -1922,6 +1922,80 @@
       dutySigninModal?.classList.remove('hidden');
       showToast('Signed out of Counselor Portal. Kiosk status set to Not Available.', 'info');
     };
+
+// 14. LIVE COUNSELORS ON DUTY (GOOGLE SHEETS SYNC)
+    const LIVE_DUTY_API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
+
+    async function pushLiveDutyStatus(statusText) {
+      const email = (document.getElementById('sidebar-profile-email')?.textContent || '').trim();
+      const name = (document.getElementById('kiosk-profile-name')?.textContent || '').trim();
+      const unit = (document.getElementById('sidebar-profile-unit')?.textContent || 'NEU-GCC').trim();
+      if (!email || email.includes('neu.ed...')) return;
+
+      try {
+        await fetch(LIVE_DUTY_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, name, unit, status: statusText })
+        });
+      } catch (e) {
+        console.warn('Could not sync live duty status:', e);
+      }
+    }
+
+    async function fetchLiveCounselorsOnDuty() {
+      const kioskCard = document.querySelector('#kiosk-profile-name')?.closest('section');
+      if (!kioskCard) return;
+
+      let listEl = document.getElementById('other-counselors-live-list');
+      if (!listEl) {
+        listEl = document.createElement('div');
+        listEl.id = 'other-counselors-live-list';
+        listEl.className = 'mt-3 pt-3 border-t border-slate-100 space-y-2';
+        kioskCard.appendChild(listEl);
+      }
+
+      try {
+        const res = await fetch(LIVE_DUTY_API_URL);
+        const counselors = await res.json();
+        const myEmail = (document.getElementById('sidebar-profile-email')?.textContent || '').trim().toLowerCase();
+
+        const online = counselors.filter((c) => c.status && c.status !== 'Not Available' && String(c.email).toLowerCase() !== myEmail);
+        if (online.length === 0) {
+          listEl.innerHTML = `<p class="text-[11px] text-slate-400">No other counselors currently on duty.</p>`;
+          return;
+        }
+
+        listEl.innerHTML = `<p class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Other Counselors On Duty (${online.length})</p>` +
+          online.map((c) => {
+            const dot = c.status === 'Available' ? 'bg-emerald-500' : c.status === 'In Session' ? 'bg-amber-500' : 'bg-rose-500';
+            return `<div class="bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate">${c.name}</p>
+                <p class="text-[10px] text-slate-500 truncate">${c.unit || 'NEU-GCC'}</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 shrink-0">
+                <span class="w-2 h-2 rounded-full ${dot}"></span>${c.status}
+              </span>
+            </div>`;
+          }).join('');
+      } catch (e) {
+        console.warn('Could not fetch live counselors:', e);
+      }
+    }
+
+    // Auto-push status whenever applyDutyAvailability runs
+    const _origApplyDutyAvailability = applyDutyAvailability;
+    applyDutyAvailability = function (shortStatus) {
+      _origApplyDutyAvailability(shortStatus);
+      pushLiveDutyStatus(shortStatus);
+      setTimeout(fetchLiveCounselorsOnDuty, 1200);
+    };
+
+    // Refresh list every 15 seconds
+    fetchLiveCounselorsOnDuty();
+    setInterval(fetchLiveCounselorsOnDuty, 15000);
   </script>
 </body>
 </html>
