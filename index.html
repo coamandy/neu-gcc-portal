@@ -2260,19 +2260,22 @@
 
 // 17. AUTO-CLEAN (gumagana kahit <div>, <span>, o <input>)
     function cleanPortalUI() {
-  // 1. Alisin/itago ang "G | guidance@neu.edu.ph" row
   document.querySelectorAll('input, div, span, p').forEach((el) => {
+    // 1. Alisin/itago ang "G | guidance@neu.edu.ph" row
     const text = (el.value || el.textContent || '').trim().toLowerCase();
     if (text === 'guidance@neu.edu.ph' && el.children.length === 0) {
       const row = el.closest('.flex') || el.parentElement;
       if (row) row.style.display = 'none';
     }
 
+    // Huwag galawin ang input field kung kasalukuyang naka-focus o nagta-type ang user
+    if (document.activeElement === el) return;
+
     // I-declare muna sina val at ph BAGO gamitin
     const val = (el.value || '').toLowerCase().trim();
     const ph = (el.placeholder || '').toLowerCase().trim();
 
-    // 2. Linisin lang kung "Guidance and Counseling" ang laman (huwag galawin kung totoong pangalan ng counselor)
+    // 2. Linisin lang kung "Guidance and Counseling" ang laman (at hindi pa nag-edit ang user)
     if (val.includes('guidance and counsel') || val === 'guidance and counseling center') {
       el.value = '';
       el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -2290,11 +2293,11 @@
   });
 }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', cleanPortalUI);
-    } else {
-      cleanPortalUI();
-    }
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', cleanPortalUI);
+} else {
+  cleanPortalUI();
+}
     setInterval(cleanPortalUI, 500);
 
 // 19. DYNAMIC COUNSELOR NAME SA LAHAT NG DOCUMENT GENERATOR FORMS
