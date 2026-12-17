@@ -2179,9 +2179,10 @@
             el.closest('form') ||
             el.closest('.modal') ||
             el.closest('[role="dialog"]') ||
-            el.closest('.bg-white.rounded-2xl') ||
-            el.closest('.bg-white.rounded-xl') ||
-            null
+            el.closest('.bg-white') ||
+            el.closest('section') ||
+            el.closest('main') ||
+            document.body
           );
         };
 
