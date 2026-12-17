@@ -1996,6 +1996,72 @@
     // Refresh list every 15 seconds
     fetchLiveCounselorsOnDuty();
     setInterval(fetchLiveCounselorsOnDuty, 15000);
+
+// 15. UNIFORM STUDENT NUMBER (AUTO-DASH 12-34567-890) & MASTER DIRECTORY LOOKUP
+    function formatStudentNumberValue(raw) {
+      const digits = String(raw || '').replace(/\D/g, '').slice(0, 10);
+      if (digits.length <= 2) return digits;
+      if (digits.length <= 7) return `${digits.slice(0, 2)}-${digits.slice(2)}`;
+      return `${digits.slice(0, 2)}-${digits.slice(2, 7)}-${digits.slice(7, 10)}`;
+    }
+
+    async function lookupStudentBySN(formattedSN, containerEl) {
+      const digits = formattedSN.replace(/\D/g, '');
+      if (digits.length !== 10) return;
+
+      try {
+        const res = await fetch(`${LIVE_DUTY_API_URL}?sn=${encodeURIComponent(digits)}`);
+        const data = await res.json();
+        if (!data.found) return;
+
+        const scope = containerEl || document;
+        const setField = (selectors, val) => {
+          if (!val) return;
+          for (const sel of selectors) {
+            const el = scope.querySelector(sel);
+            if (el) {
+              el.value = val;
+              el.dispatchEvent(new Event('input', { bubbles: true }));
+              el.dispatchEvent(new Event('change', { bubbles: true }));
+              break;
+            }
+          }
+        };
+
+        setField(['[id*="name" i]', '[name*="name" i]', 'input[placeholder*="full name" i]'], data.fullName);
+        setField(['[id*="college" i]', '[name*="college" i]', 'input[placeholder*="college" i]', 'select[id*="college" i]'], data.college);
+        setField(['[id*="year" i]', '[name*="year" i]', 'input[placeholder*="year" i]', 'select[id*="year" i]'], data.year);
+        setField(['[id*="course" i]', '[name*="course" i]', '[id*="program" i]', '[name*="program" i]', 'input[placeholder*="course" i]', 'input[placeholder*="program" i]'], data.course);
+      } catch (e) {
+        console.warn('Student lookup failed:', e);
+      }
+    }
+
+    function attachUniformSNInputs() {
+      const inputs = document.querySelectorAll('input[type="text"], input:not([type])');
+      inputs.forEach((input) => {
+        const sig = `${input.id} ${input.name} ${input.placeholder}`.toLowerCase();
+        const isSN = sig.includes('student number') || sig.includes('student no') || sig.includes('sn') || sig.includes('12-34567');
+        if (!isSN || input.dataset.snBound) return;
+
+        input.dataset.snBound = '1';
+        input.placeholder = '12-34567-890';
+        input.maxLength = 12;
+
+        input.addEventListener('input', (e) => {
+          const formatted = formatStudentNumberValue(e.target.value);
+          e.target.value = formatted;
+          if (formatted.replace(/\D/g, '').length === 10) {
+            const formContainer = e.target.closest('form, .modal, section, div[id*="modal" i]');
+            lookupStudentBySN(formatted, formContainer);
+          }
+        });
+      });
+    }
+
+    attachUniformSNInputs();
+    const _snObserver = new MutationObserver(attachUniformSNInputs);
+    _snObserver.observe(document.body, { childList: true, subtree: true });
   </script>
 </body>
 </html>
