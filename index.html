@@ -2269,18 +2269,14 @@
         }
       });
 
-      // 2. Linisin ang "Guidance and Counseling Center" sa Counselor Display Name
-      document.querySelectorAll('input').forEach((el) => {
-        const val = String(el.value || '').trim().toLowerCase();
-        const ph = String(el.placeholder || '').trim().toLowerCase();
-
-        if (val.includes('guidance and counseling center')) {
+      // 2. Linisin lang kung "Guidance and Counseling" ang laman (huwag galawin kung totoong pangalan ng counselor)
+        if (val.includes('guidance and counsel') || val === 'guidance and counseling center') {
           el.value = '';
           el.dispatchEvent(new Event('input', { bubbles: true }));
           el.dispatchEvent(new Event('change', { bubbles: true }));
         }
-        if (ph.includes('guidance and counseling center')) {
-          el.placeholder = '';
+        if (ph.includes('guidance and counsel')) {
+          el.placeholder = 'JUAN S. DELA CRUZ';
         }
 
         // 3. Itago ang "Search name, Student ID..." sa tabi ng "My Private Vault"
