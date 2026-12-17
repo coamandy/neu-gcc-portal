@@ -1998,6 +1998,7 @@
     setInterval(fetchLiveCounselorsOnDuty, 15000);
 
 // 15. UNIFORM STUDENT NUMBER (AUTO-DASH 12-34567-890) & MASTER DIRECTORY LOOKUP
+    const STUDENT_LOOKUP_API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
     let _lastSNLookupId = 0;
 
     function formatStudentNumberValue(raw) {
@@ -2050,13 +2051,10 @@
         return;
       }
 
-      const apiUrl = (typeof LIVE_DUTY_API_URL !== 'undefined') ? LIVE_DUTY_API_URL : '';
-      if (!apiUrl) return;
-
       const currentLookupId = ++_lastSNLookupId;
 
       try {
-        const res = await fetch(`${apiUrl}?sn=${encodeURIComponent(digits)}`);
+        const res = await fetch(`${STUDENT_LOOKUP_API_URL}?sn=${encodeURIComponent(digits)}`);
         const data = await res.json();
 
         // Anti-halo guard
@@ -2179,7 +2177,6 @@
       });
     }
 
-    // PAANDARIN AGAD + BANTAYAN ANG MGA BUMUBUKAS NA MODALS/FORMS
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', attachUniformSNInputs);
     } else {
