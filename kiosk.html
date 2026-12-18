@@ -88,34 +88,30 @@
           </div>
 
           <!-- 4 Category Buttons -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
-            <button type="button" onclick="selectCategory('Student')" id="cat-btn-Student" class="cat-btn cat-btn-active p-3 rounded-xl border-2 border-slate-200 text-left transition hover:border-brand-600">
-              <div class="w-8 h-8 rounded-lg bg-brand-100 text-brand-800 flex items-center justify-center font-bold text-xs mb-2">S</div>
-              <div class="font-bold text-xs text-slate-900">Student</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">Enrolled NEU Student</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+            <button type="button" onclick="selectCategory('Student')" id="cat-btn-Student" class="cat-btn cat-btn-active flex flex-col items-center justify-center text-center p-4 rounded-xl border-2 border-slate-200 transition hover:border-brand-600">
+              <div class="w-14 h-14 rounded-2xl bg-brand-100 text-brand-800 flex items-center justify-center font-extrabold text-2xl mb-2.5 mx-auto shadow-sm">S</div>
+              <div class="font-bold text-xs sm:text-sm text-slate-900">Student</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Enrolled NEU Student</div>
             </button>
 
-            <button type="button" onclick="selectCategory('Parent / Guardian')" id="cat-btn-Parent / Guardian" class="cat-btn p-3 rounded-xl border-2 border-slate-200 text-left transition hover:border-brand-600">
-              <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center font-bold text-xs mb-2">P</div>
-              <div class="font-bold text-xs text-slate-900">Parent / Guardian</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">Family / Representative</div>
+            <button type="button" onclick="selectCategory('Parent / Guardian')" id="cat-btn-Parent / Guardian" class="cat-btn flex flex-col items-center justify-center text-center p-4 rounded-xl border-2 border-slate-200 transition hover:border-brand-600">
+              <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-extrabold text-2xl mb-2.5 mx-auto shadow-sm">P</div>
+              <div class="font-bold text-xs sm:text-sm text-slate-900">Parent / Guardian</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Family / Representative</div>
             </button>
 
-            <button type="button" onclick="selectCategory('School Personnel')" id="cat-btn-School Personnel" class="cat-btn p-3 rounded-xl border-2 border-slate-200 text-left transition hover:border-brand-600">
-              <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs mb-2">F</div>
-              <div class="font-bold text-xs text-slate-900">School Personnel</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">Faculty / Admin Staff</div>
+            <button type="button" onclick="selectCategory('School Personnel')" id="cat-btn-School Personnel" class="cat-btn flex flex-col items-center justify-center text-center p-4 rounded-xl border-2 border-slate-200 transition hover:border-brand-600">
+              <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center font-extrabold text-2xl mb-2.5 mx-auto shadow-sm">F</div>
+              <div class="font-bold text-xs sm:text-sm text-slate-900">School Personnel</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Faculty / Admin Staff</div>
             </button>
 
-            <button type="button" onclick="selectCategory('Visitor')" id="cat-btn-Visitor" class="cat-btn p-3 rounded-xl border-2 border-slate-200 text-left transition hover:border-brand-600">
-              <div class="w-8 h-8 rounded-lg bg-slate-200 text-slate-800 flex items-center justify-center font-bold text-xs mb-2">V</div>
-              <div class="font-bold text-xs text-slate-900">Visitor</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">Guest / External Agency</div>
+            <button type="button" onclick="selectCategory('Visitor')" id="cat-btn-Visitor" class="cat-btn flex flex-col items-center justify-center text-center p-4 rounded-xl border-2 border-slate-200 transition hover:border-brand-600">
+              <div class="w-14 h-14 rounded-2xl bg-slate-200 text-slate-800 flex items-center justify-center font-extrabold text-2xl mb-2.5 mx-auto shadow-sm">V</div>
+              <div class="font-bold text-xs sm:text-sm text-slate-900">Visitor</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Guest / Visitor</div>
             </button>
-          </div>
-
-          <div class="mb-3 pt-3 border-t border-slate-100">
-            <span class="text-xs font-bold uppercase tracking-wider text-brand-700">Step 2: Visitor Information</span>
           </div>
 
           <!-- Dynamic Form -->
@@ -654,7 +650,9 @@
       document.getElementById('counselor-status-label').textContent = curSt.label;
       document.getElementById('counselor-status-dot').className = `w-2 h-2 rounded-full ${curSt.dot}`;
 
-      const queue = Array.isArray(st.queue) ? st.queue : [];
+      // Itago agad ang mga naka-'In Session' sa Live Lobby Queue Monitor
+      const rawQueue = Array.isArray(st.queue) ? st.queue : [];
+      const queue = rawQueue.filter(item => (item.status || 'Waiting') !== 'In Session');
       document.getElementById('lobby-count-badge').textContent = `${queue.length} In Queue`;
 
       const listEl = document.getElementById('lobby-monitor-list');
