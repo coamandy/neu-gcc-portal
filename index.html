@@ -1551,7 +1551,7 @@
       if (headerStatusDot) headerStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
       if (kioskStatusText) { kioskStatusText.textContent = 'In Session'; kioskStatusText.className = 'text-amber-600'; }
       if (kioskStatusDot) kioskStatusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-      timerSeconds = 0; startSessionTimer(`${client.name} (${roomAssigned})`);
+      timerSeconds = 0; startSessionTimer(client.name + ' (' + roomAssigned + ')');
       if (document.getElementById('soap-student-number')) document.getElementById('soap-student-number').value = client.studentId;
       if (document.getElementById('soap-student-name')) document.getElementById('soap-student-name').value = client.name;
       if (document.getElementById('soap-college') && client.college) document.getElementById('soap-college').value = client.college;
