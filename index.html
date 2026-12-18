@@ -2801,11 +2801,7 @@
     const sharedRef = doc(db, "ugco_portal_data", "live_state");
 
     function getMyCounselorName() {
-      return (
-        document.getElementById('counselor-name-display')?.textContent ||
-        document.querySelector('[data-counselor-name]')?.textContent ||
-        'CAEZAR O. AMANDY'
-      ).trim().toUpperCase();
+      return (activeVaultEmail || '').trim().toLowerCase();
     }
 
     onSnapshot(sharedRef, (snapshot) => {
