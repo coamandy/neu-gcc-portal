@@ -1658,6 +1658,7 @@
       if (document.getElementById('soap-college') && client.college) document.getElementById('soap-college').value = client.college;
       if (document.getElementById('soap-year-course')) document.getElementById('soap-year-course').value = client.yearCourse || '';
       if (document.getElementById('soap-session-date') && client.sessionDate) document.getElementById('soap-session-date').value = client.sessionDate;
+      if (typeof window.syncActiveFormByClientId === 'function') window.syncActiveFormByClientId();
       if (document.getElementById('soap-session-type') && client.sessionType) document.getElementById('soap-session-type').value = client.sessionType;
       if (document.getElementById('soap-risk-level') && client.riskLevel) document.getElementById('soap-risk-level').value = client.riskLevel;
       const soapRoomBadge = document.getElementById('soap-active-room-badge');
@@ -1779,7 +1780,7 @@ document.addEventListener('input', function (e) {
   );
 
   if (match) {
-    const idInput = document.getElementById('soap-student-id'); // Palitan lang kung iba ang ID ng Student Number input
+    const idInput = document.getElementById('soap-student-number');
     const collegeInput = document.getElementById('soap-college');
     const courseInput = document.getElementById('soap-year-course');
 
@@ -1799,7 +1800,7 @@ document.addEventListener('change', function (e) {
 
 // Kusang itago ang Student SOAP form at ipakita ang Non-Student Log kung P-, F-, o V- ang ID
 window.syncActiveFormByClientId = function () {
-  const idVal = (document.getElementById('soap-student-id')?.value || '').trim().toUpperCase();
+  const idVal = (document.getElementById('soap-student-number')?.value || '').trim().toUpperCase();
   const nameVal = (document.getElementById('soap-student-name')?.value || '').trim();
   const isNonStudent = /^(P|F|V)-/.test(idVal);
 
