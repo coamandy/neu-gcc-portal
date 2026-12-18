@@ -326,12 +326,11 @@
       'Student': {
         prefix: 'S',
         services: [
-          'Individual Counseling',
-          'Academic Consultation / Coaching',
-          'Career Guidance & Course Shifting Appraisal',
-          'Psychological Testing & Interpretation',
-          'Graduating Exit Interview & Clearance',
-          'Counseling Call Slip / Excuse Verification'
+          'Counseling (Academic/Personal-Social/Career Concerns)',
+          'Booking for Psychologist',
+          'Testing/Interpretation',
+          'Exit Interview/Clearance',
+          'Request for Certificates/Documents'
         ],
         fieldsHtml: `
           <div class="grid sm:grid-cols-2 gap-3.5">
@@ -729,18 +728,20 @@
         const res = await fetch(KIOSK_DUTY_API_URL + '?action=getDuty&t=' + Date.now(), { cache: 'no-store' });
         const raw = await res.json();
         const list = Array.isArray(raw?.counselors) ? raw.counselors : [];
-
+        
         const currentVal = select.value;
         if (list.length === 0) {
-          select.innerHTML = `<option value="">No counselors currently on duty</option>`;
+          select.innerHTML = `<option value="Any Available Counselor">Any Available Counselor</option>`;
           return;
         }
 
         // Gamitin ang c.name bilang value para tumugma sa preferredCounselor filter sa index.html
-        select.innerHTML = list.map((c) => {
+        const counselorOptions = list.map((c) => {
           const label = `${c.name} (${c.status})`;
           return `<option value="${c.name}">${label}</option>`;
         }).join('');
+
+        select.innerHTML = `<option value="Any Available Counselor">Any Available Counselor</option>` + counselorOptions;
 
         if (currentVal && Array.from(select.options).some((o) => o.value === currentVal)) {
           select.value = currentVal;
