@@ -557,7 +557,7 @@
         <input id="ns-affiliation" type="text" placeholder="e.g. 0917-xxx-xxxx / Dept." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs" />
       </div>
       <div class="md:col-span-4">
-        <label class="block text-xs font-bold text-slate-800 mb-1.5">Related Student Name (if Parent)</label>
+        <label class="block text-xs font-bold text-slate-800 mb-1.5">Related Student Name</label>
         <input id="ns-related-student" list="grf201-student-list" type="text" placeholder="Search student name..." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs" />
       </div>
       <div class="md:col-span-2">
@@ -1794,25 +1794,97 @@ document.addEventListener('input', function (e) {
   }
 });
 
-// Auto-fill ng Student Number sa Parent / Faculty / Visitor form kapag nag-search ng Related Student Name
-document.addEventListener('input', function (e) {
-  if (e.target.id !== 'ns-related-student') return;
+// Auto-search & Auto-fill mula sa existing GRF2-01 Folder API (kapareho ng Sidebar Search)
+(function attachNSRelatedStudentSearch() {
+  let debounceTimer = null;
+  let lastQueryId = 0;
 
-  const typed = e.target.value.trim().toUpperCase();
-  const idBox = document.getElementById('ns-related-student-id');
-  if (!idBox) return;
+  document.addEventListener('input', function (e) {
+    if (e.target.id !== 'ns-related-student') return;
 
-  if (!typed) {
-    idBox.value = '';
-    return;
-  }
+    const input = e.target;
+    const idBox = document.getElementById('ns-related-student-id');
+    const q = input.value.trim();
+    clearTimeout(debounceTimer);
 
-  const match = (Array.isArray(savedSoapRecords) ? savedSoapRecords : []).find(
-    (rec) => (rec.studentName || '').trim().toUpperCase() === typed
-  );
+    const parent = input.parentElement;
+    if (parent) parent.style.position = 'relative';
 
-  idBox.value = (match && match.studentNum && match.studentNum !== 'N/A') ? match.studentNum : '';
-});
+    let resultBox = document.getElementById('ns-related-student-results');
+    if (!resultBox && parent) {
+      resultBox = document.createElement('div');
+      resultBox.id = 'ns-related-student-results';
+      resultBox.style.cssText = 'display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;max-height:220px;overflow-y:auto;border-radius:10px;background:#ffffff;border:1px solid #d1fae5;box-shadow:0 4px 12px rgba(0,0,0,0.08);font-size:12px;z-index:50;';
+      parent.appendChild(resultBox);
+    }
+
+    if (q.length < 2) {
+      lastQueryId++;
+      if (idBox) idBox.value = '';
+      if (resultBox) {
+        resultBox.style.display = 'none';
+        resultBox.innerHTML = '';
+      }
+      return;
+    }
+
+    debounceTimer = setTimeout(async () => {
+      const currentId = ++lastQueryId;
+      if (resultBox) {
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = '<div style="padding:8px 10px;color:#6b7280;">Searching GRF2-01...</div>';
+      }
+
+      try {
+        const res = await fetch(`${STUDENT_LOOKUP_API_URL}?action=searchGRF201&q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        if (currentId !== lastQueryId) return;
+
+        const items = Array.isArray(data) ? data : (data.results || data.items || data.students || []);
+        if (!resultBox) return;
+
+        if (!items.length) {
+          resultBox.innerHTML = '<div style="padding:8px 10px;color:#6b7280;">No matching student found.</div>';
+          return;
+        }
+
+        resultBox.innerHTML = items.map((item) => {
+          const name = item.studentName || item.name || item.fullName || '';
+          const sn = item.studentNum || item.studentNumber || item.studentId || item.sn || '';
+          const safeName = String(name).replace(/"/g, '&quot;');
+          const safeSn = String(sn).replace(/"/g, '&quot;');
+          return `<button type="button" data-ns-name="${safeName}" data-ns-sn="${safeSn}" style="display:block;width:100%;text-align:left;padding:8px 10px;border:none;border-bottom:1px solid #f1f5f9;background:#fff;cursor:pointer;">
+            <div style="font-weight:600;color:#0f172a;">${safeName}</div>
+            <div style="font-size:11px;color:#64748b;font-family:monospace;">${safeSn || 'No ID'}</div>
+          </button>`;
+        }).join('');
+      } catch (err) {
+        if (currentId === lastQueryId && resultBox) {
+          resultBox.innerHTML = '<div style="padding:8px 10px;color:#dc2626;">Error searching GRF2-01.</div>';
+        }
+      }
+    }, 300);
+  });
+
+  // Kapag kinlick ang student sa dropdown results, ilalagay ang Name at auto-fill ang Student Number
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('button[data-ns-name]');
+    const resultBox = document.getElementById('ns-related-student-results');
+
+    if (btn) {
+      const nameInput = document.getElementById('ns-related-student');
+      const idBox = document.getElementById('ns-related-student-id');
+      if (nameInput) nameInput.value = btn.dataset.nsName || '';
+      if (idBox) idBox.value = btn.dataset.nsSn || '';
+      if (resultBox) resultBox.style.display = 'none';
+      return;
+    }
+
+    if (resultBox && e.target.id !== 'ns-related-student' && !resultBox.contains(e.target)) {
+      resultBox.style.display = 'none';
+    }
+  });
+})();
 
     // Toggle ng Next Meeting / Follow-up fields sa Non-Student form
 document.addEventListener('change', function (e) {
