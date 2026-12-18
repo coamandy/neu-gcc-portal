@@ -1461,14 +1461,15 @@
         if (window.lucide) lucide.createIcons();
         return;
       }
-      const myCounselorName = (
+      const myCounselorName = (activeVaultEmail || '').trim().toLowerCase();
         document.getElementById('counselor-name-display')?.textContent ||
         document.querySelector('[data-counselor-name]')?.textContent ||
         ''
       ).trim().toUpperCase();
 
       queueContainer.innerHTML = filtered.map((client) => {
-        const claimedBy = String(client.claimedBy || '').trim().toUpperCase();
+        const claimedBy = String(client.claimedBy || '').trim().toLowerCase();
+        const isLockedByOther = Boolean(claimedBy && myCounselorName && claimedBy !== myCounselorName);
         const isLockedByOther = Boolean(claimedBy && claimedBy !== myCounselorName);
         const disabledAttr = isLockedByOther ? 'disabled' : '';
         const cardStyle = isLockedByOther
