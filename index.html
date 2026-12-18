@@ -2318,7 +2318,7 @@
       showToast('Signed out of Counselor Portal. Kiosk status set to Not Available.', 'info');
     };
 
-// 14. LIVE COUNSELORS ON DUTY (GOOGLE SHEETS SYNC)
+// 14. LIVE COUNSELORS ON DUTY (GOOGLE SHEETS SYNC - REAL-TIME)
     const LIVE_DUTY_API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
 
     async function pushLiveDutyStatus(statusText) {
@@ -2352,10 +2352,9 @@
       }
 
       try {
-        const res = await fetch(LIVE_DUTY_API_URL + '?action=getDuty');
+        const res = await fetch(LIVE_DUTY_API_URL + '?action=getDuty&t=' + Date.now(), { cache: 'no-store' });
         const raw = await res.json();
 
-        // Tiyaking Array ang gagamitin bago mag-.filter()
         const counselors = Array.isArray(raw)
           ? raw
           : Array.isArray(raw?.counselors)
@@ -2398,9 +2397,18 @@
       setTimeout(fetchLiveCounselorsOnDuty, 1200);
     };
 
-    // Refresh list every 15 seconds
+    // Auto-heartbeat: ipasa ulit ang current status kada 30 seconds
+    setInterval(() => {
+      const statusEl = document.getElementById('duty-status-text') || document.querySelector('[data-duty-status]');
+      const currentStatus = (statusEl?.textContent || 'Available').trim();
+      if (currentStatus && currentStatus !== 'Not Available' && currentStatus !== 'Off Duty') {
+        pushLiveDutyStatus(currentStatus);
+      }
+    }, 30000);
+
+    // Refresh list every 5 seconds (anti-cache)
     fetchLiveCounselorsOnDuty();
-    setInterval(fetchLiveCounselorsOnDuty, 15000);
+    setInterval(fetchLiveCounselorsOnDuty, 5000);
 
 // 15. UNIFORM STUDENT NUMBER (AUTO-DASH 12-34567-890) & MASTER DIRECTORY LOOKUP
     const STUDENT_LOOKUP_API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
