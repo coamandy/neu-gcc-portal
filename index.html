@@ -2300,6 +2300,22 @@
       const pin = (document.getElementById('signin-portal-pin')?.value || '').trim();
       const st = document.getElementById('signin-initial-status')?.value || 'Available';
       if (!name || !pin) { showToast('Please enter your display name and Portal Duty PIN to unlock.', 'warning'); return; }
+
+      const COUNSELOR_PINS = {
+        'coamandy@neu.edu.ph': '1234',        // Palitan ng sarili mong PIN
+        'counselor2@neu.edu.ph': '5678',      // Palitan o dagdagan para sa ibang counselor
+        'counselor3@neu.edu.ph': '9012'
+      };
+
+      if (!COUNSELOR_PINS[email]) {
+        showToast('Hindi rehistrado ang email na ito sa Counselor Portal.', 'error');
+        return;
+      }
+
+      if (COUNSELOR_PINS[email] !== pin) {
+        showToast('Maling Portal Duty PIN. Pakisubukan muli.', 'error');
+        return;
+      }
       await loadCounselorVault(email, pin);
       document.getElementById('sidebar-profile-name').textContent = name;
       document.getElementById('sidebar-profile-email').textContent = email;
