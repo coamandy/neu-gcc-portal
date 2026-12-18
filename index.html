@@ -2301,21 +2301,63 @@
       const st = document.getElementById('signin-initial-status')?.value || 'Available';
       if (!name || !pin) { showToast('Please enter your display name and Portal Duty PIN to unlock.', 'warning'); return; }
 
-      const COUNSELOR_PINS = {
-        'coamandy@neu.edu.ph': '1234',        // Palitan ng sarili mong PIN
-        'counselor2@neu.edu.ph': '5678',      // Palitan o dagdagan para sa ibang counselor
-        'counselor3@neu.edu.ph': '9012'
-      };
+      // === BAGONG SELF-SET PIN VIA GOOGLE SHEETS ===
+  const PIN_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
 
-      if (!COUNSELOR_PINS[email]) {
-        showToast('Hindi rehistrado ang email na ito sa Counselor Portal.', 'error');
+  try {
+    if (dutySigninSubmitBtn) dutySigninSubmitBtn.disabled = true;
+
+    // 1. I-check muna kung may naka-save nang PIN ang email sa Google Sheet
+    const checkRes = await fetch(`${PIN_WEB_APP_URL}?action=checkPin&email=${encodeURIComponent(email)}`);
+    const checkData = await checkRes.json();
+
+    if (!checkData.hasPin) {
+      // Unang beses: I-save ang PIN na tinype ng counselor bilang sarili niyang PIN
+      const setRes = await fetch(PIN_WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'setPin',
+          email: email,
+          name: name,
+          unit: 'NEU-GCC',
+          status: st,
+          pin: pin
+        })
+      });
+      const setData = await setRes.json();
+      if (!setData.ok) {
+        showToast(setData.error || 'Hindi ma-save ang PIN. Pakisubukan muli.', 'warning');
+        if (dutySigninSubmitBtn) dutySigninSubmitBtn.disabled = false;
         return;
       }
-
-      if (COUNSELOR_PINS[email] !== pin) {
-        showToast('Maling Portal Duty PIN. Pakisubukan muli.', 'error');
+      showToast('Na-save na ang bago mong PIN sa system!', 'success');
+    } else {
+      // May PIN na: I-verify kung tama ang tinype na PIN
+      const loginRes = await fetch(PIN_WEB_APP_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'login',
+          email: email,
+          name: name,
+          unit: 'NEU-GCC',
+          status: st,
+          pin: pin
+        })
+      });
+      const loginData = await loginRes.json();
+      if (!loginData.ok) {
+        showToast(loginData.error || 'Maling PIN. Pakisubukan muli.', 'warning');
+        if (dutySigninSubmitBtn) dutySigninSubmitBtn.disabled = false;
         return;
       }
+    }
+  } catch (err) {
+    showToast('Nagka-error sa pag-connect sa Google Sheet. Pakisubukan muli.', 'warning');
+    if (dutySigninSubmitBtn) dutySigninSubmitBtn.disabled = false;
+    return;
+  } finally {
+    if (dutySigninSubmitBtn) dutySigninSubmitBtn.disabled = false;
+  }
       await loadCounselorVault(email, pin);
       document.getElementById('sidebar-profile-name').textContent = name;
       document.getElementById('sidebar-profile-email').textContent = email;
