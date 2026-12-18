@@ -1849,10 +1849,21 @@ document.addEventListener('input', function (e) {
         }
 
         resultBox.innerHTML = items.map((item) => {
-          const name = item.studentName || item.name || item.fullName || '';
-          const sn = item.studentNum || item.studentNumber || item.studentId || item.sn || '';
-          const safeName = String(name).replace(/"/g, '&quot;');
-          const safeSn = String(sn).replace(/"/g, '&quot;');
+          const rawFileName = String(item.fileName || item.name || item.studentName || '').trim();
+          const parts = rawFileName.split('_');
+
+          let name = rawFileName;
+          let sn = String(item.studentNum || item.studentNumber || item.studentId || '').trim();
+
+          // Format ng GRF2-01 filename: COLLEGE-YEAR_COURSE_FULLNAME_STUDENTNUMBER
+          if (parts.length >= 4) {
+            sn = parts[parts.length - 1].trim();
+            name = parts[parts.length - 2].trim();
+          }
+
+          const safeName = name.replace(/"/g, '&quot;');
+          const safeSn = sn.replace(/"/g, '&quot;');
+
           return `<button type="button" data-ns-name="${safeName}" data-ns-sn="${safeSn}" style="display:block;width:100%;text-align:left;padding:8px 10px;border:none;border-bottom:1px solid #f1f5f9;background:#fff;cursor:pointer;">
             <div style="font-weight:600;color:#0f172a;">${safeName}</div>
             <div style="font-size:11px;color:#64748b;font-family:monospace;">${safeSn || 'No ID'}</div>
