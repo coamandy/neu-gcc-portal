@@ -2856,11 +2856,10 @@
       } catch (e) { console.warn('Remove queue error:', e); }
     }
 
-    // Lock kapag pinindot ang Start Session
+    // Tanggalin agad sa Firebase queue (ibang counselors + Kiosk) kapag nag-Start Session
     const origStart = window.startClientSession;
     window.startClientSession = function (id) {
-      const client = (queueClients || []).find(c => c.id === id);
-      if (client) syncQueueStatusToFirebase(id, 'In Session', client.selectedRoom || 'Booth 1', getMyCounselorName());
+      removeQueueFromFirebase(id);
       if (typeof origStart === 'function') origStart(id);
     };
 
