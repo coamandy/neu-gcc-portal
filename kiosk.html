@@ -573,7 +573,7 @@
         subLabel = `${affiliation} (${contact})`;
       }
 
-      const ticketId = generateTicketId(cfg.prefix);
+      const ticketId = `${cfg.prefix}-${Math.floor(100 + Math.random() * 900)}`;
       const counselorNote = preferredCounselor !== 'Any Available Counselor'
         ? `[Requested: ${preferredCounselor}] `
         : '';
