@@ -1462,22 +1462,18 @@
         return;
       }
       const myCounselorName = (activeVaultEmail || '').trim().toLowerCase();
-        document.getElementById('counselor-name-display')?.textContent ||
-        document.querySelector('[data-counselor-name]')?.textContent ||
-        ''
-      ).trim().toUpperCase();
 
       queueContainer.innerHTML = filtered.map((client) => {
         const claimedBy = String(client.claimedBy || '').trim().toLowerCase();
         const isLockedByOther = Boolean(claimedBy && myCounselorName && claimedBy !== myCounselorName);
-        const isLockedByOther = Boolean(claimedBy && claimedBy !== myCounselorName);
         const disabledAttr = isLockedByOther ? 'disabled' : '';
+
         const cardStyle = isLockedByOther
           ? 'border-slate-200 bg-slate-100/80 opacity-60 pointer-events-none select-none'
           : client.checked
           ? 'border-emerald-300 bg-emerald-50/20'
           : 'border-slate-200/90 bg-white';
-
+        
         const priorityDot = client.riskLevel === 'High Priority / Urgent' ? `<span class="inline-block w-2 h-2 rounded-full bg-rose-500 mr-1"></span>` : client.riskLevel === 'Moderate Priority' ? `<span class="inline-block w-2 h-2 rounded-full bg-amber-500 mr-1"></span>` : '';
         const roomCheckboxes = ROOMS.map((room) => `<label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer select-none hover:text-slate-900"><input type="checkbox" ${disabledAttr} ${client.selectedRoom === room ? 'checked' : ''} onchange="selectClientRoom('${client.id}', '${room.replace(/'/g, "\\'")}')" class="w-3.5 h-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" /><span>${room}</span></label>`).join('');
         return `
