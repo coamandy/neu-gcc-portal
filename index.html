@@ -1509,7 +1509,7 @@
     }
 
     window.toggleClientCheck = function (id) {
-  const myName = (typeof currentCounselorName !== 'undefined' && currentCounselorName) ? currentCounselorName : 'Another Counselor';
+  const myName = (typeof activeVaultEmail !== 'undefined' && activeVaultEmail) ? activeVaultEmail.trim().toLowerCase() : 'another-counselor';
   let newChecked = false;
 
   queueClients = queueClients.map((c) => {
@@ -1526,13 +1526,12 @@
 
   renderQueue();
 
-  // I-sync sa Firestore para makita agad ng ibang counselor na locked na
-  if (typeof db !== 'undefined' && db) {
-    db.collection('queue').doc(id).update({
-      claimedBy: newChecked ? myName : ''
-    }).catch((err) => console.warn('Lock sync failed:', err));
+  // Tawagin ang Firebase live sync ng portal (kung naka-expose ito sa window)
+  if (typeof window.syncLiveQueueToCloud === 'function') {
+    window.syncLiveQueueToCloud();
   }
 };
+
     window.selectClientRoom = function (id, room) {
   const isExclusive = room !== 'Front Desk';
   const takenByOther = isExclusive && queueClients.some(
