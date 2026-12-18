@@ -1826,7 +1826,7 @@ document.addEventListener('change', function (e) {
 window.syncActiveFormByClientId = function () {
   const idVal = (document.getElementById('soap-student-number')?.value || '').trim().toUpperCase();
   const nameVal = (document.getElementById('soap-student-name')?.value || '').trim();
-  const isNonStudent = /^(P|F|V)-/.test(idVal);
+  const isNonStudent = /^(P|F|V|PERSONNEL|PARENT|FACULTY|VISITOR|STAFF)-/.test(idVal);
 
   const soapForm = document.getElementById('soap-progress-form');
   const soapCard = soapForm ? soapForm.closest('.bg-white') : null;
@@ -1841,9 +1841,9 @@ window.syncActiveFormByClientId = function () {
     if (nameVal) document.getElementById('ns-full-name').value = nameVal;
     const typeSelect = document.getElementById('ns-client-type');
     if (typeSelect) {
-      if (idVal.startsWith('P-')) typeSelect.value = 'Parent / Guardian';
-      else if (idVal.startsWith('F-')) typeSelect.value = 'Faculty / Staff';
-      else if (idVal.startsWith('V-')) typeSelect.value = 'Visitor / External Agency';
+      if (idVal.startsWith('P-') || idVal.startsWith('PARENT-')) typeSelect.value = 'Parent / Guardian';
+      else if (idVal.startsWith('F-') || idVal.startsWith('FACULTY-') || idVal.startsWith('PERSONNEL-') || idVal.startsWith('STAFF-')) typeSelect.value = 'Faculty / Staff';
+      else if (idVal.startsWith('V-') || idVal.startsWith('VISITOR-')) typeSelect.value = 'Visitor / External Agency';
     }
     const dateInput = document.getElementById('ns-date');
     if (dateInput && !dateInput.value) dateInput.value = new Date().toISOString().split('T')[0];
