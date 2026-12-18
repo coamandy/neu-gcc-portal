@@ -2318,8 +2318,9 @@
       showToast('Signed out of Counselor Portal. Kiosk status set to Not Available.', 'info');
     };
 
-// 14. LIVE COUNSELORS ON DUTY (GOOGLE SHEETS SYNC - REAL-TIME)
+// 14. LIVE COUNSELORS ON DUTY (GOOGLE SHEETS SYNC - REAL-TIME GET)
     const LIVE_DUTY_API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
+    let myCurrentLiveStatus = 'Available';
 
     async function pushLiveDutyStatus(statusText) {
       const email = (document.getElementById('sidebar-profile-email')?.textContent || '').trim();
@@ -2327,13 +2328,17 @@
       const unit = (document.getElementById('sidebar-profile-unit')?.textContent || 'NEU-GCC').trim();
       if (!email || email.includes('neu.ed...')) return;
 
+      const qs = new URLSearchParams({
+        action: 'setDuty',
+        email,
+        name,
+        unit,
+        status: statusText,
+        t: Date.now()
+      }).toString();
+
       try {
-        await fetch(LIVE_DUTY_API_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ email, name, unit, status: statusText })
-        });
+        await fetch(LIVE_DUTY_API_URL + '?' + qs, { cache: 'no-store' });
       } catch (e) {
         console.warn('Could not sync live duty status:', e);
       }
@@ -2389,16 +2394,13 @@
       }
     }
 
-    // Tandaan ang totoong current status (huwag mag-default pabalik sa 'Available')
-    let myCurrentLiveStatus = 'Available';
-
     // Auto-push status whenever applyDutyAvailability runs
     const _origApplyDutyAvailability = applyDutyAvailability;
     applyDutyAvailability = function (shortStatus) {
       myCurrentLiveStatus = shortStatus;
       _origApplyDutyAvailability(shortStatus);
       pushLiveDutyStatus(shortStatus);
-      setTimeout(fetchLiveCounselorsOnDuty, 1200);
+      setTimeout(fetchLiveCounselorsOnDuty, 1000);
     };
 
     // Auto-heartbeat: ipasa ulit ang TOTOONG current status kada 30 seconds
@@ -2411,7 +2413,6 @@
     // Refresh list every 5 seconds (anti-cache)
     fetchLiveCounselorsOnDuty();
     setInterval(fetchLiveCounselorsOnDuty, 5000);
-
 // 15. UNIFORM STUDENT NUMBER (AUTO-DASH 12-34567-890) & MASTER DIRECTORY LOOKUP
     const STUDENT_LOOKUP_API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
     let _lastSNLookupId = 0;
