@@ -2324,7 +2324,11 @@
     // Direktang basahin ang TOTOONG status na nakikita sa "Counselor on Duty" card
     function getMyDisplayedDutyStatus() {
       const card = document.querySelector('#kiosk-profile-name')?.closest('section');
-      const txt = (card?.innerText || '').toLowerCase();
+      if (!card) return 'Available';
+      // I-clone muna at tanggalin ang listahan ng ibang counselor bago basahin ang sariling status
+      const clone = card.cloneNode(true);
+      clone.querySelector('#other-counselors-live-list')?.remove();
+      const txt = (clone.innerText || '').toLowerCase();
       if (txt.includes('in session')) return 'In Session';
       if (txt.includes('on break')) return 'On Break';
       if (txt.includes('away')) return 'Away';
