@@ -366,7 +366,7 @@
           <div class="grid sm:grid-cols-2 gap-3.5">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Student Number <span class="text-rose-500">*</span></label>
-              <input id="f-student-id" oninput="lookupStudentGrf201(this.value)" onblur="lookupStudentGrf201(this.value,true)" type="text" inputmode="numeric" maxlength="12" required oninput="formatStudentIdInput(this)" placeholder="12-34567-890 or 1234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
+              <input id="f-student-id" oninput="formatStudentIdInput(this); lookupStudentGrf201(this.value);" onblur="lookupStudentGrf201(this.value, true)" type="text" inputmode="numeric" maxlength="12" required placeholder="12-34567-890 or 1234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600" />
               <p id="student-id-error" class="hidden text-[11px] font-semibold text-rose-600 mt-1">Please enter a valid 7-digit or 10-digit Student Number.</p>
             </div>
             <div>
@@ -528,40 +528,52 @@
     }
 
     const KIOSK_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxCOR9FKBpSIXy1u23rl0LhketcwHGgN8iAv-ZwkWZ2QdBjAPA2ZV4VdXe8XZ9-OaN9/exec';
-let lastGrfLookupId = '';
-document.addEventListener('DOMContentLoaded',()=>{const el=document.getElementById('f-student-id');if(el&&!el.dataset.grfBound){el.dataset.grfBound='1';el.addEventListener('input',()=>lookupStudentGrf201(el.value));el.addEventListener('blur',()=>lookupStudentGrf201(el.value,true));}});
-async function lookupStudentGrf201(v, force) {
-  const q = (v || '').trim();
-  if (!q || q.toUpperCase().startsWith('TEST-') || q === '0000') return;
-  const digits = q.replace(/\D/g, '');
-  if (digits.length < 10) { lastGrfLookupId = ''; const nm = document.getElementById('f-name'); const af = document.getElementById('f-affiliation'); if (nm) nm.value = ''; if (af) af.value = ''; const std = document.querySelector('input[name="q-priority"][value="Standard"]') || document.querySelectorAll('input[name="q-priority"]')[0]; if (std) std.checked = true; return; }
-  if (q === lastGrfLookupId) return;
-  lastGrfLookupId = q;
-  try {
-    const res = await fetch(KIOSK_APPS_SCRIPT_URL + '?action=searchFiles&q=' + encodeURIComponent(q));
-    const data = await res.json();
-    const list = Array.isArray(data?.results) ? data.results : [];
-    const hit = list.find(r => String(r.studentNo || '').trim() === q || String(r.fileName || '').includes(q));
-    if (hit) {
-      const nm = document.getElementById('f-name');
-      const af = document.getElementById('f-affiliation');
-      const fnRaw = String(hit.fileName || '').replace(/\.[^/.]+$/, '').trim();
-      const star = fnRaw.startsWith('\u2B50');
-      const parts = fnRaw.replace(/^\u2B50+\s*/, '').split('_').map(x => x.trim());
-      if (nm) nm.value = String(hit.fullName || parts[2] || '').trim();
-      if (af) {
-        const yr = parts[0] || String(hit.college || '').trim();
-        const cr = parts[1] || String(hit.course || '').trim();
-        af.value = [yr, cr].filter(Boolean).join(' - ');
+    let lastGrfLookupId = '';
+
+    async function lookupStudentGrf201(v, force) {
+      const q = (v || '').trim();
+      if (!q || q.toUpperCase().startsWith('TEST-') || q === '0000') return;
+      const digits = q.replace(/\D/g, '');
+      if (digits.length < 10) {
+        lastGrfLookupId = '';
+        const nm = document.getElementById('f-name');
+        const af = document.getElementById('f-affiliation');
+        if (nm) nm.value = '';
+        if (af) af.value = '';
+        const std = document.querySelector('input[name="q-priority"][value="Standard"]') || document.querySelectorAll('input[name="q-priority"]')[0];
+        if (std) std.checked = true;
+        return;
       }
-      if (star) {
-        const u = document.querySelector('input[name="q-priority"][value="Urgent"]') || document.querySelectorAll('input[name="q-priority"]')[1];
-        if (u) u.checked = true;
+      if (q === lastGrfLookupId && !force) return;
+      lastGrfLookupId = q;
+      try {
+        const res = await fetch(KIOSK_APPS_SCRIPT_URL + '?action=searchFiles&q=' + encodeURIComponent(q));
+        const data = await res.json();
+        const list = Array.isArray(data?.results) ? data.results : [];
+        const hit = list.find(r => String(r.studentNo || '').trim() === q || String(r.fileName || '').includes(q));
+        if (hit) {
+          const nm = document.getElementById('f-name');
+          const af = document.getElementById('f-affiliation');
+          const fnRaw = String(hit.fileName || '').replace(/\.[^/.]+$/, '').trim();
+          const star = fnRaw.startsWith('\u2B50');
+          const parts = fnRaw.replace(/^\u2B50+\s*/, '').split('_').map(x => x.trim());
+          if (nm) nm.value = String(hit.fullName || parts[2] || '').trim();
+          if (af) {
+            const yr = parts[0] || String(hit.college || '').trim();
+            const cr = parts[1] || String(hit.course || '').trim();
+            af.value = [yr, cr].filter(Boolean).join(' - ');
+          }
+          if (star) {
+            const u = document.querySelector('input[name="q-priority"][value="Urgent"]') || document.querySelectorAll('input[name="q-priority"]')[2];
+            if (u) u.checked = true;
+          }
+        }
+      } catch (e) {
+        console.error('GRF201 lookup error:', e);
       }
     }
-  } catch (e) { console.error('GRF201 lookup error:', e); }
-}
-async function submitQueueTicket(e) {
+
+    async function submitQueueTicket(e) {
       e.preventDefault();
       const cfg = CATEGORY_CONFIG[selectedCategory];
       const nowStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
@@ -602,7 +614,7 @@ async function submitQueueTicket(e) {
       const counselorNote = preferredCounselor !== 'Any Available Counselor'
         ? `[Requested: ${preferredCounselor}] `
         : '';
-      const concernText = `${counselorNote}${service}${notes ? ' â€” ' + notes : ''}`;
+      const concernText = `${counselorNote}${service}${notes ? ' — ' + notes : ''}`;
 
       const newEntry = {
         id: ticketId,
@@ -651,16 +663,25 @@ async function submitQueueTicket(e) {
       clearInterval(autoResetTimer);
       document.getElementById('queue-form').reset();
       selectCategory('Student');
-      populateCounselorDropdown();
+      syncKioskCounselorDropdown();
       document.getElementById('ticket-view').classList.add('hidden');
       document.getElementById('form-view').classList.remove('hidden');
     }
 
     window.renderKioskBoard = function() {
-      populateCounselorDropdown();
       const st = window.livePortalState || {};
 
-      const statusMap = { available: { label: 'Counselor On Duty • Available', dot: 'bg-emerald-400' }, Available: { label: 'Counselor On Duty • Available', dot: 'bg-emerald-400' }, session: { label: 'In Counseling Session • Please Wait', dot: 'bg-rose-400' }, 'In Session': { label: 'In Counseling Session • Please Wait', dot: 'bg-rose-400' }, field: { label: 'On Field / Classroom Orientation', dot: 'bg-amber-400' }, break: { label: 'On Break • Leave Queue Ticket', dot: 'bg-sky-400' }, Break: { label: 'On Break • Leave Queue Ticket', dot: 'bg-sky-400' }, offline: { label: 'Office Closed / Off Duty', dot: 'bg-slate-400' }, 'Off Duty': { label: 'Office Closed / Off Duty', dot: 'bg-slate-400' } };
+      const statusMap = {
+        available: { label: 'Counselor On Duty • Available', dot: 'bg-emerald-400' },
+        Available: { label: 'Counselor On Duty • Available', dot: 'bg-emerald-400' },
+        session: { label: 'In Counseling Session • Please Wait', dot: 'bg-rose-400' },
+        'In Session': { label: 'In Counseling Session • Please Wait', dot: 'bg-rose-400' },
+        field: { label: 'On Field / Classroom Orientation', dot: 'bg-amber-400' },
+        break: { label: 'On Break • Leave Queue Ticket', dot: 'bg-sky-400' },
+        Break: { label: 'On Break • Leave Queue Ticket', dot: 'bg-sky-400' },
+        offline: { label: 'Office Closed / Off Duty', dot: 'bg-slate-400' },
+        'Off Duty': { label: 'Office Closed / Off Duty', dot: 'bg-slate-400' }
+      };
       const curSt = statusMap[st.dutyStatus] || statusMap.available;
       document.getElementById('counselor-status-label').textContent = curSt.label;
       document.getElementById('counselor-status-dot').className = `w-2 h-2 rounded-full ${curSt.dot}`;
@@ -730,46 +751,41 @@ async function submitQueueTicket(e) {
     updateKioskClock();
 
     selectCategory('Student');
-    populateCounselorDropdown();
-    
-  const KIOSK_DUTY_API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
 
-  async function syncKioskCounselorDropdown() {
-    // Hanapin ang <select> na may option na may "(Available)" o "AMANDY" o label na "Counselor"
-    const selects = Array.from(document.querySelectorAll('select'));
-    const select = selects.find((el) => {
-      const meta = (el.id + ' ' + el.name + ' ' + (el.parentElement?.innerText || '')).toLowerCase();
-      return meta.includes('counselor to visit') || meta.includes('amandy');
-    }) || selects[selects.length - 1];
+    // LIVE COUNSELOR ON DUTY SYNC (GOOGLE APPS SCRIPT)
+    const KIOSK_DUTY_API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
 
-    if (!select) return;
+    async function syncKioskCounselorDropdown() {
+      const select = document.getElementById('q-counselor');
+      if (!select) return;
 
-    try {
-      const res = await fetch(KIOSK_DUTY_API_URL + '?action=getDuty&t=' + Date.now(), { cache: 'no-store' });
-      const raw = await res.json();
-      const list = Array.isArray(raw?.counselors) ? raw.counselors : [];
+      try {
+        const res = await fetch(KIOSK_DUTY_API_URL + '?action=getDuty&t=' + Date.now(), { cache: 'no-store' });
+        const raw = await res.json();
+        const list = Array.isArray(raw?.counselors) ? raw.counselors : [];
 
-      const currentVal = select.value;
-      if (list.length === 0) {
-        select.innerHTML = `<option value="">No counselors currently on duty</option>`;
-        return;
+        const currentVal = select.value;
+        if (list.length === 0) {
+          select.innerHTML = `<option value="">No counselors currently on duty</option>`;
+          return;
+        }
+
+        // Gamitin ang c.name bilang value para tumugma sa preferredCounselor filter sa index.html
+        select.innerHTML = list.map((c) => {
+          const label = `${c.name} (${c.status})`;
+          return `<option value="${c.name}">${label}</option>`;
+        }).join('');
+
+        if (currentVal && Array.from(select.options).some((o) => o.value === currentVal)) {
+          select.value = currentVal;
+        }
+      } catch (e) {
+        console.warn('Kiosk duty sync failed:', e);
       }
-
-      select.innerHTML = list.map((c) => {
-        const label = `${c.name} (${c.status})`;
-        return `<option value="${c.email}">${label}</option>`;
-      }).join('');
-
-      if (currentVal && Array.from(select.options).some((o) => o.value === currentVal)) {
-        select.value = currentVal;
-      }
-    } catch (e) {
-      console.warn('Kiosk duty sync failed:', e);
     }
-  }
 
-  syncKioskCounselorDropdown();
-  setInterval(syncKioskCounselorDropdown, 5000);
-</script>
+    syncKioskCounselorDropdown();
+    setInterval(syncKioskCounselorDropdown, 5000);
+  </script>
 </body>
 </html>
