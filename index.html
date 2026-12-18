@@ -1461,25 +1461,41 @@
         if (window.lucide) lucide.createIcons();
         return;
       }
+      const myCounselorName = (
+        document.getElementById('counselor-name-display')?.textContent ||
+        document.querySelector('[data-counselor-name]')?.textContent ||
+        ''
+      ).trim().toUpperCase();
+
       queueContainer.innerHTML = filtered.map((client) => {
+        const claimedBy = String(client.claimedBy || '').trim().toUpperCase();
+        const isLockedByOther = Boolean(claimedBy && claimedBy !== myCounselorName);
+        const disabledAttr = isLockedByOther ? 'disabled' : '';
+        const cardStyle = isLockedByOther
+          ? 'border-slate-200 bg-slate-100/80 opacity-60 pointer-events-none select-none'
+          : client.checked
+          ? 'border-emerald-300 bg-emerald-50/20'
+          : 'border-slate-200/90 bg-white';
+
         const priorityDot = client.riskLevel === 'High Priority / Urgent' ? `<span class="inline-block w-2 h-2 rounded-full bg-rose-500 mr-1"></span>` : client.riskLevel === 'Moderate Priority' ? `<span class="inline-block w-2 h-2 rounded-full bg-amber-500 mr-1"></span>` : '';
-        const roomCheckboxes = ROOMS.map((room) => `<label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer select-none hover:text-slate-900"><input type="checkbox" ${client.selectedRoom === room ? 'checked' : ''} onchange="selectClientRoom('${client.id}', '${room.replace(/'/g, "\\'")}')" class="w-3.5 h-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" /><span>${room}</span></label>`).join('');
+        const roomCheckboxes = ROOMS.map((room) => `<label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer select-none hover:text-slate-900"><input type="checkbox" ${disabledAttr} ${client.selectedRoom === room ? 'checked' : ''} onchange="selectClientRoom('${client.id}', '${room.replace(/'/g, "\\'")}')" class="w-3.5 h-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" /><span>${room}</span></label>`).join('');
         return `
-          <div class="border ${client.checked ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200/90 bg-white'} rounded-xl p-4 transition">
+          <div class="border ${cardStyle} rounded-xl p-4 transition">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-start gap-3">
-                <input type="checkbox" ${client.checked ? 'checked' : ''} onchange="toggleClientCheck('${client.id}')" class="mt-1 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+                <input type="checkbox" ${disabledAttr} ${client.checked ? 'checked' : ''} onchange="toggleClientCheck('${client.id}')" class="mt-1 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="sensitive-data text-xs sm:text-[13px] font-extrabold text-slate-900 uppercase">${client.name}</span>
                     ${client.paged ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Paged &bull; ${client.selectedRoom || 'Lobby'}</span>` : ''}
+                    ${isLockedByOther ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700 border border-slate-300">🔒 Handled by ${claimedBy}</span>` : ''}
                   </div>
                   <p class="sensitive-data text-[11px] text-slate-500 mt-0.5">${client.studentId} &bull; ${priorityDot}${[client.college, client.yearCourse].filter(Boolean).join(' • ')} &bull; ${client.sessionType || 'Routine Counseling'}</p>
                 </div>
               </div>
               <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-                <button type="button" onclick="startClientSession('${client.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide ${client.selectedRoom ? 'bg-[#136F42] hover:bg-[#0f5a35] text-white cursor-pointer' : 'bg-slate-200 hover:bg-slate-300 text-slate-700 cursor-pointer'} transition">START SESSION</button>
-                <button type="button" onclick="markNoShow('${client.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 border border-slate-200 transition cursor-pointer">NO SHOW</button>
+                <button type="button" ${disabledAttr} onclick="startClientSession('${client.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide ${isLockedByOther ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : client.selectedRoom ? 'bg-[#136F42] hover:bg-[#0f5a35] text-white cursor-pointer' : 'bg-slate-200 hover:bg-slate-300 text-slate-700 cursor-pointer'} transition">${isLockedByOther ? 'UNAVAILABLE' : 'START SESSION'}</button>
+                <button type="button" ${disabledAttr} onclick="markNoShow('${client.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 border border-slate-200 transition cursor-pointer">NO SHOW</button>
               </div>
             </div>
             <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 pl-7"><span class="text-[11px] font-semibold text-slate-500">Rooms:</span>${roomCheckboxes}</div>
