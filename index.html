@@ -2320,7 +2320,20 @@
 
 // 14. LIVE COUNSELORS ON DUTY (GOOGLE SHEETS SYNC - REAL-TIME GET)
     const LIVE_DUTY_API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
-    let myCurrentLiveStatus = 'Available';
+
+    // Direktang basahin ang TOTOONG status na nakikita sa "Counselor on Duty" card
+    function getMyDisplayedDutyStatus() {
+      const card = document.querySelector('#kiosk-profile-name')?.closest('section');
+      const txt = (card?.innerText || '').toLowerCase();
+      if (txt.includes('in session')) return 'In Session';
+      if (txt.includes('on break')) return 'On Break';
+      if (txt.includes('away')) return 'Away';
+      if (txt.includes('not available')) return 'Not Available';
+      if (txt.includes('off duty')) return 'Off Duty';
+      return 'Available';
+    }
+
+    let lastSentDutyStatus = '';
 
     async function pushLiveDutyStatus(statusText) {
       const email = (document.getElementById('sidebar-profile-email')?.textContent || '').trim();
@@ -2328,6 +2341,7 @@
       const unit = (document.getElementById('sidebar-profile-unit')?.textContent || 'NEU-GCC').trim();
       if (!email || email.includes('neu.ed...')) return;
 
+      lastSentDutyStatus = statusText;
       const qs = new URLSearchParams({
         action: 'setDuty',
         email,
@@ -2394,25 +2408,27 @@
       }
     }
 
-    // Auto-push status whenever applyDutyAvailability runs
-    const _origApplyDutyAvailability = applyDutyAvailability;
-    applyDutyAvailability = function (shortStatus) {
-      myCurrentLiveStatus = shortStatus;
-      _origApplyDutyAvailability(shortStatus);
-      pushLiveDutyStatus(shortStatus);
-      setTimeout(fetchLiveCounselorsOnDuty, 1000);
-    };
-
-    // Auto-heartbeat: ipasa ulit ang TOTOONG current status kada 30 seconds
+    // Bantayan ang mismong card kada 2 seconds: kapag nagbago ang status, i-push AGAD!
     setInterval(() => {
-      if (myCurrentLiveStatus && myCurrentLiveStatus !== 'Not Available' && myCurrentLiveStatus !== 'Off Duty') {
-        pushLiveDutyStatus(myCurrentLiveStatus);
+      const currentStatus = getMyDisplayedDutyStatus();
+      if (currentStatus !== lastSentDutyStatus) {
+        pushLiveDutyStatus(currentStatus);
+      }
+    }, 2000);
+
+    // Auto-heartbeat kada 30 seconds gamit ang totoong nakalagay sa card
+    setInterval(() => {
+      const currentStatus = getMyDisplayedDutyStatus();
+      if (currentStatus && currentStatus !== 'Not Available' && currentStatus !== 'Off Duty') {
+        pushLiveDutyStatus(currentStatus);
       }
     }, 30000);
 
-    // Refresh list every 5 seconds (anti-cache)
+    // First sync & refresh list every 5 seconds (anti-cache)
+    pushLiveDutyStatus(getMyDisplayedDutyStatus());
     fetchLiveCounselorsOnDuty();
     setInterval(fetchLiveCounselorsOnDuty, 5000);
+    
 // 15. UNIFORM STUDENT NUMBER (AUTO-DASH 12-34567-890) & MASTER DIRECTORY LOOKUP
     const STUDENT_LOOKUP_API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
     let _lastSNLookupId = 0;
