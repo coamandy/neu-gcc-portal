@@ -515,8 +515,6 @@
         const af = document.getElementById('f-affiliation');
         if (nm) nm.value = '';
         if (af) af.value = '';
-        const std = document.querySelector('input[name="q-priority"][value="Standard"]') || document.querySelectorAll('input[name="q-priority"]')[0];
-        if (std) std.checked = true;
         return;
       }
       if (q === lastGrfLookupId && !force) return;
@@ -530,17 +528,12 @@
           const nm = document.getElementById('f-name');
           const af = document.getElementById('f-affiliation');
           const fnRaw = String(hit.fileName || '').replace(/\.[^/.]+$/, '').trim();
-          const star = fnRaw.startsWith('\u2B50');
           const parts = fnRaw.replace(/^\u2B50+\s*/, '').split('_').map(x => x.trim());
           if (nm) nm.value = String(hit.fullName || parts[2] || '').trim();
           if (af) {
             const yr = parts[0] || String(hit.college || '').trim();
             const cr = parts[1] || String(hit.course || '').trim();
             af.value = [yr, cr].filter(Boolean).join(' - ');
-          }
-          if (star) {
-            const u = document.querySelector('input[name="q-priority"][value="Urgent"]') || document.querySelectorAll('input[name="q-priority"]')[2];
-            if (u) u.checked = true;
           }
         }
       } catch (e) {
@@ -558,7 +551,7 @@
       const service = document.getElementById('q-service').value;
       const preferredCounselor = document.getElementById('q-counselor').value || 'Any Available Counselor';
       const notes = document.getElementById('q-notes').value.trim();
-      const priority = document.querySelector('input[name="q-priority"]:checked')?.value || 'Routine';
+      const priority = 'Routine';
 
       let studentIdValue = '';
       let subLabel = affiliation;
