@@ -2764,7 +2764,7 @@
       applyDynamicCounselorName();
     }
   </script>
-  <!-- FIREBASE LIVE QUEUE SYNC (KIOSK <-> COUNSELOR PORTAL) -->
+  <!-- FIREBASE LIVE QUEUE SYNC (KIOSK <-> COUNSELOR PORTAL WITH LOCKING) -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getFirestore, doc, onSnapshot, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
@@ -2783,55 +2783,56 @@
     const db = getFirestore(app);
     const sharedRef = doc(db, "ugco_portal_data", "live_state");
 
-    // Listen real-time sa queue mula sa Kiosk
-    onSnapshot(sharedRef, (snapshot) => {
-      if (!snapshot.exists()) return;
-      const data = snapshot.data() || {};
-      const fbQueue = Array.isArray(data.queue) ? data.queue : [];
-
-      // I-filter base sa naka-login na counselor (kung meron)
-      const myName = (
+    function getMyCounselorName() {
+      return (
         document.getElementById('counselor-name-display')?.textContent ||
         document.querySelector('[data-counselor-name]')?.textContent ||
         'CAEZAR O. AMANDY'
       ).trim().toUpperCase();
+    }
 
+    onSnapshot(sharedRef, (snapshot) => {
+      if (!snapshot.exists()) return;
+      const data = snapshot.data() || {};
+      const fbQueue = Array.isArray(data.queue) ? data.queue : [];
       const localStateMap = new Map((queueClients || []).map(c => [c.id, c]));
 
-      queueClients = fbQueue
-        .filter((item) => {
-          const pref = String(item.preferredCounselor || '').trim().toUpperCase();
-          return !pref || pref === 'ANY AVAILABLE COUNSELOR' || pref === myName || pref.includes('CAEZAR') || pref.includes('AMANDY');
-        })
-        .map((item) => {
-          const prev = localStateMap.get(item.id) || {};
-          return {
-            id: item.id,
-            name: item.name || 'UNSPECIFIED',
-            studentId: item.studentId || 'N/A',
-            college: item.program || '',
-            yearCourse: '',
-            sessionDate: new Date().toISOString().split('T')[0],
-            sessionType: item.concern || item.type || 'Routine Counseling',
-            riskLevel: item.priority === 'Urgent' ? 'High Priority / Urgent' : item.priority === 'Moderate' ? 'Moderate Priority' : 'Routine (Low Risk)',
-            selectedRoom: prev.selectedRoom || item.assignedRoom || '',
-            checked: prev.checked || false,
-            paged: prev.paged || String(item.status || '').startsWith('Called')
-          };
-        });
+      queueClients = fbQueue.map((item) => {
+        const prev = localStateMap.get(item.id) || {};
+        return {
+          id: item.id,
+          name: item.name || 'UNSPECIFIED',
+          studentId: item.studentId || 'N/A',
+          college: item.program || '',
+          yearCourse: '',
+          sessionDate: new Date().toISOString().split('T')[0],
+          sessionType: item.concern || item.type || 'Routine Counseling',
+          riskLevel: item.priority === 'Urgent' ? 'High Priority / Urgent' : item.priority === 'Moderate' ? 'Moderate Priority' : 'Routine (Low Risk)',
+          selectedRoom: item.assignedRoom || prev.selectedRoom || '',
+          checked: prev.checked || false,
+          paged: String(item.status || '').startsWith('Called') || prev.paged || false,
+          claimedBy: item.claimedBy || ''
+        };
+      });
 
       if (typeof renderQueue === 'function') {
         renderQueue();
       }
     });
 
-    // Helper para i-update ang status sa Firebase kapag tinawag o tinanggal ang client
-    async function syncQueueStatusToFirebase(id, newStatus, room) {
+    async function syncQueueStatusToFirebase(id, newStatus, room, claimedByName) {
       try {
         const snap = await getDoc(sharedRef);
         const data = snap.exists() ? snap.data() : {};
         const updated = (data.queue || []).map((q) =>
-          q.id === id ? { ...q, status: newStatus, assignedRoom: room || q.assignedRoom || '' } : q
+          q.id === id
+            ? {
+                ...q,
+                status: newStatus,
+                assignedRoom: room || q.assignedRoom || '',
+                claimedBy: claimedByName !== undefined ? claimedByName : (q.claimedBy || '')
+              }
+            : q
         );
         await setDoc(sharedRef, { queue: updated }, { merge: true });
       } catch (e) { console.warn('Sync status error:', e); }
@@ -2846,11 +2847,11 @@
       } catch (e) { console.warn('Remove queue error:', e); }
     }
 
-    // I-hook ang Start Session at No Show para ma-sync pabalik sa Kiosk
+    // Lock kapag pinindot ang Start Session
     const origStart = window.startClientSession;
     window.startClientSession = function (id) {
       const client = (queueClients || []).find(c => c.id === id);
-      if (client) syncQueueStatusToFirebase(id, 'In Session', client.selectedRoom || 'Booth 1');
+      if (client) syncQueueStatusToFirebase(id, 'In Session', client.selectedRoom || 'Booth 1', getMyCounselorName());
       if (typeof origStart === 'function') origStart(id);
     };
 
@@ -2860,11 +2861,13 @@
       if (typeof origNoShow === 'function') origNoShow(id);
     };
 
+    // Lock kapag pinindot ang Call Next Client
     const origCallNext = document.getElementById('call-next-btn');
     if (origCallNext) {
       origCallNext.addEventListener('click', () => {
+        const myName = getMyCounselorName();
         (queueClients || []).filter(c => c.checked).forEach(c => {
-          syncQueueStatusToFirebase(c.id, `Called to ${c.selectedRoom || 'Booth 1'}`, c.selectedRoom || 'Booth 1');
+          syncQueueStatusToFirebase(c.id, `Called to ${c.selectedRoom || 'Booth 1'}`, c.selectedRoom || 'Booth 1', myName);
         });
       });
     }
