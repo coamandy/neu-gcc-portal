@@ -1491,7 +1491,7 @@
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="sensitive-data text-xs sm:text-[13px] font-extrabold text-slate-900 uppercase">${client.name}</span>
-                    ${client.paged ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Paged &bull; ${client.selectedRoom || 'Front Desk'}</span>` : ''}
+                    ${client.paged && client.selectedRoom ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Paged &bull; ${client.selectedRoom}</span>` : ''}
                     ${isLockedByOther ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700 border border-slate-300">🔒 Handled by ${claimedBy}</span>` : ''}
                   </div>
                   <p class="sensitive-data text-[11px] text-slate-500 mt-0.5">${client.studentId} &bull; ${priorityDot}${[client.college, client.yearCourse].filter(Boolean).join(' • ')} &bull; ${client.sessionType || 'Routine Counseling'}</p>
