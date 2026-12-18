@@ -2285,12 +2285,36 @@
     validateInstitutionalDomain();
 
     function applyDutyAvailability(shortStatus) {
-      const m = { Available: ['On Duty - Available', 'bg-emerald-500', 'text-emerald-600'], 'In Session': ['On Duty - In Session', 'bg-amber-500', 'text-amber-600'], 'On Break': ['Away - On Break', 'bg-rose-500', 'text-rose-600'], 'Not Available': ['Not Available (Off Duty)', 'bg-slate-400', 'text-slate-500'] }[shortStatus] || ['Not Available (Off Duty)', 'bg-slate-400', 'text-slate-500'];
-      if (headerStatusLabel) headerStatusLabel.textContent = m[0];
-      if (headerStatusDot) headerStatusDot.className = `w-2.5 h-2.5 rounded-full ${m[1]}`;
-      if (kioskStatusText) { kioskStatusText.textContent = shortStatus; kioskStatusText.className = m[2]; }
-      if (kioskStatusDot) kioskStatusDot.className = `w-2 h-2 rounded-full ${m[1]}`;
-    }
+  const m = {
+    'Available': ['On Duty - Available', 'bg-emerald-500', 'text-emerald-600'],
+    'In Session': ['On Duty - In Session', 'bg-amber-500', 'text-amber-600'],
+    'On Break': ['Away - On Break', 'bg-rose-500', 'text-rose-600'],
+    'Not Available': ['Not Available (Off Duty)', 'bg-slate-400', 'text-slate-500']
+  }[shortStatus] || ['Not Available (Off Duty)', 'bg-slate-400', 'text-slate-500'];
+
+  if (headerStatusLabel) headerStatusLabel.textContent = m[0];
+  if (headerStatusDot) headerStatusDot.className = `w-2.5 h-2.5 rounded-full ${m[1]}`;
+  if (kioskStatusText) {
+    kioskStatusText.textContent = shortStatus;
+    kioskStatusText.className = m[2];
+  }
+  if (kioskStatusDot) kioskStatusDot.className = `w-2 h-2 rounded-full ${m[1]}`;
+
+  // I-sync AGAD sa Google Sheet para makita ng Kiosk at ng ibang counselors
+  const email = (document.getElementById('sidebar-profile-email')?.textContent || '').trim().toLowerCase();
+  const name = (document.getElementById('sidebar-profile-name')?.textContent || '').trim();
+  if (email && email.includes('@')) {
+    fetch('https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: email,
+        name: name,
+        unit: 'NEU-GCC',
+        status: shortStatus
+      })
+    }).catch(() => {});
+  }
+}
 
     dutySigninForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
