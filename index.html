@@ -1502,13 +1502,37 @@
                 <button type="button" ${disabledAttr} onclick="markNoShow('${client.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 border border-slate-200 transition cursor-pointer">NO SHOW</button>
               </div>
             </div>
-            <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 pl-7"><span class="text-[11px] font-semibold text-slate-500">Rooms:</span>${roomCheckboxes}</div>`
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 pl-7"><span class="text-[11px] font-semibold text-slate-500">Rooms:</span>${roomCheckboxes}</div></div>`
       }).join('');
       applyPrivacyState();
       if (window.lucide) lucide.createIcons();
     }
 
-    window.toggleClientCheck = function (id) { queueClients = queueClients.map((c) => (c.id === id ? { ...c, checked: !c.checked } : c)); renderQueue(); };
+    window.toggleClientCheck = function (id) {
+  const myName = (typeof currentCounselorName !== 'undefined' && currentCounselorName) ? currentCounselorName : 'Another Counselor';
+  let newChecked = false;
+
+  queueClients = queueClients.map((c) => {
+    if (c.id !== id) return c;
+    // Huwag payagang ma-check kung naka-lock na sa ibang counselor
+    if (c.claimedBy && c.claimedBy !== myName) return c;
+    newChecked = !c.checked;
+    return {
+      ...c,
+      checked: newChecked,
+      claimedBy: newChecked ? myName : ''
+    };
+  });
+
+  renderQueue();
+
+  // I-sync sa Firestore para makita agad ng ibang counselor na locked na
+  if (typeof db !== 'undefined' && db) {
+    db.collection('queue').doc(id).update({
+      claimedBy: newChecked ? myName : ''
+    }).catch((err) => console.warn('Lock sync failed:', err));
+  }
+};
     window.selectClientRoom = function (id, room) {
   const isExclusive = room !== 'Front Desk';
   const takenByOther = isExclusive && queueClients.some(
