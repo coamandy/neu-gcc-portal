@@ -2389,20 +2389,22 @@
       }
     }
 
+    // Tandaan ang totoong current status (huwag mag-default pabalik sa 'Available')
+    let myCurrentLiveStatus = 'Available';
+
     // Auto-push status whenever applyDutyAvailability runs
     const _origApplyDutyAvailability = applyDutyAvailability;
     applyDutyAvailability = function (shortStatus) {
+      myCurrentLiveStatus = shortStatus;
       _origApplyDutyAvailability(shortStatus);
       pushLiveDutyStatus(shortStatus);
       setTimeout(fetchLiveCounselorsOnDuty, 1200);
     };
 
-    // Auto-heartbeat: ipasa ulit ang current status kada 30 seconds
+    // Auto-heartbeat: ipasa ulit ang TOTOONG current status kada 30 seconds
     setInterval(() => {
-      const statusEl = document.getElementById('duty-status-text') || document.querySelector('[data-duty-status]');
-      const currentStatus = (statusEl?.textContent || 'Available').trim();
-      if (currentStatus && currentStatus !== 'Not Available' && currentStatus !== 'Off Duty') {
-        pushLiveDutyStatus(currentStatus);
+      if (myCurrentLiveStatus && myCurrentLiveStatus !== 'Not Available' && myCurrentLiveStatus !== 'Off Duty') {
+        pushLiveDutyStatus(myCurrentLiveStatus);
       }
     }, 30000);
 
