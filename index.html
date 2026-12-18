@@ -413,6 +413,7 @@
               <div class="md:col-span-8">
                 <label class="block text-xs font-bold text-slate-800 mb-1.5">Student Full Name (LASTNAME, FIRSTNAME MI) <span class="text-rose-500">*</span></label>
                 <input id="soap-student-name" type="text" required placeholder="e.g. DELA CRUZ, JUAN M." class="sensitive-data w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition" />
+                <datalist id="grf201-student-list"></datalist>
               </div>
             </div>
 
@@ -1640,6 +1641,7 @@
       savedSoapRecords.unshift(record);
       currentSessionSaved = true;
       persistCounselorVault();
+      if (typeof window.refreshStudentDatalist === 'function') window.refreshStudentDatalist();
       if (followUpDate && typeof addAppointmentFromSoap === 'function') addAppointmentFromSoap(record);
       if (!silent) showToast(followUpDate ? `Saved SOAP note for ${record.studentName} & synced follow-up (${followUpDate}) to Schedule.` : `Saved SOAP note for ${record.studentName} to Private RGC Vault & GRF2-01.`, 'success');
       return true;
@@ -1657,6 +1659,58 @@
       switchMainView('Duty Overview & Queue');
       showToast(studentName ? `Session with ${studentName} completed. Returned to Duty Overview & Queue.` : 'Session completed. Returned to Duty Overview & Queue.', 'success');
     });
+
+    // Auto-populate searchable student dropdown & auto-fill Student Number, College, Year & Course
+window.refreshStudentDatalist = function () {
+  const datalist = document.getElementById('grf201-student-list');
+  if (!datalist) return;
+
+  datalist.innerHTML = '';
+  const seen = new Set();
+
+  // Kunin mula sa savedSoapRecords (at puwedeng idagdag dito ang iba pang directory array kung meron)
+  const sources = Array.isArray(savedSoapRecords) ? savedSoapRecords : [];
+
+  sources.forEach((rec) => {
+    const cleanName = (rec.studentName || '').trim().toUpperCase();
+    if (!cleanName || cleanName === 'UNSPECIFIED CLIENT' || seen.has(cleanName)) return;
+    seen.add(cleanName);
+
+    const opt = document.createElement('option');
+    opt.value = cleanName;
+    if (rec.studentNum && rec.studentNum !== 'N/A') opt.label = rec.studentNum;
+    datalist.appendChild(opt);
+  });
+};
+
+// I-refresh agad ang dropdown sa page load at tuwing may bagong saved SOAP record
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', window.refreshStudentDatalist);
+} else {
+  window.refreshStudentDatalist();
+}
+
+// Auto-fill ng Student Number, College, at Year & Course kapag pumili o nag-type ng katugmang pangalan
+document.addEventListener('input', function (e) {
+  if (e.target.id !== 'soap-student-name') return;
+
+  const typed = e.target.value.trim().toUpperCase();
+  if (!typed) return;
+
+  const match = (Array.isArray(savedSoapRecords) ? savedSoapRecords : []).find(
+    (rec) => (rec.studentName || '').trim().toUpperCase() === typed
+  );
+
+  if (match) {
+    const idInput = document.getElementById('soap-student-id'); // Palitan lang kung iba ang ID ng Student Number input
+    const collegeInput = document.getElementById('soap-college');
+    const courseInput = document.getElementById('soap-year-course');
+
+    if (idInput && match.studentNum && match.studentNum !== 'N/A') idInput.value = match.studentNum;
+    if (collegeInput && match.college) collegeInput.value = match.college;
+    if (courseInput && match.yearCourse) courseInput.value = match.yearCourse;
+  }
+});
 
     // 8. WALK-IN MODAL
     const walkinModal = document.getElementById('walkin-modal');
