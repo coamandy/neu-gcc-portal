@@ -731,6 +731,42 @@ async function submitQueueTicket(e) {
 
     selectCategory('Student');
     populateCounselorDropdown();
-  </script>
+    
+  const KIOSK_DUTY_API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
+
+  async function syncKioskCounselorDropdown() {
+    // Hanapin ang "Counselor to Visit" <select> dropdown
+    const select = Array.from(document.querySelectorAll('select')).find((el) =>
+      (el.id + ' ' + el.name + ' ' + (el.previousElementSibling?.textContent || '')).toLowerCase().includes('counselor')
+    );
+    if (!select) return;
+
+    try {
+      const res = await fetch(KIOSK_DUTY_API_URL + '?action=getDuty&t=' + Date.now(), { cache: 'no-store' });
+      const raw = await res.json();
+      const list = Array.isArray(raw?.counselors) ? raw.counselors : [];
+
+      const currentVal = select.value;
+      if (list.length === 0) {
+        select.innerHTML = `<option value="">No counselors currently on duty</option>`;
+        return;
+      }
+
+      select.innerHTML = list.map((c) => {
+        const label = `${c.name} (${c.status})`;
+        return `<option value="${c.email}">${label}</option>`;
+      }).join('');
+
+      if (currentVal && Array.from(select.options).some((o) => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    } catch (e) {
+      console.warn('Kiosk duty sync failed:', e);
+    }
+  }
+
+  syncKioskCounselorDropdown();
+  setInterval(syncKioskCounselorDropdown, 5000);
+</script>
 </body>
 </html>
