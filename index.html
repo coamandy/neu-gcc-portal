@@ -3363,19 +3363,29 @@ window.syncActiveFormByClientId = function () {
   </script>
       
   <!-- ============================================================ -->
-<!-- AUTO-ATTACH: EXIT & GRADUATE TRACER VIEW (LIVE DRIVE SYNC)   -->
+<!-- AUTO-ATTACH: EXIT PROFILES VIEW (LIVE DRIVE + CLEARANCE)     -->
 <!-- ============================================================ -->
 <script>
   const EXIT_FOLDER_API_URL = 'https://script.google.com/macros/s/AKfycbywHAFJWBhvQOQ_nY8ldnbw4EjPG-IeqzT3W_udEP32KpPV92vXl-LpDJy3020-r59Vdw/exec';
   const EXIT_FOLDER_DRIVE_URL = 'https://drive.google.com/drive/folders/1bPBuB8ufiI9ziibnkfA6Kz_MiB4Fs537';
   let liveExitRecords = [];
 
-  (function initExitTracerModule() {
-    const exitNavBtn = document.querySelector('button[data-nav="Exit & Graduate Tracer"]');
+  (function initExitProfilesModule() {
+    const exitNavBtn = document.querySelector('button[data-nav="Exit & Graduate Tracer"]')
+      || document.querySelector('button[data-nav="Exit Profiles"]');
     const mainArea = document.querySelector('main');
     if (!exitNavBtn || !mainArea) return;
 
-    // 1. Gumawa ng container para sa Exit & Graduate Tracer view
+    // 1. Palitan ang label sa sidebar: "Exit & Graduate Tracer" -> "Exit Profiles"
+    const walker = document.createTreeWalker(exitNavBtn, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && node.nodeValue.includes('Exit & Graduate Tracer')) {
+        node.nodeValue = node.nodeValue.replace('Exit & Graduate Tracer', 'Exit Profiles');
+      }
+    }
+
+    // 2. Gumawa ng container para sa Exit Profiles view
     let tracerSection = document.getElementById('exit-tracer-section');
     if (!tracerSection) {
       tracerSection = document.createElement('div');
@@ -3386,7 +3396,7 @@ window.syncActiveFormByClientId = function () {
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
-              <span>🎓</span> Exit &amp; Graduate Tracer
+              <span>🎓</span> Exit Profiles
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
               Live Google Drive sync for Exit Interviews, Transferring Out &amp; Dropping Out profiles
@@ -3426,31 +3436,20 @@ window.syncActiveFormByClientId = function () {
             <p class="text-[11px] text-slate-400 mt-0.5">Transfer records</p>
           </div>
           <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Dropping Out</p>
-            <p class="text-2xl font-bold text-amber-600 mt-1" id="kpi-exit-drop">—</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Drop out records</p>
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Pending Clearance</p>
+            <p class="text-2xl font-bold text-amber-600 mt-1" id="kpi-exit-pending">—</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Not yet signed/released</p>
           </div>
         </div>
 
-        <!-- Main Card with Sub-Tabs -->
+        <!-- Main Card -->
         <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-          <div class="flex border-b border-slate-200 bg-slate-50/70 px-4 pt-3 gap-2">
-            <button type="button" id="subtab-exit-btn" onclick="switchTracerTab('exit')"
-              class="px-4 py-2 text-xs font-semibold border-b-2 border-emerald-600 text-emerald-700 bg-white rounded-t-lg transition-colors">
-              Exit Profiles (<span id="count-exit">0</span>)
-            </button>
-            <button type="button" id="subtab-alumni-btn" onclick="switchTracerTab('alumni')"
-              class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 rounded-t-lg transition-colors">
-              Graduate Tracer / Alumni (<span id="count-alumni">3</span>)
-            </button>
-          </div>
-
-          <!-- Search & Category Filter -->
+          <!-- Search & Filters -->
           <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             <input type="text" id="tracer-search" oninput="filterTracerTables()"
-              placeholder="🔍 Search student number, program, or date..."
+              placeholder="🔍 Search student number, program, date, or initials..."
               class="w-full sm:w-80 px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
               <select id="tracer-filter-category" onchange="filterTracerTables()"
                 class="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white text-slate-700 focus:outline-none focus:border-emerald-500">
                 <option value="ALL">Category: All</option>
@@ -3458,11 +3457,18 @@ window.syncActiveFormByClientId = function () {
                 <option value="Transferring Out">Transferring Out</option>
                 <option value="Dropping Out">Dropping Out</option>
               </select>
+              <select id="tracer-filter-clearance" onchange="filterTracerTables()"
+                class="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white text-slate-700 focus:outline-none focus:border-emerald-500">
+                <option value="ALL">Clearance: All</option>
+                <option value="Pending">Pending</option>
+                <option value="Signed">Signed</option>
+                <option value="Released">Released</option>
+              </select>
             </div>
           </div>
 
-          <!-- TABLE 1: EXIT PROFILES (LIVE FROM GOOGLE DRIVE) -->
-          <div id="panel-exit" class="overflow-x-auto">
+          <!-- EXIT PROFILES TABLE -->
+          <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider border-b border-slate-200">
@@ -3470,52 +3476,15 @@ window.syncActiveFormByClientId = function () {
                   <th class="px-4 py-3 font-semibold">Program</th>
                   <th class="px-4 py-3 font-semibold">Category</th>
                   <th class="px-4 py-3 font-semibold">Date Submitted</th>
+                  <th class="px-4 py-3 font-semibold">Clearance</th>
                   <th class="px-4 py-3 font-semibold text-right">PDF Record</th>
                 </tr>
               </thead>
               <tbody id="exit-table-body" class="divide-y divide-slate-100 text-slate-700">
                 <tr>
-                  <td colspan="5" class="px-4 py-8 text-center text-slate-400">
+                  <td colspan="6" class="px-4 py-8 text-center text-slate-400">
                     Loading live exit records from Google Drive...
                   </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- TABLE 2: GRADUATE TRACER / ALUMNI (SAMPLE) -->
-          <div id="panel-alumni" class="hidden overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider border-b border-slate-200">
-                  <th class="px-4 py-3 font-semibold">Alumni Name</th>
-                  <th class="px-4 py-3 font-semibold">Batch</th>
-                  <th class="px-4 py-3 font-semibold">Employment Status</th>
-                  <th class="px-4 py-3 font-semibold">Alignment</th>
-                  <th class="px-4 py-3 font-semibold">Employer / School</th>
-                </tr>
-              </thead>
-              <tbody id="alumni-table-body" class="divide-y divide-slate-100 text-slate-700">
-                <tr class="hover:bg-emerald-50/40">
-                  <td class="px-4 py-3 font-medium text-slate-800">Mendoza, Kevin</td>
-                  <td class="px-4 py-3">2025</td>
-                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800">Employed (Reg.)</span></td>
-                  <td class="px-4 py-3">Related</td>
-                  <td class="px-4 py-3">Accenture</td>
-                </tr>
-                <tr class="hover:bg-emerald-50/40">
-                  <td class="px-4 py-3 font-medium text-slate-800">Villanueva, Bea</td>
-                  <td class="px-4 py-3">2025</td>
-                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-100 text-blue-800">Further Studies</span></td>
-                  <td class="px-4 py-3">—</td>
-                  <td class="px-4 py-3">NEU College of Law</td>
-                </tr>
-                <tr class="hover:bg-emerald-50/40">
-                  <td class="px-4 py-3 font-medium text-slate-800">Lim, Mark</td>
-                  <td class="px-4 py-3">2024</td>
-                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800">Job-seeking</span></td>
-                  <td class="px-4 py-3">—</td>
-                  <td class="px-4 py-3">—</td>
                 </tr>
               </tbody>
             </table>
@@ -3525,7 +3494,10 @@ window.syncActiveFormByClientId = function () {
       mainArea.appendChild(tracerSection);
     }
 
-    // 2. Kapag pinindot ang "Exit & Graduate Tracer" sa sidebar, ipakita ito at i-load ang live data
+    // 3. Auto-load once in background para updated agad ang sidebar Pending count
+    loadExitRecordsFromDrive(false);
+
+    // 4. Switch view kapag pinindot ang sidebar button
     document.querySelectorAll('button[data-nav]').forEach(btn => {
       btn.addEventListener('click', () => {
         if (btn === exitNavBtn) {
@@ -3543,11 +3515,24 @@ window.syncActiveFormByClientId = function () {
     });
   })();
 
+  function updateSidebarExitBadge(pendingCount) {
+    const exitNavBtn = document.querySelector('button[data-nav="Exit & Graduate Tracer"]')
+      || document.querySelector('button[data-nav="Exit Profiles"]');
+    if (!exitNavBtn) return;
+
+    // Hanapin ang span na may number sa loob ng sidebar button
+    const spans = exitNavBtn.querySelectorAll('span');
+    spans.forEach(sp => {
+      if (/^\d+$/.test(sp.textContent.trim())) {
+        sp.textContent = pendingCount;
+      }
+    });
+  }
+
   async function loadExitRecordsFromDrive(forceRefresh = false) {
     const tbody = document.getElementById('exit-table-body');
-    if (!tbody) return;
-    if (forceRefresh || liveExitRecords.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Syncing PDFs from Google Drive...</td></tr>`;
+    if (tbody && (forceRefresh || liveExitRecords.length === 0)) {
+      tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Syncing PDFs &amp; clearance status from Google Drive...</td></tr>`;
     }
 
     try {
@@ -3561,13 +3546,15 @@ window.syncActiveFormByClientId = function () {
       liveExitRecords = data.records;
       renderExitRecords(liveExitRecords);
     } catch (err) {
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="5" class="px-4 py-8 text-center text-rose-600">
-            Hindi ma-load ang Drive records (${err.message}).<br>
-            <a href="${EXIT_FOLDER_DRIVE_URL}" target="_blank" class="underline text-emerald-700 font-semibold mt-1 inline-block">Buksan na lang nang direkta ang Google Drive Folder</a>
-          </td>
-        </tr>`;
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="px-4 py-8 text-center text-rose-600">
+              Hindi ma-load ang Drive records (${err.message}).<br>
+              <a href="${EXIT_FOLDER_DRIVE_URL}" target="_blank" class="underline text-emerald-700 font-semibold mt-1 inline-block">Buksan na lang nang direkta ang Google Drive Folder</a>
+            </td>
+          </tr>`;
+      }
     }
   }
 
@@ -3578,22 +3565,22 @@ window.syncActiveFormByClientId = function () {
     const total = records.length;
     const countExit = records.filter(r => r.category === 'Exit Interview').length;
     const countTransfer = records.filter(r => r.category === 'Transferring Out').length;
-    const countDrop = records.filter(r => r.category === 'Dropping Out').length;
+    const countPending = records.filter(r => (r.clearanceStatus || 'Pending') === 'Pending').length;
 
     const elTotal = document.getElementById('kpi-exit-total');
     const elGrad = document.getElementById('kpi-exit-graduating');
     const elTrans = document.getElementById('kpi-exit-transfer');
-    const elDrop = document.getElementById('kpi-exit-drop');
-    const elTabCount = document.getElementById('count-exit');
+    const elPend = document.getElementById('kpi-exit-pending');
 
     if (elTotal) elTotal.textContent = total;
     if (elGrad) elGrad.textContent = countExit;
     if (elTrans) elTrans.textContent = countTransfer;
-    if (elDrop) elDrop.textContent = countDrop;
-    if (elTabCount) elTabCount.textContent = total;
+    if (elPend) elPend.textContent = countPending;
+
+    updateSidebarExitBadge(countPending);
 
     if (total === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Walang PDF record sa folder sa ngayon.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Walang PDF record sa folder sa ngayon.</td></tr>`;
       return;
     }
 
@@ -3603,8 +3590,14 @@ window.syncActiveFormByClientId = function () {
       else if (rec.category === 'Transferring Out') badgeClass = 'bg-blue-100 text-blue-800';
       else if (rec.category === 'Dropping Out') badgeClass = 'bg-amber-100 text-amber-800';
 
+      const clrStatus = rec.clearanceStatus || 'Pending';
+      const clrInitials = rec.clearanceInitials || '';
+      let clrBadge = 'bg-amber-50 text-amber-700 border-amber-200';
+      if (clrStatus === 'Signed') clrBadge = 'bg-blue-50 text-blue-700 border-blue-200';
+      if (clrStatus === 'Released') clrBadge = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+
       return `
-        <tr data-category="${rec.category}" class="hover:bg-emerald-50/40 transition-colors">
+        <tr data-category="${rec.category}" data-clearance="${clrStatus}" class="hover:bg-emerald-50/40 transition-colors">
           <td class="px-4 py-3 font-semibold text-slate-800">${rec.studentNumber || '—'}</td>
           <td class="px-4 py-3">${rec.program || '—'}</td>
           <td class="px-4 py-3">
@@ -3613,6 +3606,14 @@ window.syncActiveFormByClientId = function () {
             </span>
           </td>
           <td class="px-4 py-3 text-slate-500">${rec.dateSubmitted || '—'}</td>
+          <td class="px-4 py-3">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" onclick="openClearancePrompt('${rec.id}', '${rec.studentNumber}', '${clrStatus}', '${clrInitials}')"
+                class="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold border rounded-md transition-colors hover:opacity-80 ${clrBadge}">
+                ${clrStatus}${clrInitials ? ` • ${clrInitials}` : ''}
+              </button>
+            </div>
+          </td>
           <td class="px-4 py-3 text-right">
             <a href="${rec.url}" target="_blank" rel="noopener noreferrer"
               class="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md">
@@ -3624,41 +3625,69 @@ window.syncActiveFormByClientId = function () {
     }).join('');
   }
 
-  function switchTracerTab(tab) {
-    const exitPanel = document.getElementById('panel-exit');
-    const alumniPanel = document.getElementById('panel-alumni');
-    const exitBtn = document.getElementById('subtab-exit-btn');
-    const alumniBtn = document.getElementById('subtab-alumni-btn');
+  async function openClearancePrompt(fileId, studentNumber, currentStatus, currentInitials) {
+    const newStatusInput = prompt(
+      `Clearance para kay ${studentNumber}\nI-type ang status: Pending, Signed, o Released`,
+      currentStatus === 'Pending' ? 'Signed' : currentStatus
+    );
+    if (!newStatusInput) return;
 
-    if (tab === 'exit') {
-      exitPanel.classList.remove('hidden');
-      alumniPanel.classList.add('hidden');
-      exitBtn.className = 'px-4 py-2 text-xs font-semibold border-b-2 border-emerald-600 text-emerald-700 bg-white rounded-t-lg transition-colors';
-      alumniBtn.className = 'px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 rounded-t-lg transition-colors';
-    } else {
-      exitPanel.classList.add('hidden');
-      alumniPanel.classList.remove('hidden');
-      alumniBtn.className = 'px-4 py-2 text-xs font-semibold border-b-2 border-emerald-600 text-emerald-700 bg-white rounded-t-lg transition-colors';
-      exitBtn.className = 'px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 rounded-t-lg transition-colors';
+    const normalized = newStatusInput.trim().toLowerCase();
+    let finalStatus = '';
+    if (normalized === 'pending') finalStatus = 'Pending';
+    else if (normalized === 'signed') finalStatus = 'Signed';
+    else if (normalized === 'released') finalStatus = 'Released';
+    else {
+      alert('Invalid status. Piliin lang: Pending, Signed, o Released.');
+      return;
+    }
+
+    let initials = '';
+    if (finalStatus !== 'Pending') {
+      const initInput = prompt(
+        `Ilagay ang iyong initials bilang katunayan (${finalStatus}):`,
+        currentInitials || ''
+      );
+      if (!initInput || !initInput.trim()) {
+        alert('Kailangan ang counselor initials para ma-save.');
+        return;
+      }
+      initials = initInput.trim().toUpperCase();
+    }
+
+    try {
+      const url = `${EXIT_FOLDER_API_URL}?action=updateClearance&fileId=${encodeURIComponent(fileId)}&status=${encodeURIComponent(finalStatus)}&initials=${encodeURIComponent(initials)}&_t=${Date.now()}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Failed to save clearance');
+
+      // I-update ang local array at table
+      const item = liveExitRecords.find(r => r.id === fileId);
+      if (item) {
+        item.clearanceStatus = finalStatus;
+        item.clearanceInitials = initials;
+      }
+      renderExitRecords(liveExitRecords);
+      filterTracerTables();
+    } catch (err) {
+      alert('Hindi na-save ang clearance: ' + err.message);
     }
   }
 
   function filterTracerTables() {
     const q = (document.getElementById('tracer-search')?.value || '').toLowerCase();
     const cat = document.getElementById('tracer-filter-category')?.value || 'ALL';
+    const clr = document.getElementById('tracer-filter-clearance')?.value || 'ALL';
 
     document.querySelectorAll('#exit-table-body tr').forEach(row => {
       const text = row.innerText.toLowerCase();
       const rowCat = row.getAttribute('data-category');
-      if (!rowCat) return; // huwag itago ang loading/empty row
+      const rowClr = row.getAttribute('data-clearance');
+      if (!rowCat) return;
       const matchText = !q || text.includes(q);
       const matchCat = cat === 'ALL' || rowCat === cat;
-      row.style.display = (matchText && matchCat) ? '' : 'none';
-    });
-
-    document.querySelectorAll('#alumni-table-body tr').forEach(row => {
-      const text = row.innerText.toLowerCase();
-      row.style.display = (!q || text.includes(q)) ? '' : 'none';
+      const matchClr = clr === 'ALL' || rowClr === clr;
+      row.style.display = (matchText && matchCat && matchClr) ? '' : 'none';
     });
   }
 
@@ -3667,9 +3696,15 @@ window.syncActiveFormByClientId = function () {
       alert('Walang records na ma-export sa ngayon.');
       return;
     }
-    const headers = ['Student Number', 'Program', 'Category', 'Date Submitted', 'PDF URL'];
+    const headers = ['Student Number', 'Program', 'Category', 'Date Submitted', 'Clearance Status', 'Counselor Initials', 'PDF URL'];
     const rows = liveExitRecords.map(r => [
-      `"${r.studentNumber}"`, `"${r.program}"`, `"${r.category}"`, `"${r.dateSubmitted}"`, `"${r.url}"`
+      `"${r.studentNumber}"`,
+      `"${r.program}"`,
+      `"${r.category}"`,
+      `"${r.dateSubmitted}"`,
+      `"${r.clearanceStatus || 'Pending'}"`,
+      `"${r.clearanceInitials || ''}"`,
+      `"${r.url}"`
     ].join(','));
     const csv = [headers.join(','), ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
