@@ -1742,16 +1742,22 @@
       persistCounselorVault();
       const GAS_URL = "https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec";
       const params = new URLSearchParams({
-        action: "saveGRF201",
-        studentNumber: record.studentNumber,
-        studentName: record.studentName,
-        college: record.college,
-        yearCourse: record.yearCourse,
-        sessionDate: record.sessionDate,
-        sessionType: record.sessionType,
-        riskLevel: record.riskLevel,
-        followUpDate: record.followUpDate || ""
-      });
+      action: "saveGRF201",
+      studentNumber: record.studentNumber,
+      studentName: record.studentName,
+      college: record.college,
+      yearCourse: record.yearCourse,
+      sessionDate: record.sessionDate,
+      sessionType: record.sessionType,
+      riskLevel: record.riskLevel,
+      subjective: record.subjective || "",
+      objective: record.objective || "",
+      assessment: record.assessment || "",
+      plan: record.plan || "",
+      followUpDate: record.followUpDate || "",
+      followUpTime: record.followUpTime || "",
+      sessionModality: record.sessionModality || ""
+    });
 fetch(`${GAS_URL}?${params.toString()}`, { mode: "no-cors" })
   .then(() => console.log("Synced to GRF2-01"))
   .catch(err => console.error("GRF2-01 sync error:", err));
