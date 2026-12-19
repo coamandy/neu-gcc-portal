@@ -3419,7 +3419,7 @@ window.syncActiveFormByClientId = function () {
         </div>
 
         <!-- KPI Summary Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
           <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
             <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Profiles</p>
             <p class="text-2xl font-bold text-slate-800 mt-1" id="kpi-exit-total">—</p>
@@ -3434,6 +3434,11 @@ window.syncActiveFormByClientId = function () {
             <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Transferring Out</p>
             <p class="text-2xl font-bold text-blue-600 mt-1" id="kpi-exit-transfer">—</p>
             <p class="text-[11px] text-slate-400 mt-0.5">Transfer records</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Dropping Out</p>
+            <p class="text-2xl font-bold text-orange-600 mt-1" id="kpi-exit-drop">—</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Drop out records</p>
           </div>
           <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
             <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Pending Clearance</p>
@@ -3565,16 +3570,19 @@ window.syncActiveFormByClientId = function () {
     const total = records.length;
     const countExit = records.filter(r => r.category === 'Exit Interview').length;
     const countTransfer = records.filter(r => r.category === 'Transferring Out').length;
+    const countDrop = records.filter(r => r.category === 'Dropping Out').length;
     const countPending = records.filter(r => (r.clearanceStatus || 'Pending') === 'Pending').length;
 
     const elTotal = document.getElementById('kpi-exit-total');
     const elGrad = document.getElementById('kpi-exit-graduating');
     const elTrans = document.getElementById('kpi-exit-transfer');
+    const elDrop = document.getElementById('kpi-exit-drop');
     const elPend = document.getElementById('kpi-exit-pending');
 
     if (elTotal) elTotal.textContent = total;
     if (elGrad) elGrad.textContent = countExit;
     if (elTrans) elTrans.textContent = countTransfer;
+    if (elDrop) elDrop.textContent = countDrop;
     if (elPend) elPend.textContent = countPending;
 
     updateSidebarExitBadge(countPending);
