@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>COUNSELOR PORTAL — NEU-Guidance and Counseling Center</title>
   <title>COUNSELOR PORTAL — NEU-Guidance and Counseling Center</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1941,26 +1945,6 @@ document.addEventListener('input', function (e) {
 
     if (!e.target.closest('.universal-grf-dropdown') && !getPairByNameId(e.target.id)) {
       closeAllDropdowns();
-    }
-  });
-})();
-
-  // Kapag kinlick ang student sa dropdown results, ilalagay ang Name at auto-fill ang Student Number
-  document.addEventListener('click', function (e) {
-    const btn = e.target.closest('button[data-ns-name]');
-    const resultBox = document.getElementById('ns-related-student-results');
-
-    if (btn) {
-      const nameInput = document.getElementById('ns-related-student');
-      const idBox = document.getElementById('ns-related-student-id');
-      if (nameInput) nameInput.value = btn.dataset.nsName || '';
-      if (idBox) idBox.value = btn.dataset.nsSn || '';
-      if (resultBox) resultBox.style.display = 'none';
-      return;
-    }
-
-    if (resultBox && e.target.id !== 'ns-related-student' && !resultBox.contains(e.target)) {
-      resultBox.style.display = 'none';
     }
   });
 })();
