@@ -1794,33 +1794,54 @@ document.addEventListener('input', function (e) {
   }
 });
 
-// Auto-search & Auto-fill mula sa existing GRF2-01 Folder API (kapareho ng Sidebar Search)
-(function attachNSRelatedStudentSearch() {
+// UNIVERSAL GRF2-01 STUDENT NAME SEARCH & AUTO-FILL STUDENT NUMBER (Para sa lahat ng 5 forms)
+(function attachUniversalStudentSearch() {
+  const PAIRS = [
+    { nameId: 'soap-student-name',   snId: 'soap-student-number',     collegeId: 'soap-college',   courseId: 'soap-year-course' },
+    { nameId: 'ns-related-student',  snId: 'ns-related-student-id' },
+    { nameId: 'walkin-student-name', snId: 'walkin-student-number',   collegeId: 'walkin-college', courseId: 'walkin-year-course' },
+    { nameId: 'appt-student-name',   snId: 'appt-student-id',         courseId: 'appt-college-program' },
+    { nameId: 'ref-student-name',    snId: 'ref-student-id',          courseId: 'ref-college-dept' }
+  ];
+
+  const API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
   let debounceTimer = null;
   let lastQueryId = 0;
 
+  function getPairByNameId(id) {
+    return PAIRS.find((p) => p.nameId === id) || null;
+  }
+
+  function closeAllDropdowns() {
+    document.querySelectorAll('.universal-grf-dropdown').forEach((el) => {
+      el.style.display = 'none';
+    });
+  }
+
   document.addEventListener('input', function (e) {
-    if (e.target.id !== 'ns-related-student') return;
+    const pair = getPairByNameId(e.target.id);
+    if (!pair) return;
 
     const input = e.target;
-    const idBox = document.getElementById('ns-related-student-id');
+    const snBox = document.getElementById(pair.snId);
     const q = input.value.trim();
     clearTimeout(debounceTimer);
 
     const parent = input.parentElement;
     if (parent) parent.style.position = 'relative';
 
-    let resultBox = document.getElementById('ns-related-student-results');
+    const boxId = `${pair.nameId}-grf-results`;
+    let resultBox = document.getElementById(boxId);
     if (!resultBox && parent) {
       resultBox = document.createElement('div');
-      resultBox.id = 'ns-related-student-results';
-      resultBox.style.cssText = 'display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;max-height:220px;overflow-y:auto;border-radius:10px;background:#ffffff;border:1px solid #d1fae5;box-shadow:0 4px 12px rgba(0,0,0,0.08);font-size:12px;z-index:50;';
+      resultBox.id = boxId;
+      resultBox.className = 'universal-grf-dropdown';
+      resultBox.style.cssText = 'display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;max-height:220px;overflow-y:auto;border-radius:10px;background:#ffffff;border:1px solid #d1fae5;box-shadow:0 4px 12px rgba(0,0,0,0.12);font-size:12px;z-index:60;';
       parent.appendChild(resultBox);
     }
 
     if (q.length < 2) {
       lastQueryId++;
-      if (idBox) idBox.value = '';
       if (resultBox) {
         resultBox.style.display = 'none';
         resultBox.innerHTML = '';
@@ -1836,14 +1857,14 @@ document.addEventListener('input', function (e) {
       }
 
       try {
-        const res = await fetch(`${STUDENT_LOOKUP_API_URL}?action=searchGRF201&q=${encodeURIComponent(q)}`);
+        const res = await fetch(`${API_URL}?action=searchGRF201&q=${encodeURIComponent(q)}`);
         const data = await res.json();
         if (currentId !== lastQueryId) return;
 
-        const items = Array.isArray(data) ? data : (data.results || data.items || data.students || []);
+        const items = (data && Array.isArray(data.results)) ? data.results : [];
         if (!resultBox) return;
 
-        if (!items.length) {
+        if (items.length === 0) {
           resultBox.innerHTML = '<div style="padding:8px 10px;color:#6b7280;">No matching student found.</div>';
           return;
         }
@@ -1852,21 +1873,29 @@ document.addEventListener('input', function (e) {
           const rawFileName = String(item.fileName || item.name || item.studentName || '').trim();
           const parts = rawFileName.split('_');
 
+          let college = '';
+          let course = '';
           let name = rawFileName;
           let sn = String(item.studentNum || item.studentNumber || item.studentId || '').trim();
 
-          // Format ng GRF2-01 filename: COLLEGE-YEAR_COURSE_FULLNAME_STUDENTNUMBER
+          // Format: COLLEGE-YEAR_COURSE_FULLNAME_STUDENTNUMBER
           if (parts.length >= 4) {
             sn = parts[parts.length - 1].trim();
             name = parts[parts.length - 2].trim();
+            course = parts[1].trim();
+            college = parts[0].replace(/^[^A-Za-z0-9]+/, '').split('-')[0].trim();
           }
 
-          const safeName = name.replace(/"/g, '&quot;');
-          const safeSn = sn.replace(/"/g, '&quot;');
-
-          return `<button type="button" data-ns-name="${safeName}" data-ns-sn="${safeSn}" style="display:block;width:100%;text-align:left;padding:8px 10px;border:none;border-bottom:1px solid #f1f5f9;background:#fff;cursor:pointer;">
-            <div style="font-weight:600;color:#0f172a;">${safeName}</div>
-            <div style="font-size:11px;color:#64748b;font-family:monospace;">${safeSn || 'No ID'}</div>
+          const esc = (s) => String(s || '').replace(/"/g, '&quot;');
+          return `<button type="button"
+              data-u-target-name="${esc(pair.nameId)}"
+              data-u-name="${esc(name)}"
+              data-u-sn="${esc(sn)}"
+              data-u-college="${esc(college)}"
+              data-u-course="${esc(course)}"
+              style="display:block;width:100%;text-align:left;padding:8px 10px;border:none;border-bottom:1px solid #f1f5f9;background:#fff;cursor:pointer;">
+            <div style="font-weight:600;color:#0f172a;">${esc(name)}</div>
+            <div style="font-size:11px;color:#64748b;font-family:monospace;">${esc(sn || 'No ID')}${college ? ' • ' + esc(college) : ''}${course ? ' - ' + esc(course) : ''}</div>
           </button>`;
         }).join('');
       } catch (err) {
@@ -1876,6 +1905,45 @@ document.addEventListener('input', function (e) {
       }
     }, 300);
   });
+
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('button[data-u-target-name]');
+    if (btn) {
+      const pair = getPairByNameId(btn.dataset.uTargetName);
+      if (pair) {
+        const nameEl = document.getElementById(pair.nameId);
+        const snEl = document.getElementById(pair.snId);
+        if (nameEl) nameEl.value = btn.dataset.uName || '';
+        if (snEl) snEl.value = btn.dataset.uSn || '';
+
+        if (pair.courseId) {
+          const courseEl = document.getElementById(pair.courseId);
+          if (courseEl && btn.dataset.uCourse) {
+            courseEl.value = btn.dataset.uCollege ? `${btn.dataset.uCollege} - ${btn.dataset.uCourse}` : btn.dataset.uCourse;
+          }
+        }
+        if (pair.collegeId && btn.dataset.uCollege) {
+          const colEl = document.getElementById(pair.collegeId);
+          if (colEl && colEl.tagName === 'SELECT') {
+            const target = btn.dataset.uCollege.toUpperCase();
+            for (const opt of colEl.options) {
+              if (opt.value.toUpperCase().startsWith(target)) {
+                colEl.value = opt.value;
+                break;
+              }
+            }
+          }
+        }
+      }
+      closeAllDropdowns();
+      return;
+    }
+
+    if (!e.target.closest('.universal-grf-dropdown') && !getPairByNameId(e.target.id)) {
+      closeAllDropdowns();
+    }
+  });
+})();
 
   // Kapag kinlick ang student sa dropdown results, ilalagay ang Name at auto-fill ang Student Number
   document.addEventListener('click', function (e) {
