@@ -415,7 +415,7 @@
               </div>
               <div class="md:col-span-8">
                 <label class="block text-xs font-bold text-slate-800 mb-1.5">Student Full Name (LASTNAME, FIRSTNAME MI) <span class="text-rose-500">*</span></label>
-                <input id="soap-student-name" type="text" required placeholder="e.g. DELA CRUZ, JUAN S." class="sensitive-data w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition" />
+                <input id="soap-student-name" type="text" required placeholder="e.g. DELA CRUZ, JUAN S." class="sensitive-data w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 placeholder:normal-case uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition" />
                 <datalist id="grf201-student-list"></datalist>
               </div>
             </div>
@@ -424,6 +424,7 @@
               <div class="md:col-span-4">
                 <label class="block text-xs font-bold text-slate-800 mb-1.5">College</label>
                 <select id="soap-college" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition">
+                  <option value=""></option>
                   <option value="CON (Nursing)">CON (Nursing)</option>
                   <option value="CAS (Arts & Sciences)">CAS (Arts &amp; Sciences)</option>
                   <option value="CMT (Medical Technology)">CMT (Medical Technology)</option>
@@ -716,7 +717,7 @@
           </div>
           <div class="md:col-span-8">
             <label class="block text-xs font-bold text-slate-800 mb-1.5">Student Full Name (LASTNAME, FIRSTNAME MI) <span class="text-rose-500">*</span></label>
-            <input id="walkin-student-name" type="text" required placeholder="e.g. DELA CRUZ, JUAN S." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition" />
+            <input id="walkin-student-name" type="text" required placeholder="e.g. DELA CRUZ, JUAN S." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 placeholder:normal-case uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition" />
           </div>
         </div>
 
@@ -724,6 +725,7 @@
           <div class="md:col-span-4">
             <label class="block text-xs font-bold text-slate-800 mb-1.5">College</label>
             <select id="walkin-college" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition">
+              <option value=""></option>
               <option value="CON (Nursing)">CON (Nursing)</option>
               <option value="CAS (Arts & Sciences)">CAS (Arts &amp; Sciences)</option>
               <option value="CMT (Medical Technology)">CMT (Medical Technology)</option>
@@ -1731,7 +1733,7 @@
     function saveSoapNoteRecord(silent = false) {
       const studentNum = (document.getElementById('soap-student-number')?.value || '').trim();
       const studentName = (document.getElementById('soap-student-name')?.value || '').trim().toUpperCase();
-      const college = document.getElementById('soap-college')?.value || 'CON (Nursing)';
+      const college = document.getElementById('soap-college')?.value || '';
       const yearCourse = (document.getElementById('soap-year-course')?.value || '').trim();
       const sessionDate = document.getElementById('soap-session-date')?.value || '2026-12-16';
       const sessionType = document.getElementById('soap-session-type')?.value || 'Routine Counseling';
@@ -2053,7 +2055,7 @@ window.syncActiveFormByClientId = function () {
       if (!name || !studentId) return;
       queueClients.push({
         id: 'client-' + Date.now(), name, studentId,
-        college: document.getElementById('walkin-college')?.value || 'CON (Nursing)',
+        college: document.getElementById('walkin-college')?.value || '',
         yearCourse: (document.getElementById('walkin-year-course')?.value || '').trim(),
         sessionDate: document.getElementById('walkin-session-date')?.value || '2026-12-16',
         sessionType: document.getElementById('walkin-session-type')?.value || 'Routine Counseling',
