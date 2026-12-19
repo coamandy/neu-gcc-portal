@@ -2103,6 +2103,29 @@ window.syncActiveFormByClientId = function () {
       applyPrivacyState();
     }
 
+    // Kusang i-load ang pinakahuling SOAP session ng estudyante kung may record na sa Vault
+function autoRecallLatestSoapRecord(studentId, studentName) {
+  const idKey = String(studentId || '').trim().toLowerCase();
+  const nameKey = String(studentName || '').trim().toLowerCase();
+  const latest = (Array.isArray(savedSoapRecords) ? savedSoapRecords : []).find((r) => {
+    const rId = String(r.studentNum || r.studentNumber || '').trim().toLowerCase();
+    const rName = String(r.studentName || '').trim().toLowerCase();
+    return (idKey && rId && rId === idKey) || (nameKey && rName && rName === nameKey);
+  });
+
+  if (latest) {
+    if (document.getElementById('soap-college') && latest.college) document.getElementById('soap-college').value = latest.college;
+    if (document.getElementById('soap-year-course') && latest.yearCourse) document.getElementById('soap-year-course').value = latest.yearCourse;
+    if (document.getElementById('soap-risk-level') && latest.riskLevel) document.getElementById('soap-risk-level').value = latest.riskLevel;
+    if (document.getElementById('soap-subjective')) document.getElementById('soap-subjective').value = latest.subjective || '';
+    if (document.getElementById('soap-objective')) document.getElementById('soap-objective').value = latest.objective || '';
+    if (document.getElementById('soap-assessment')) document.getElementById('soap-assessment').value = latest.assessment || '';
+    if (document.getElementById('soap-plan')) document.getElementById('soap-plan').value = latest.plan || '';
+    return true;
+  }
+  return false;
+}
+    
     window.startAppointmentSession = function (id) {
       const appt = appointmentsList.find((a) => a.id === id); if (!appt) return;
       appointmentsList = appointmentsList.filter((a) => a.id !== id); renderAppointments();
@@ -2115,6 +2138,7 @@ window.syncActiveFormByClientId = function () {
       if (document.getElementById('soap-student-name')) document.getElementById('soap-student-name').value = appt.studentName.toUpperCase();
       if (document.getElementById('soap-year-course')) document.getElementById('soap-year-course').value = appt.collegeProgram;
       if (document.getElementById('soap-session-date') && appt.date) document.getElementById('soap-session-date').value = appt.date;
+      autoRecallLatestSoapRecord(appt.studentId, appt.studentName);
       const badge = document.getElementById('soap-active-room-badge');
       if (badge) { badge.textContent = `Active Session • ${appt.modality}`; badge.classList.remove('hidden'); }
       currentSessionSaved = false; switchMainView('Case Records & SOAP');
@@ -2197,7 +2221,8 @@ window.syncActiveFormByClientId = function () {
       if (document.getElementById('soap-student-name')) document.getElementById('soap-student-name').value = ref.studentName.toUpperCase();
       if (document.getElementById('soap-year-course')) document.getElementById('soap-year-course').value = ref.collegeDept;
       if (document.getElementById('soap-session-type')) document.getElementById('soap-session-type').value = 'Referral Follow-Up';
-      if (document.getElementById('soap-subjective')) document.getElementById('soap-subjective').value = `Referred by ${ref.facultyName} (${ref.collegeDept}): ${ref.reason}`;
+      const recalled = autoRecallLatestSoapRecord(ref.studentId, ref.studentName);
+      if (!recalled && document.getElementById('soap-subjective')) document.getElementById('soap-subjective').value = `Referred by ${ref.facultyName} (${ref.collegeDept}) — ${ref.reason || ''}`;
       const badge = document.getElementById('soap-active-room-badge');
       if (badge) { badge.textContent = `Referral Intake • ${ref.refNo}`; badge.classList.remove('hidden'); }
       currentSessionSaved = false; switchMainView('Case Records & SOAP');
