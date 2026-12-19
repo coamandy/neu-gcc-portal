@@ -3361,5 +3361,257 @@ window.syncActiveFormByClientId = function () {
       });
     }
   </script>
+      
+  <!-- ============================================================ -->
+<!-- AUTO-ATTACH: EXIT & GRADUATE TRACER VIEW                     -->
+<!-- ============================================================ -->
+<script>
+  (function initExitTracerModule() {
+    const exitNavBtn = document.querySelector('button[data-nav="Exit & Graduate Tracer"]');
+    const mainArea = document.querySelector('main');
+    if (!exitNavBtn || !mainArea) return;
+
+    // 1. Gumawa ng container para sa Exit & Graduate Tracer view
+    let tracerSection = document.getElementById('exit-tracer-section');
+    if (!tracerSection) {
+      tracerSection = document.createElement('div');
+      tracerSection.id = 'exit-tracer-section';
+      tracerSection.className = 'hidden space-y-6';
+      tracerSection.innerHTML = `
+        <!-- Header & Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+              <span>🎓</span> Exit &amp; Graduate Tracer
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Manage graduating student exit interviews &amp; alumni employment tracking
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="copyTracerFormLink()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors">
+              <span>📋</span> Copy Form Link
+            </button>
+            <button type="button" onclick="exportTracerCSV()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition-colors">
+              <span>⬇</span> Export CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Exit Pending</p>
+            <p class="text-2xl font-bold text-amber-600 mt-1" id="kpi-exit-pending">2</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Awaiting interview</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Cleared</p>
+            <p class="text-2xl font-bold text-emerald-600 mt-1" id="kpi-exit-cleared">1</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">SY 2025–2026</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Employed</p>
+            <p class="text-2xl font-bold text-slate-800 mt-1" id="kpi-alumni-employed">78%</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Alumni data</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Course-Aligned</p>
+            <p class="text-2xl font-bold text-emerald-700 mt-1" id="kpi-alumni-aligned">64%</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Related job</p>
+          </div>
+        </div>
+
+        <!-- Main Card with Sub-Tabs -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="flex border-b border-slate-200 bg-slate-50/70 px-4 pt-3 gap-2">
+            <button type="button" id="subtab-exit-btn" onclick="switchTracerTab('exit')"
+              class="px-4 py-2 text-xs font-semibold border-b-2 border-emerald-600 text-emerald-700 bg-white rounded-t-lg transition-colors">
+              Exit Interviews (<span id="count-exit">4</span>)
+            </button>
+            <button type="button" id="subtab-alumni-btn" onclick="switchTracerTab('alumni')"
+              class="px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 rounded-t-lg transition-colors">
+              Graduate Tracer / Alumni (<span id="count-alumni">3</span>)
+            </button>
+          </div>
+
+          <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+            <input type="text" id="tracer-search" oninput="filterTracerTables()"
+              placeholder="🔍 Search student name, SN, or program..."
+              class="w-full sm:w-72 px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+            <div class="flex gap-2">
+              <select id="tracer-filter-college" onchange="filterTracerTables()"
+                class="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white text-slate-700 focus:outline-none focus:border-emerald-500">
+                <option value="ALL">College: All</option>
+                <option value="CCS">CCS</option>
+                <option value="CON">CON</option>
+                <option value="CBA">CBA</option>
+                <option value="CAS">CAS</option>
+              </select>
+              <select id="tracer-filter-batch" onchange="filterTracerTables()"
+                class="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white text-slate-700 focus:outline-none focus:border-emerald-500">
+                <option value="ALL">Batch: All</option>
+                <option value="2025-2026">2025–2026</option>
+                <option value="2024-2025">2024–2025</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Exit Interviews Table -->
+          <div id="panel-exit" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider border-b border-slate-200">
+                  <th class="px-4 py-3 font-semibold">Student Name</th>
+                  <th class="px-4 py-3 font-semibold">Program</th>
+                  <th class="px-4 py-3 font-semibold">Type</th>
+                  <th class="px-4 py-3 font-semibold">Status</th>
+                  <th class="px-4 py-3 font-semibold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="exit-table-body" class="divide-y divide-slate-100 text-slate-700">
+                <tr data-college="CCS" data-batch="2025-2026" class="hover:bg-emerald-50/40">
+                  <td class="px-4 py-3 font-medium text-slate-800">Dela Cruz, Juan</td>
+                  <td class="px-4 py-3">BSIT</td>
+                  <td class="px-4 py-3">Graduating</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800">Pending</span></td>
+                  <td class="px-4 py-3 text-right"><button type="button" onclick="markExitCleared(this)" class="px-2.5 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md">Clear / View</button></td>
+                </tr>
+                <tr data-college="CON" data-batch="2025-2026" class="hover:bg-emerald-50/40">
+                  <td class="px-4 py-3 font-medium text-slate-800">Santos, Maria</td>
+                  <td class="px-4 py-3">BSN</td>
+                  <td class="px-4 py-3">Transfer</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800">Cleared</span></td>
+                  <td class="px-4 py-3 text-right"><button type="button" class="px-2.5 py-1 text-[11px] font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-md">View Form</button></td>
+                </tr>
+                <tr data-college="CBA" data-batch="2025-2026" class="hover:bg-emerald-50/40">
+                  <td class="px-4 py-3 font-medium text-slate-800">Reyes, Carlo</td>
+                  <td class="px-4 py-3">BSA</td>
+                  <td class="px-4 py-3">Graduating</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-100 text-blue-800">Scheduled</span></td>
+                  <td class="px-4 py-3 text-right"><button type="button" onclick="markExitCleared(this)" class="px-2.5 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md">Mark Done</button></td>
+                </tr>
+                <tr data-college="CAS" data-batch="2025-2026" class="hover:bg-emerald-50/40">
+                  <td class="px-4 py-3 font-medium text-slate-800">Garcia, Ana</td>
+                  <td class="px-4 py-3">BSPSY</td>
+                  <td class="px-4 py-3">Drop</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800">Pending</span></td>
+                  <td class="px-4 py-3 text-right"><button type="button" onclick="markExitCleared(this)" class="px-2.5 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md">Clear / View</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Graduate Tracer Table -->
+          <div id="panel-alumni" class="hidden overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider border-b border-slate-200">
+                  <th class="px-4 py-3 font-semibold">Alumni Name</th>
+                  <th class="px-4 py-3 font-semibold">Batch</th>
+                  <th class="px-4 py-3 font-semibold">Employment Status</th>
+                  <th class="px-4 py-3 font-semibold">Alignment</th>
+                  <th class="px-4 py-3 font-semibold">Employer / School</th>
+                </tr>
+              </thead>
+              <tbody id="alumni-table-body" class="divide-y divide-slate-100 text-slate-700">
+                <tr data-college="CCS" data-batch="2024-2025" class="hover:bg-emerald-50/40">
+                  <td class="px-4 py-3 font-medium text-slate-800">Mendoza, Kevin</td>
+                  <td class="px-4 py-3">2025</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800">Employed (Reg.)</span></td>
+                  <td class="px-4 py-3">Related</td>
+                  <td class="px-4 py-3">Accenture</td>
+                </tr>
+                <tr data-college="CAS" data-batch="2024-2025" class="hover:bg-emerald-50/40">
+                  <td class="px-4 py-3 font-medium text-slate-800">Villanueva, Bea</td>
+                  <td class="px-4 py-3">2025</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-100 text-blue-800">Further Studies</span></td>
+                  <td class="px-4 py-3">—</td>
+                  <td class="px-4 py-3">NEU College of Law</td>
+                </tr>
+                <tr data-college="CBA" data-batch="2024-2025" class="hover:bg-emerald-50/40">
+                  <td class="px-4 py-3 font-medium text-slate-800">Lim, Mark</td>
+                  <td class="px-4 py-3">2024</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800">Job-seeking</span></td>
+                  <td class="px-4 py-3">—</td>
+                  <td class="px-4 py-3">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      mainArea.appendChild(tracerSection);
+    }
+
+    // 2. Kapag pinindot ang "Exit & Graduate Tracer" sa sidebar, itago ang iba at ipakita ito
+    document.querySelectorAll('button[data-nav]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn === exitNavBtn) {
+          Array.from(mainArea.children).forEach(child => {
+            child.style.display = (child === tracerSection) ? 'block' : 'none';
+          });
+          tracerSection.classList.remove('hidden');
+        } else {
+          tracerSection.style.display = 'none';
+        }
+      });
+    });
+  })();
+
+  function switchTracerTab(tab) {
+    const exitPanel = document.getElementById('panel-exit');
+    const alumniPanel = document.getElementById('panel-alumni');
+    const exitBtn = document.getElementById('subtab-exit-btn');
+    const alumniBtn = document.getElementById('subtab-alumni-btn');
+
+    if (tab === 'exit') {
+      exitPanel.classList.remove('hidden');
+      alumniPanel.classList.add('hidden');
+      exitBtn.className = 'px-4 py-2 text-xs font-semibold border-b-2 border-emerald-600 text-emerald-700 bg-white rounded-t-lg transition-colors';
+      alumniBtn.className = 'px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 rounded-t-lg transition-colors';
+    } else {
+      exitPanel.classList.add('hidden');
+      alumniPanel.classList.remove('hidden');
+      alumniBtn.className = 'px-4 py-2 text-xs font-semibold border-b-2 border-emerald-600 text-emerald-700 bg-white rounded-t-lg transition-colors';
+      exitBtn.className = 'px-4 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 rounded-t-lg transition-colors';
+    }
+  }
+
+  function filterTracerTables() {
+    const q = (document.getElementById('tracer-search')?.value || '').toLowerCase();
+    const college = document.getElementById('tracer-filter-college')?.value || 'ALL';
+    const batch = document.getElementById('tracer-filter-batch')?.value || 'ALL';
+
+    document.querySelectorAll('#exit-table-body tr, #alumni-table-body tr').forEach(row => {
+      const text = row.innerText.toLowerCase();
+      const rowCol = row.getAttribute('data-college');
+      const rowBatch = row.getAttribute('data-batch');
+      const matchText = !q || text.includes(q);
+      const matchCol = college === 'ALL' || rowCol === college;
+      const matchBatch = batch === 'ALL' || rowBatch === batch;
+      row.style.display = (matchText && matchCol && matchBatch) ? '' : 'none';
+    });
+  }
+
+  function markExitCleared(btn) {
+    const row = btn.closest('tr');
+    row.children[3].innerHTML = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800">Cleared</span>`;
+    btn.textContent = 'View Form';
+    btn.className = 'px-2.5 py-1 text-[11px] font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-md';
+    btn.onclick = null;
+  }
+
+  function copyTracerFormLink() {
+    const formUrl = 'https://docs.google.com/forms/'; // Palitan ng aktwal na Google Form link mo
+    navigator.clipboard.writeText(formUrl).then(() => alert('Tracer Form link copied!'));
+  }
+
+  function exportTracerCSV() {
+    alert('Exporting Exit & Graduate Tracer report (CSV)...');
+  }
+</script>
 </body>
 </html>
