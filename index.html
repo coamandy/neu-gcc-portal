@@ -1414,7 +1414,7 @@
 
     function updateVaultCounterBadge() {
       const badge = document.getElementById('vault-records-count-badge');
-      if (badge) badge.textContent = savedSoapRecords.length;
+      if (badge) badge.textContent = getLatestUniqueSoapRecords(savedSoapRecords).length;
     }
 
     function renderPrivateVaultList() {
@@ -1423,7 +1423,7 @@
       if (ownerBadge) ownerBadge.textContent = activeVaultEmail || 'guidance@neu.edu.ph';
       if (!container) return;
       const filterText = (document.getElementById('soap-vault-search')?.value || '').trim().toLowerCase();
-      const filtered = savedSoapRecords.filter((r) => !filterText || r.studentName.toLowerCase().includes(filterText) || r.studentNum.toLowerCase().includes(filterText) || (r.college || '').toLowerCase().includes(filterText));
+      const filtered = getLatestUniqueSoapRecords(savedSoapRecords).filter((r) => !filterText || r.studentName.toLowerCase().includes(filterText) || r.studentNum.toLowerCase().includes(filterText) || (r.college || '').toLowerCase().includes(filterText));
       if (filtered.length === 0) {
         container.innerHTML = `<div class="border border-dashed border-slate-200 rounded-2xl py-10 px-4 text-center bg-white text-xs text-slate-400">No encrypted SOAP progress notes found in <span class="font-semibold text-slate-600">${activeVaultEmail}</span>'s vault.</div>`;
         return;
@@ -1714,6 +1714,20 @@
       currentSessionSaved = false;
     }
 
+    function getLatestUniqueSoapRecords(records) {
+  const seen = new Set();
+  const unique = [];
+  for (const r of (records || [])) {
+    const key = String(r.studentNum || r.studentNumber || r.studentName || '').trim().toLowerCase();
+    if (!key) continue;
+    if (!seen.has(key)) {
+      seen.add(key);
+      unique.push(r);
+    }
+  }
+  return unique;
+}
+    
     function saveSoapNoteRecord(silent = false) {
       const studentNum = (document.getElementById('soap-student-number')?.value || '').trim();
       const studentName = (document.getElementById('soap-student-name')?.value || '').trim().toUpperCase();
