@@ -1925,16 +1925,19 @@ document.addEventListener('input', function (e) {
           const parts = rawFileName.split('_');
 
           let college = '';
+          let year = '';
           let course = '';
           let name = rawFileName;
           let sn = String(item.studentNum || item.studentNumber || item.studentId || '').trim();
-
+          
           // Format: COLLEGE-YEAR_COURSE_FULLNAME_STUDENTNUMBER
           if (parts.length >= 4) {
             sn = parts[parts.length - 1].trim();
             name = parts[parts.length - 2].trim();
             course = parts[1].trim();
-            college = parts[0].replace(/^[^A-Za-z0-9]+/, '').split('-')[0].trim();
+            const colYearParts = parts[0].replace(/[^A-Za-z0-9-]/g, '').split('-');
+            college = (colYearParts[0] || '').trim();
+            year = (colYearParts[1] || '').trim();
           }
 
           const esc = (s) => String(s || '').replace(/"/g, '&quot;');
@@ -1944,6 +1947,7 @@ document.addEventListener('input', function (e) {
               data-u-sn="${esc(sn)}"
               data-u-college="${esc(college)}"
               data-u-course="${esc(course)}"
+              data-u-year="${esc(year)}"
               style="display:block;width:100%;text-align:left;padding:8px 10px;border:none;border-bottom:1px solid #f1f5f9;background:#fff;cursor:pointer;">
             <div style="font-weight:600;color:#0f172a;">${esc(name)}</div>
             <div style="font-size:11px;color:#64748b;font-family:monospace;">${esc(sn || 'No ID')}${college ? ' • ' + esc(college) : ''}${course ? ' - ' + esc(course) : ''}</div>
@@ -1970,7 +1974,7 @@ document.addEventListener('input', function (e) {
         if (pair.courseId) {
           const courseEl = document.getElementById(pair.courseId);
           if (courseEl && btn.dataset.uCourse) {
-            courseEl.value = btn.dataset.uCollege ? `${btn.dataset.uCollege} - ${btn.dataset.uCourse}` : btn.dataset.uCourse;
+            courseEl.value = btn.dataset.uYear ? `${btn.dataset.uYear} - ${btn.dataset.uCourse}` : btn.dataset.uCourse;
           }
         }
         if (pair.collegeId && btn.dataset.uCollege) {
