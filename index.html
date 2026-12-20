@@ -1859,9 +1859,12 @@ function formatStudentNumber(raw) {
   'ref-student-id'
 ];
 
-document.addEventListener('blur', function (e) {
+document.addEventListener('input', function (e) {
   if (!STUDENT_NUMBER_IDS.includes(e.target.id)) return;
-  e.target.value = formatStudentNumber(e.target.value);
+  const formatted = formatStudentNumber(e.target.value);
+  if (e.target.value !== formatted) {
+    e.target.value = formatted;
+  }
 }, true);
     
     // UNIVERSAL GRF2-01 STUDENT NAME SEARCH & AUTO-FILL STUDENT NUMBER (Para sa lahat ng 5 forms)
@@ -1879,8 +1882,8 @@ document.addEventListener('blur', function (e) {
   let lastQueryId = 0;
 
   function getPairByNameId(id) {
-    return PAIRS.find((p) => p.nameId === id) || null;
-  }
+  return PAIRS.find((p) => p.nameId === id || p.snId === id) || null;
+}
 
   function closeAllDropdowns() {
     document.querySelectorAll('.universal-grf-dropdown').forEach((el) => {
@@ -1894,13 +1897,14 @@ document.addEventListener('blur', function (e) {
 
     const input = e.target;
     const snBox = document.getElementById(pair.snId);
-    const q = input.value.trim();
+    const rawQ = input.value.trim();
+    const q = typeof formatStudentNumber === 'function' ? formatStudentNumber(rawQ) : rawQ;
     clearTimeout(debounceTimer);
 
     const parent = input.parentElement;
     if (parent) parent.style.position = 'relative';
 
-    const boxId = `${pair.nameId}-grf-results`;
+    const boxId = `${input.id}-grf-results`;
     let resultBox = document.getElementById(boxId);
     if (!resultBox && parent) {
       resultBox = document.createElement('div');
@@ -3257,6 +3261,9 @@ if (colEl && latest.college) {
 
             try {
               const formattedQ = typeof formatStudentNumber === 'function' ? formatStudentNumber(q) : q;
+              if (formattedQ !== q && /^\d{10}$/.test(q.replace(/\D/g, ''))) {
+                input.value = formattedQ;
+              }
               const res = await fetch(`${STUDENT_LOOKUP_API_URL}?action=searchGRF201&q=${encodeURIComponent(formattedQ)}`);
               const data = await res.json();
               if (currentId !== lastQueryId) return;
