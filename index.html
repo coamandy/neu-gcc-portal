@@ -2006,30 +2006,38 @@ function formatStudentNumber(raw) {
         if (nameEl) nameEl.value = btn.dataset.uName || '';
         if (snEl) snEl.value = btn.dataset.uSn || '';
 
-        if (pair.courseId) {
-          const courseEl = document.getElementById(pair.courseId);
-          if (courseEl && btn.dataset.uCourse) {
-            courseEl.value = btn.dataset.uYear ? `${btn.dataset.uYear} - ${btn.dataset.uCourse}` : btn.dataset.uCourse;
-          }
-        }
         if (pair.collegeId && btn.dataset.uCollege) {
-          const colEl = document.getElementById(pair.collegeId);
-          if (colEl && colEl.tagName === 'SELECT') {
-            const target = btn.dataset.uCollege.toUpperCase().trim();
-            let matchedOpt = Array.from(colEl.options).find(opt =>
-              opt.value.toUpperCase().startsWith(target)
+        const collegeEl = document.getElementById(pair.collegeId);
+        if (collegeEl) {
+          const col = btn.dataset.uCollege.toUpperCase().trim();
+          if (collegeEl.tagName === 'SELECT') {
+            let matchedOpt = Array.from(collegeEl.options).find(opt =>
+              opt.value.toUpperCase().trim() === col ||
+              opt.value.toUpperCase().startsWith(col)
             );
-            if (!matchedOpt && target) {
-              matchedOpt = new Option(target, target);
-              colEl.add(matchedOpt);
+            if (!matchedOpt && col) {
+              matchedOpt = new Option(col, col);
+              collegeEl.add(matchedOpt);
             }
-            if (matchedOpt) colEl.value = matchedOpt.value;
+            if (matchedOpt) collegeEl.value = matchedOpt.value;
+          } else {
+            collegeEl.value = col;
           }
         }
       }
-      closeAllDropdowns();
-      return;
-    }
+        
+            if (pair.courseId) {
+  const courseEl = document.getElementById(pair.courseId);
+  if (courseEl && btn.dataset.uCourse) {
+    courseEl.value = btn.dataset.uYear
+      ? `${btn.dataset.uYear} - ${btn.dataset.uCourse}`
+      : btn.dataset.uCourse;
+  }
+}
+    } // <-- idinagdag na brace para sa `if (pair)`
+    closeAllDropdowns();
+    return;
+}
 
     if (!e.target.closest('.universal-grf-dropdown') && !getPairByNameId(e.target.id)) {
       closeAllDropdowns();
