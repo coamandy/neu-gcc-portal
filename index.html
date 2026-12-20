@@ -1838,7 +1838,33 @@ document.addEventListener('input', function (e) {
   }
 });
 
-// UNIVERSAL GRF2-01 STUDENT NAME SEARCH & AUTO-FILL STUDENT NUMBER (Para sa lahat ng 5 forms)
+// Universal Student Number Formatter
+// 10 digits -> XX-XXXXX-XXX | 7 digits -> walang dash
+function formatStudentNumber(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 10) {
+    return `${digits.slice(0, 2)}-${digits.slice(2, 7)}-${digits.slice(7)}`;
+  }
+  if (digits.length === 7) {
+    return digits;
+  }
+  return String(raw || '').trim();
+}
+
+    const STUDENT_NUMBER_IDS = [
+  'soap-student-number',
+  'walkin-student-number',
+  'ns-related-student-id',
+  'appt-student-id',
+  'ref-student-id'
+];
+
+document.addEventListener('blur', function (e) {
+  if (!STUDENT_NUMBER_IDS.includes(e.target.id)) return;
+  e.target.value = formatStudentNumber(e.target.value);
+}, true);
+    
+    // UNIVERSAL GRF2-01 STUDENT NAME SEARCH & AUTO-FILL STUDENT NUMBER (Para sa lahat ng 5 forms)
 (function attachUniversalStudentSearch() {
   const PAIRS = [
     { nameId: 'soap-student-name',   snId: 'soap-student-number',     collegeId: 'soap-college',   courseId: 'soap-year-course' },
@@ -3230,7 +3256,8 @@ if (colEl && latest.college) {
             }
 
             try {
-              const res = await fetch(`${STUDENT_LOOKUP_API_URL}?action=searchGRF201&q=${encodeURIComponent(q)}`);
+              const formattedQ = typeof formatStudentNumber === 'function' ? formatStudentNumber(q) : q;
+              const res = await fetch(`${STUDENT_LOOKUP_API_URL}?action=searchGRF201&q=${encodeURIComponent(formattedQ)}`);
               const data = await res.json();
               if (currentId !== lastQueryId) return;
 
