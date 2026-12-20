@@ -3583,14 +3583,13 @@ function autoRecallLatestSoapRecord(studentId, studentName) {
       btn.addEventListener('click', () => {
         if (btn === exitNavBtn) {
           Array.from(mainArea.children).forEach(child => {
-            child.style.display = (child === tracerSection) ? 'block' : 'none';
+            child.classList.toggle('hidden', child !== tracerSection);
           });
-          tracerSection.classList.remove('hidden');
           if (liveExitRecords.length === 0) {
             loadExitRecordsFromDrive(false);
           }
         } else {
-          tracerSection.style.display = 'none';
+          tracerSection.classList.add('hidden');
         }
       });
     });
