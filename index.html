@@ -3853,5 +3853,169 @@ if (colEl && latest.college) {
     link.click();
   }
 </script>
+
+  <!-- ============================================================ -->
+<!-- AUTO-ATTACH: APPRAISAL & TESTING MODULE (3 TABS)            -->
+<!-- ============================================================ -->
+<script>
+(function initAppraisalTestingModule() {
+  const navBtn = document.querySelector('button[data-nav="Appraisal & Testing"]');
+  const mainArea = document.querySelector('main');
+  if (!navBtn || !mainArea) return;
+
+  // 1. Gumawa ng container para sa Appraisal & Testing view
+  let section = document.getElementById('appraisal-testing-section');
+  if (!section) {
+    section = document.createElement('div');
+    section.id = 'appraisal-testing-section';
+    section.className = 'hidden space-y-5 p-6';
+    mainArea.appendChild(section);
+  }
+
+  // 2. Render ng 3 Tabs (walang summary cards at stats tab)
+  section.innerHTML = `
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 pb-3">
+      <div>
+        <h2 class="text-xl font-bold text-slate-800">Appraisal &amp; Testing</h2>
+        <p class="text-xs text-slate-500">Test catalog, testing schedule, and unified student test results (BPI, CFIT Scale 3, CAS).</p>
+      </div>
+      <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1" id="at-tab-bar">
+        <button type="button" data-at-tab="catalog" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Test Catalog &amp; Inventory</button>
+        <button type="button" data-at-tab="schedule" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Testing Schedule</button>
+        <button type="button" data-at-tab="results" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-700 shadow-sm">Student Test Results</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: Catalog -->
+    <div id="at-panel-catalog" class="hidden bg-white border border-slate-200 rounded-2xl p-5">
+      <h3 class="text-sm font-bold text-slate-800 mb-3">Test Catalog &amp; Inventory</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-500 uppercase text-[10px]">
+            <tr><th class="p-3">Test Name</th><th class="p-3">Category</th><th class="p-3">Available Booklets</th><th class="p-3">Status</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="p-3 font-semibold text-slate-800">BPI (Basic Personality Inventory)</td><td class="p-3">Personality</td><td class="p-3">120</td><td class="p-3"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Available</span></td></tr>
+            <tr><td class="p-3 font-semibold text-slate-800">CFIT Scale 3</td><td class="p-3">Intelligence / IQ</td><td class="p-3">85</td><td class="p-3"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Available</span></td></tr>
+            <tr><td class="p-3 font-semibold text-slate-800">CAS (Clinical Analysis / Assessment)</td><td class="p-3">Clinical / Screening</td><td class="p-3">40</td><td class="p-3"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">Low Stock</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: Schedule -->
+    <div id="at-panel-schedule" class="hidden bg-white border border-slate-200 rounded-2xl p-5">
+      <h3 class="text-sm font-bold text-slate-800 mb-3">Testing Schedule</h3>
+      <p class="text-xs text-slate-500">Ilalagay dito ang upcoming group at individual testing schedules.</p>
+    </div>
+
+    <!-- TAB 3: Unified Student Test Results -->
+    <div id="at-panel-results" class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800">Student Masterlist <span id="at-entry-count" class="ml-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px]"></span></h3>
+          <p class="text-[11px] text-slate-500">Filter by Test Name (BPI, CFIT Scale 3, CAS), course, or search by name/student no.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="at-test-filter" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 bg-white">
+            <option value="ALL">All Tests</option>
+            <option value="BPI">BPI</option>
+            <option value="CFIT3">CFIT Scale 3</option>
+            <option value="CAS">CAS</option>
+          </select>
+          <input id="at-search" type="text" placeholder="Search name or student no..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-52 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead id="at-results-head" class="bg-slate-50 text-slate-500 uppercase text-[10px]"></thead>
+          <tbody id="at-results-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  // Sample data (puwedeng palitan ng google.script.run kapag ready na i-connect sa Sheets)
+  const sampleResults = [
+    { test: 'BPI', name: 'GARCIA, KATRINA MAE T.', sn: '23-11321-562', course: 'BS Medical Technology', dateAssessed: '2026-11-23', result: '4 Elevated', badge: 'bg-rose-100 text-rose-700' },
+    { test: 'CFIT3', name: 'MANGULABNAN, ARRIANNE M.', sn: '12-12345-123', course: 'CON', dateAssessed: '2026-11-17', raw: 34, iq: 113, result: 'Good (73%)', badge: 'bg-emerald-100 text-emerald-700' },
+    { test: 'CAS', name: 'FELIPE, ALLYSON V', sn: '26-10110-438', course: 'BS Physical Therapy', dateAssessed: '2026-12-05', result: '2 Elevated', badge: 'bg-amber-100 text-amber-700' }
+  ];
+
+  const testFilterEl = document.getElementById('at-test-filter');
+  const searchEl = document.getElementById('at-search');
+  const headEl = document.getElementById('at-results-head');
+  const bodyEl = document.getElementById('at-results-body');
+  const countEl = document.getElementById('at-entry-count');
+
+  function renderResults() {
+    const testVal = testFilterEl.value;
+    const q = searchEl.value.trim().toLowerCase();
+    const filtered = sampleResults.filter(r =>
+      (testVal === 'ALL' || r.test === testVal) &&
+      (!q || r.name.toLowerCase().includes(q) || r.sn.toLowerCase().includes(q))
+    );
+    countEl.textContent = filtered.length + ' entries';
+
+    if (testVal === 'CFIT3') {
+      headEl.innerHTML = '<tr><th class="p-3">#</th><th class="p-3">Student Name</th><th class="p-3">Student No.</th><th class="p-3">Course / College</th><th class="p-3">Raw</th><th class="p-3">IQ</th><th class="p-3">Verbal Description</th></tr>';
+      bodyEl.innerHTML = filtered.map((r, i) => `
+        <tr>
+          <td class="p-3 text-slate-400">${i + 1}</td>
+          <td class="p-3 font-semibold text-slate-800">${r.name}</td>
+          <td class="p-3 text-slate-600">${r.sn}</td>
+          <td class="p-3 font-semibold text-slate-700">${r.course}</td>
+          <td class="p-3 font-bold">${r.raw ?? '-'}</td>
+          <td class="p-3 font-bold">${r.iq ?? '-'}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.badge}">${r.result}</span></td>
+        </tr>`).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">No entries found.</td></tr>';
+    } else {
+      headEl.innerHTML = '<tr><th class="p-3">#</th><th class="p-3">Test</th><th class="p-3">Student Name</th><th class="p-3">Student No.</th><th class="p-3">Course / College</th><th class="p-3">Date Assessed</th><th class="p-3">Result Summary</th></tr>';
+      bodyEl.innerHTML = filtered.map((r, i) => `
+        <tr>
+          <td class="p-3 text-slate-400">${i + 1}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10px]">${r.test}</span></td>
+          <td class="p-3 font-semibold text-slate-800">${r.name}</td>
+          <td class="p-3 text-slate-600">${r.sn}</td>
+          <td class="p-3 font-semibold text-slate-700">${r.course}</td>
+          <td class="p-3 text-slate-500">${r.dateAssessed}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.badge}">${r.result}</span></td>
+        </tr>`).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">No entries found.</td></tr>';
+    }
+  }
+
+  testFilterEl.addEventListener('change', renderResults);
+  searchEl.addEventListener('input', renderResults);
+  renderResults();
+
+  // Tab switching inside Appraisal & Testing
+  section.querySelectorAll('[data-at-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.atTab;
+      section.querySelectorAll('[data-at-tab]').forEach(b => {
+        b.className = b === btn
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-700 shadow-sm'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+      });
+      ['catalog', 'schedule', 'results'].forEach(id => {
+        document.getElementById('at-panel-' + id).classList.toggle('hidden', id !== target);
+      });
+    });
+  });
+
+  // 3. Switch view kapag pinindot ang sidebar button (same style sa Exit Profiles)
+  document.querySelectorAll('button[data-nav]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn === navBtn) {
+        Array.from(mainArea.children).forEach(child => {
+          child.classList.toggle('hidden', child !== section);
+        });
+      } else {
+        section.classList.add('hidden');
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>
