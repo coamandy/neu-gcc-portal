@@ -422,15 +422,8 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
               <div class="md:col-span-4">
                 <label class="block text-xs font-bold text-slate-800 mb-1.5">College</label>
-                <select id="soap-college" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition">
-                  <option value=""></option>
-                  <option value="CON (Nursing)">CON (Nursing)</option>
-                  <option value="CAS (Arts & Sciences)">CAS (Arts &amp; Sciences)</option>
-                  <option value="CMT (Medical Technology)">CMT (Medical Technology)</option>
-                  <option value="CCS (Computer Studies)">CCS (Computer Studies)</option>
-                  <option value="CBA (Business Administration)">CBA (Business Administration)</option>
-                  <option value="CEA (Engineering & Architecture)">CEA (Engineering &amp; Architecture)</option>
-                  <option value="CED (Education)">CED (Education)</option>
+                <select id="soap-college" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="">-- Select College --</option>
                 </select>
               </div>
               <div class="md:col-span-4">
@@ -1842,7 +1835,12 @@ document.addEventListener('input', function (e) {
     const courseInput = document.getElementById('soap-year-course');
 
     if (idInput && match.studentNum && match.studentNum !== 'N/A') idInput.value = match.studentNum;
-    if (collegeInput && match.college) collegeInput.value = match.college;
+    if (collegeInput && match.college) {
+      if (!Array.from(collegeInput.options).some(o => o.value === match.college)) {
+        collegeInput.add(new Option(match.college, match.college));
+      }
+      collegeInput.value = match.college;
+    }
     if (courseInput && match.yearCourse) courseInput.value = match.yearCourse;
   }
 });
@@ -1978,13 +1976,15 @@ document.addEventListener('input', function (e) {
         if (pair.collegeId && btn.dataset.uCollege) {
           const colEl = document.getElementById(pair.collegeId);
           if (colEl && colEl.tagName === 'SELECT') {
-            const target = btn.dataset.uCollege.toUpperCase();
-            for (const opt of colEl.options) {
-              if (opt.value.toUpperCase().startsWith(target)) {
-                colEl.value = opt.value;
-                break;
-              }
+            const target = btn.dataset.uCollege.toUpperCase().trim();
+            let matchedOpt = Array.from(colEl.options).find(opt =>
+              opt.value.toUpperCase().startsWith(target)
+            );
+            if (!matchedOpt && target) {
+              matchedOpt = new Option(target, target);
+              colEl.add(matchedOpt);
             }
+            if (matchedOpt) colEl.value = matchedOpt.value;
           }
         }
       }
@@ -2115,7 +2115,13 @@ function autoRecallLatestSoapRecord(studentId, studentName) {
   });
 
   if (latest) {
-    if (document.getElementById('soap-college') && latest.college) document.getElementById('soap-college').value = latest.college;
+    const colEl = document.getElementById('soap-college');
+if (colEl && latest.college) {
+  if (!Array.from(colEl.options).some(o => o.value === latest.college)) {
+    colEl.add(new Option(latest.college, latest.college));
+  }
+  colEl.value = latest.college;
+}
     if (document.getElementById('soap-year-course') && latest.yearCourse) document.getElementById('soap-year-course').value = latest.yearCourse;
     if (document.getElementById('soap-risk-level') && latest.riskLevel) document.getElementById('soap-risk-level').value = latest.riskLevel;
     if (document.getElementById('soap-subjective')) document.getElementById('soap-subjective').value = latest.subjective || '';
