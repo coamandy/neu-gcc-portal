@@ -348,21 +348,6 @@
                 </span>
               </div>
             </section>
-
-            <section class="bg-[#0B1120] text-white rounded-2xl p-5 shadow-sm space-y-4">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-extrabold tracking-wider text-emerald-400 uppercase">ACTIVE SESSION TIMER</span>
-                <span id="timer-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Standby</span>
-              </div>
-              <div>
-                <p id="timer-subtext" class="text-xs text-slate-400">No active session running</p>
-                <div id="session-timer-display" class="font-mono-timer text-4xl sm:text-[42px] font-bold tracking-tight text-white mt-2 leading-none">00:00</div>
-              </div>
-              <div class="flex items-center gap-2.5 pt-1">
-                <button id="timer-start-btn" type="button" class="flex-1 bg-[#16A34A] hover:bg-[#15803D] active:scale-[0.99] text-white font-semibold text-xs sm:text-[13px] py-2.5 px-4 rounded-xl transition cursor-pointer">Start Timer</button>
-                <button id="timer-reset-btn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-[13px] py-2.5 px-4 rounded-xl border border-slate-700 transition cursor-pointer">Reset</button>
-              </div>
-            </section>
           </div>
         </div>
       </div>
@@ -385,6 +370,20 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+            <!-- COMPACT ACTIVE SESSION TIMER -->
+            <div class="flex items-center gap-2 bg-[#0B1120] text-white rounded-xl px-3 py-1.5 shadow-xs border border-slate-800">
+              <div class="flex flex-col leading-tight">
+                <div class="flex items-center gap-1.5">
+                  <span id="timer-badge" class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 text-slate-300 border border-slate-700 uppercase">Standby</span>
+                  <span id="timer-subtext" class="hidden xl:inline text-[10px] text-slate-400 max-w-[110px] truncate">No active session</span>
+                </div>
+                <div id="session-timer-display" class="font-mono-timer text-sm font-bold tracking-tight text-white leading-none mt-0.5">00:00</div>
+              </div>
+              <div class="flex items-center gap-1 ml-1">
+                <button id="timer-start-btn" type="button" class="bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-[11px] px-2.5 py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap">Start</button>
+                <button id="timer-reset-btn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-[11px] px-2 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer">Reset</button>
+              </div>
+            </div>
             <button id="open-private-vault-btn" type="button" class="inline-flex items-center gap-2 bg-white hover:bg-emerald-50/70 border border-emerald-200 text-emerald-800 font-semibold text-xs px-3.5 py-2 rounded-xl shadow-2xs transition cursor-pointer shrink-0">
               <i data-lucide="folder-lock" class="w-3.5 h-3.5 text-emerald-700"></i>
               <span>My Private Vault</span>
