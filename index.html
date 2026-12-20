@@ -1859,13 +1859,13 @@ function formatStudentNumber(raw) {
   'ref-student-id'
 ];
 
-document.addEventListener('input', function (e) {
-  if (!STUDENT_NUMBER_IDS.includes(e.target.id)) return;
-  const formatted = formatStudentNumber(e.target.value);
-  if (e.target.value !== formatted) {
-    e.target.value = formatted;
-  }
-}, true);
+// document.addEventListener('input', function (e) {
+//   if (!STUDENT_NUMBER_IDS.includes(e.target.id)) return;
+//   const formatted = formatStudentNumber(e.target.value);
+//   if (e.target.value !== formatted) {
+//     e.target.value = formatted;
+//   }
+// }, true);
     
     // UNIVERSAL GRF2-01 STUDENT NAME SEARCH & AUTO-FILL STUDENT NUMBER (Para sa lahat ng 5 forms)
 (function attachUniversalStudentSearch() {
@@ -1898,8 +1898,12 @@ document.addEventListener('input', function (e) {
     const input = e.target;
     const snBox = document.getElementById(pair.snId);
     const rawQ = input.value.trim();
+    const isTenDigits = /^\d{10}$/.test(rawQ.replace(/\D/g, ''));
     const q = typeof formatStudentNumber === 'function' ? formatStudentNumber(rawQ) : rawQ;
-    clearTimeout(debounceTimer);
+    
+    if (isTenDigits && q !== input.value) {
+      input.value = q;
+    }
 
     const parent = input.parentElement;
     if (parent) parent.style.position = 'relative';
