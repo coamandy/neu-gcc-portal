@@ -1935,13 +1935,20 @@ function formatStudentNumber(raw) {
       }
 
       try {
-        const res = await fetch(`${API_URL}?action=searchGRF201&q=${encodeURIComponent(q)}`);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        const res = await fetch(`${API_URL}?action=searchGRF201&q=${encodeURIComponent(q)}`, {
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+      
         const data = await res.json();
+        console.log('GRF2-01 search:', { q, currentId, lastQueryId, data });
         if (currentId !== lastQueryId) return;
-
+        
         const items = (data && Array.isArray(data.results)) ? data.results : [];
         if (!resultBox) return;
-
+        
         if (items.length === 0) {
           resultBox.innerHTML = '<div style="padding:8px 10px;color:#6b7280;">No matching student found.</div>';
           return;
