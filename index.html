@@ -1944,7 +1944,8 @@ function formatStudentNumber(raw) {
       
         const data = await res.json();
         console.log('GRF2-01 search:', { q, currentId, lastQueryId, data });
-        if (currentId !== lastQueryId) return;
+        const currentFormatted = typeof formatStudentNumber === 'function' ? formatStudentNumber(input.value.trim()) : input.value.trim();
+        if (q !== currentFormatted && currentId !== lastQueryId) return;
         
         const items = (data && Array.isArray(data.results)) ? data.results : [];
         if (!resultBox) return;
@@ -1992,7 +1993,7 @@ function formatStudentNumber(raw) {
           resultBox.innerHTML = '<div style="padding:8px 10px;color:#dc2626;">Error searching GRF2-01.</div>';
         }
       }
-    }, 300);
+    }, 450);
   });
 
   document.addEventListener('click', function (e) {
