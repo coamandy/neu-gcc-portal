@@ -3855,7 +3855,7 @@ if (colEl && latest.college) {
 </script>
 
   <!-- ============================================================ -->
-<!-- AUTO-ATTACH: APPRAISAL & TESTING MODULE (3 TABS)            -->
+<!-- AUTO-ATTACH: APPRAISAL & TESTING MODULE (FULL DESIGN)        -->
 <!-- ============================================================ -->
 <script>
 (function initAppraisalTestingModule() {
@@ -3863,139 +3863,224 @@ if (colEl && latest.college) {
   const mainArea = document.querySelector('main');
   if (!navBtn || !mainArea) return;
 
-  // 1. Gumawa ng container para sa Appraisal & Testing view
   let section = document.getElementById('appraisal-testing-section');
   if (!section) {
     section = document.createElement('div');
     section.id = 'appraisal-testing-section';
-    section.className = 'hidden space-y-5 p-6';
+    section.className = 'hidden p-6 space-y-5';
     mainArea.appendChild(section);
   }
 
-  // 2. Render ng 3 Tabs (walang summary cards at stats tab)
+  const allEntries = [
+    { test: 'BPI', name: 'GARCIA, KATRINA MAE T.', sn: '23-11321-562', ageGender: '21 y/o / Female', course: 'BS Medical Technology', dateAssessed: '2026-11-23', dateEncoded: '2026-11-23', result: '4 Elevated', badge: 'bg-rose-50 text-rose-700 border border-rose-200' },
+    { test: 'BPI', name: 'BORAGAY, GEM YRA O.', sn: '23-11037-966', ageGender: '20 y/o / Female', course: 'BS Medical Technology', dateAssessed: '2026-05-14', dateEncoded: '2026-11-23', result: '2 Elevated', badge: 'bg-rose-50 text-rose-700 border border-rose-200' },
+    { test: 'BPI', name: 'LAPUZ, JOAQUIN S.', sn: '23-11334-376', ageGender: '21 y/o / Male', course: 'BS Medical Technology', dateAssessed: '2026-05-14', dateEncoded: '2026-11-23', result: 'Normal Profile', badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200' },
+    { test: 'BPI', name: 'PASCUAL, LYRA MINELLE L.', sn: '23-12548-227', ageGender: '20 y/o / Female', course: 'BS Medical Technology', dateAssessed: '2026-05-29', dateEncoded: '2026-11-23', result: '7 Elevated', badge: 'bg-rose-50 text-rose-700 border border-rose-200' },
+    { test: 'CFIT Scale 3', name: 'MANGULABNAN, ARRIANNE M.', sn: '12-12345-123', ageGender: '22 y/o / FEMALE', course: 'CON', dateAssessed: '2026-11-17', raw: 34, iq: 113, result: 'Good (73%)', badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200' },
+    { test: 'CFIT Scale 3', name: 'ESPEJO, STEPHANIE CAPINPIN', sn: '23-11586-674', ageGender: '22 y/o / FEMALE', course: 'CMT', dateAssessed: '2026-11-20', raw: 29, iq: 94, result: 'Average (40%)', badge: 'bg-sky-50 text-sky-700 border border-sky-200' },
+    { test: 'CFIT Scale 3', name: 'TIGAS, ORDAIN MIZRACH M.', sn: '23-10509-672', ageGender: '21 y/o / MALE', course: 'CMT', dateAssessed: '2026-07-23', raw: 27, iq: 85, result: 'Fair (30%)', badge: 'bg-amber-50 text-amber-700 border border-amber-200' },
+    { test: 'CFIT Scale 3', name: 'LISING, SETH RAPHAEL S.', sn: '1234565', ageGender: '21 y/o / MALE', course: 'CMT', dateAssessed: '2026-11-17', raw: 13, iq: 42, result: 'Very Poor (4%)', badge: 'bg-rose-50 text-rose-700 border border-rose-200' },
+    { test: 'CFIT Scale 3', name: 'CABANTOG, WINSLETH HERSHEL R', sn: '23-11772-238', ageGender: '21 y/o / FEMALE', course: 'CMT', dateAssessed: '2026-07-23', raw: 20, iq: 66, result: 'Poor (13%)', badge: 'bg-orange-50 text-orange-700 border border-orange-200' },
+    { test: 'CAS', name: 'ACUÑA, FRANCIS AARON D', sn: '26-12073-363', ageGender: '18 y/o / FEMALE', course: 'BS Physical Therapy', dateAssessed: '2026-12-05', dateEncoded: '2026-12-07', result: '9 Elevated', badge: 'bg-amber-50 text-amber-700 border border-amber-200' },
+    { test: 'CAS', name: 'FELIPE, ALLYSON V', sn: '26-10110-438', ageGender: '18 y/o / FEMALE', course: 'BS Physical Therapy', dateAssessed: '2026-12-05', dateEncoded: '2026-12-07', result: '2 Elevated', badge: 'bg-amber-50 text-amber-700 border border-amber-200' },
+    { test: 'CAS', name: 'ABAJA, KRISTILYN RAIZENT D', sn: '26-10075-894', ageGender: '18 y/o / FEMALE', course: 'BS Physical Therapy', dateAssessed: '2026-12-05', dateEncoded: '2026-12-07', result: 'Adequate Profile', badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200' },
+    { test: 'CAS', name: 'RODA, MAXIME S', sn: '26-10100-571', ageGender: '18 y/o / MALE', course: 'BS Physical Therapy', dateAssessed: '2026-12-05', dateEncoded: '2026-12-07', result: 'Adequate Profile', badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200' }
+  ];
+
+  const testBadgeStyle = {
+    'BPI': 'bg-rose-50 text-rose-700 border border-rose-200',
+    'CFIT Scale 3': 'bg-sky-50 text-sky-700 border border-sky-200',
+    'CAS': 'bg-amber-50 text-amber-700 border border-amber-200'
+  };
+
+  let isLocked = false;
+
   section.innerHTML = `
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 pb-3">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <h2 class="text-xl font-bold text-slate-800">Appraisal &amp; Testing</h2>
-        <p class="text-xs text-slate-500">Test catalog, testing schedule, and unified student test results (BPI, CFIT Scale 3, CAS).</p>
-      </div>
-      <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1" id="at-tab-bar">
-        <button type="button" data-at-tab="catalog" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Test Catalog &amp; Inventory</button>
-        <button type="button" data-at-tab="schedule" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Testing Schedule</button>
-        <button type="button" data-at-tab="results" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-700 shadow-sm">Student Test Results</button>
-      </div>
-    </div>
-
-    <!-- TAB 1: Catalog -->
-    <div id="at-panel-catalog" class="hidden bg-white border border-slate-200 rounded-2xl p-5">
-      <h3 class="text-sm font-bold text-slate-800 mb-3">Test Catalog &amp; Inventory</h3>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-slate-50 text-slate-500 uppercase text-[10px]">
-            <tr><th class="p-3">Test Name</th><th class="p-3">Category</th><th class="p-3">Available Booklets</th><th class="p-3">Status</th></tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr><td class="p-3 font-semibold text-slate-800">BPI (Basic Personality Inventory)</td><td class="p-3">Personality</td><td class="p-3">120</td><td class="p-3"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Available</span></td></tr>
-            <tr><td class="p-3 font-semibold text-slate-800">CFIT Scale 3</td><td class="p-3">Intelligence / IQ</td><td class="p-3">85</td><td class="p-3"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Available</span></td></tr>
-            <tr><td class="p-3 font-semibold text-slate-800">CAS (Clinical Analysis / Assessment)</td><td class="p-3">Clinical / Screening</td><td class="p-3">40</td><td class="p-3"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">Low Stock</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- TAB 2: Schedule -->
-    <div id="at-panel-schedule" class="hidden bg-white border border-slate-200 rounded-2xl p-5">
-      <h3 class="text-sm font-bold text-slate-800 mb-3">Testing Schedule</h3>
-      <p class="text-xs text-slate-500">Ilalagay dito ang upcoming group at individual testing schedules.</p>
-    </div>
-
-    <!-- TAB 3: Unified Student Test Results -->
-    <div id="at-panel-results" class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm font-bold text-slate-800">Student Masterlist <span id="at-entry-count" class="ml-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px]"></span></h3>
-          <p class="text-[11px] text-slate-500">Filter by Test Name (BPI, CFIT Scale 3, CAS), course, or search by name/student no.</p>
+        <div class="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-emerald-700 uppercase mb-0.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+          NEU GCC-PSB &bull; GUIDANCE PROGRAMS
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="at-test-filter" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 bg-white">
-            <option value="ALL">All Tests</option>
-            <option value="BPI">BPI</option>
-            <option value="CFIT3">CFIT Scale 3</option>
-            <option value="CAS">CAS</option>
-          </select>
-          <input id="at-search" type="text" placeholder="Search name or student no..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-52 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <h2 class="text-2xl font-bold text-slate-900">Appraisal &amp; Testing</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="at-btn-schedule" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 shadow-sm">
+          <span>📅</span> + Schedule Session
+        </button>
+        <button type="button" id="at-btn-add-test" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-sm">
+          <span>＋</span> Add Test
+        </button>
+      </div>
+    </div>
+
+    <!-- Main White Card -->
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <!-- Underline Tabs -->
+      <div class="flex items-center gap-6 px-6 border-b border-slate-200 overflow-x-auto" id="at-tab-bar">
+        <button type="button" data-at-tab="catalog" class="py-3.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
+          📦 Test Catalog &amp; Inventory
+        </button>
+        <button type="button" data-at-tab="schedule" class="py-3.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
+          🗓️ Testing Schedule
+        </button>
+        <button type="button" data-at-tab="results" class="py-3.5 text-xs font-semibold text-emerald-700 border-b-2 border-emerald-600 whitespace-nowrap flex items-center gap-1.5">
+          📄 Student Test Results
+        </button>
+      </div>
+
+      <!-- TAB 1: Catalog -->
+      <div id="at-panel-catalog" class="hidden p-6">
+        <h3 class="text-sm font-bold text-slate-800 mb-3">Test Catalog &amp; Inventory</h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[10px]">
+              <tr><th class="p-3">Test Name</th><th class="p-3">Category</th><th class="p-3">Available Booklets</th><th class="p-3">Status</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="p-3 font-semibold text-slate-800">BPI (Basic Personality Inventory)</td><td class="p-3">Personality</td><td class="p-3">120</td><td class="p-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Available</span></td></tr>
+              <tr><td class="p-3 font-semibold text-slate-800">CFIT Scale 3</td><td class="p-3">Intelligence / IQ</td><td class="p-3">85</td><td class="p-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Available</span></td></tr>
+              <tr><td class="p-3 font-semibold text-slate-800">CAS</td><td class="p-3">Clinical / Screening</td><td class="p-3">40</td><td class="p-3"><span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">Low Stock</span></td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead id="at-results-head" class="bg-slate-50 text-slate-500 uppercase text-[10px]"></thead>
-          <tbody id="at-results-body" class="divide-y divide-slate-100"></tbody>
-        </table>
+
+      <!-- TAB 2: Schedule -->
+      <div id="at-panel-schedule" class="hidden p-6">
+        <h3 class="text-sm font-bold text-slate-800 mb-3">Testing Schedule</h3>
+        <p class="text-xs text-slate-500">Ilalagay dito ang mga naka-schedule na group at individual testing sessions.</p>
+      </div>
+
+      <!-- TAB 3: Student Test Results -->
+      <div id="at-panel-results" class="p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-bold text-slate-900">Student Masterlist</h3>
+              <span id="at-entry-count" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">13 entries</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Unified saved assessment entries across BPI, CFIT Scale 3, and CAS.</p>
+          </div>
+          <div class="flex flex-col items-start lg:items-end gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-xs font-semibold text-slate-600">Test Name:</label>
+              <select id="at-test-filter" class="px-3 py-1.5 rounded-xl border-2 border-emerald-500 text-xs font-semibold text-slate-800 bg-white focus:outline-none">
+                <option value="ALL">All Tests</option>
+                <option value="BPI">BPI</option>
+                <option value="CFIT Scale 3">CFIT Scale 3</option>
+                <option value="CAS">CAS</option>
+              </select>
+              <select id="at-course-filter" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 bg-white focus:outline-none">
+                <option value="ALL">All Courses / Colleges</option>
+                <option value="BS Medical Technology">BS Medical Technology</option>
+                <option value="BS Physical Therapy">BS Physical Therapy</option>
+                <option value="CON">CON</option>
+                <option value="CMT">CMT</option>
+              </select>
+              <input id="at-search" type="text" placeholder="Search name or student no..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-52 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <button type="button" id="at-lock-btn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+              🔒 Lock List
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead id="at-results-head" class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wide"></thead>
+            <tbody id="at-results-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   `;
 
-  // Sample data (puwedeng palitan ng google.script.run kapag ready na i-connect sa Sheets)
-  const sampleResults = [
-    { test: 'BPI', name: 'GARCIA, KATRINA MAE T.', sn: '23-11321-562', course: 'BS Medical Technology', dateAssessed: '2026-11-23', result: '4 Elevated', badge: 'bg-rose-100 text-rose-700' },
-    { test: 'CFIT3', name: 'MANGULABNAN, ARRIANNE M.', sn: '12-12345-123', course: 'CON', dateAssessed: '2026-11-17', raw: 34, iq: 113, result: 'Good (73%)', badge: 'bg-emerald-100 text-emerald-700' },
-    { test: 'CAS', name: 'FELIPE, ALLYSON V', sn: '26-10110-438', course: 'BS Physical Therapy', dateAssessed: '2026-12-05', result: '2 Elevated', badge: 'bg-amber-100 text-amber-700' }
-  ];
-
   const testFilterEl = document.getElementById('at-test-filter');
+  const courseFilterEl = document.getElementById('at-course-filter');
   const searchEl = document.getElementById('at-search');
+  const lockBtn = document.getElementById('at-lock-btn');
   const headEl = document.getElementById('at-results-head');
   const bodyEl = document.getElementById('at-results-body');
   const countEl = document.getElementById('at-entry-count');
 
+  function actionBtns() {
+    const dis = isLocked ? 'opacity-40 pointer-events-none' : '';
+    return `
+      <div class="flex items-center gap-1.5">
+        <button type="button" class="px-2.5 py-1 rounded-lg bg-amber-700 text-white text-[11px] font-semibold hover:bg-amber-800">View</button>
+        <button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-semibold hover:bg-emerald-800">PDF</button>
+        <button type="button" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-semibold hover:bg-blue-700 ${dis}">Edit</button>
+        <button type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-semibold hover:bg-rose-700 ${dis}">Delete</button>
+      </div>`;
+  }
+
   function renderResults() {
-    const testVal = testFilterEl.value;
+    const tVal = testFilterEl.value;
+    const cVal = courseFilterEl.value;
     const q = searchEl.value.trim().toLowerCase();
-    const filtered = sampleResults.filter(r =>
-      (testVal === 'ALL' || r.test === testVal) &&
+
+    const filtered = allEntries.filter(r =>
+      (tVal === 'ALL' || r.test === tVal) &&
+      (cVal === 'ALL' || r.course === cVal) &&
       (!q || r.name.toLowerCase().includes(q) || r.sn.toLowerCase().includes(q))
     );
     countEl.textContent = filtered.length + ' entries';
 
-    if (testVal === 'CFIT3') {
-      headEl.innerHTML = '<tr><th class="p-3">#</th><th class="p-3">Student Name</th><th class="p-3">Student No.</th><th class="p-3">Course / College</th><th class="p-3">Raw</th><th class="p-3">IQ</th><th class="p-3">Verbal Description</th></tr>';
+    if (tVal === 'CFIT Scale 3') {
+      headEl.innerHTML = '<tr><th class="p-3">#</th><th class="p-3">Student Name</th><th class="p-3">Student No.</th><th class="p-3">Age/Gender</th><th class="p-3">Course / College</th><th class="p-3">Date Assessed</th><th class="p-3">Raw Score</th><th class="p-3">IQ Equiv.</th><th class="p-3">Verbal Description</th><th class="p-3">Action</th></tr>';
       bodyEl.innerHTML = filtered.map((r, i) => `
-        <tr>
+        <tr class="hover:bg-slate-50/70">
           <td class="p-3 text-slate-400">${i + 1}</td>
-          <td class="p-3 font-semibold text-slate-800">${r.name}</td>
+          <td class="p-3 font-bold text-slate-900">${r.name}</td>
           <td class="p-3 text-slate-600">${r.sn}</td>
-          <td class="p-3 font-semibold text-slate-700">${r.course}</td>
-          <td class="p-3 font-bold">${r.raw ?? '-'}</td>
-          <td class="p-3 font-bold">${r.iq ?? '-'}</td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.badge}">${r.result}</span></td>
-        </tr>`).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">No entries found.</td></tr>';
+          <td class="p-3 text-slate-600 whitespace-nowrap">${r.ageGender}</td>
+          <td class="p-3 font-semibold text-slate-800">${r.course}</td>
+          <td class="p-3 text-slate-600 whitespace-nowrap">${r.dateAssessed}</td>
+          <td class="p-3 font-bold text-slate-900">${r.raw ?? '-'}</td>
+          <td class="p-3 font-bold text-slate-900">${r.iq ?? '-'}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${r.badge}">${r.result}</span></td>
+          <td class="p-3">${actionBtns()}</td>
+        </tr>`).join('') || '<tr><td colspan="10" class="p-6 text-center text-slate-400">No entries found.</td></tr>';
     } else {
-      headEl.innerHTML = '<tr><th class="p-3">#</th><th class="p-3">Test</th><th class="p-3">Student Name</th><th class="p-3">Student No.</th><th class="p-3">Course / College</th><th class="p-3">Date Assessed</th><th class="p-3">Result Summary</th></tr>';
+      headEl.innerHTML = '<tr><th class="p-3">#</th><th class="p-3">Test Name</th><th class="p-3">Student Name</th><th class="p-3">Student No.</th><th class="p-3">Age/Gender</th><th class="p-3">Course / College</th><th class="p-3">Date Assessed</th><th class="p-3">Result Summary</th><th class="p-3">Action</th></tr>';
       bodyEl.innerHTML = filtered.map((r, i) => `
-        <tr>
+        <tr class="hover:bg-slate-50/70">
           <td class="p-3 text-slate-400">${i + 1}</td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10px]">${r.test}</span></td>
-          <td class="p-3 font-semibold text-slate-800">${r.name}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${testBadgeStyle[r.test] || ''}">${r.test}</span></td>
+          <td class="p-3 font-bold text-slate-900">${r.name}</td>
           <td class="p-3 text-slate-600">${r.sn}</td>
-          <td class="p-3 font-semibold text-slate-700">${r.course}</td>
-          <td class="p-3 text-slate-500">${r.dateAssessed}</td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.badge}">${r.result}</span></td>
-        </tr>`).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">No entries found.</td></tr>';
+          <td class="p-3 text-slate-600 whitespace-nowrap">${r.ageGender}</td>
+          <td class="p-3 font-semibold text-slate-800">${r.course}</td>
+          <td class="p-3 text-slate-600 whitespace-nowrap">${r.dateAssessed}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${r.badge}">${r.result}</span></td>
+          <td class="p-3">${actionBtns()}</td>
+        </tr>`).join('') || '<tr><td colspan="9" class="p-6 text-center text-slate-400">No entries found.</td></tr>';
     }
   }
 
+  lockBtn.addEventListener('click', () => {
+    isLocked = !isLocked;
+    lockBtn.innerHTML = isLocked ? '🔓 Unlock List' : '🔒 Lock List';
+    lockBtn.className = isLocked
+      ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700'
+      : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800';
+    renderResults();
+  });
+
   testFilterEl.addEventListener('change', renderResults);
+  courseFilterEl.addEventListener('change', renderResults);
   searchEl.addEventListener('input', renderResults);
   renderResults();
 
-  // Tab switching inside Appraisal & Testing
   section.querySelectorAll('[data-at-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.atTab;
       section.querySelectorAll('[data-at-tab]').forEach(b => {
         b.className = b === btn
-          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-700 shadow-sm'
-          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+          ? 'py-3.5 text-xs font-semibold text-emerald-700 border-b-2 border-emerald-600 whitespace-nowrap flex items-center gap-1.5'
+          : 'py-3.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5';
       });
       ['catalog', 'schedule', 'results'].forEach(id => {
         document.getElementById('at-panel-' + id).classList.toggle('hidden', id !== target);
@@ -4003,7 +4088,6 @@ if (colEl && latest.college) {
     });
   });
 
-  // 3. Switch view kapag pinindot ang sidebar button (same style sa Exit Profiles)
   document.querySelectorAll('button[data-nav]').forEach(btn => {
     btn.addEventListener('click', () => {
       if (btn === navBtn) {
