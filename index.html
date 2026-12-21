@@ -1831,7 +1831,7 @@
       showToast(studentName ? `Session with ${studentName} completed. Returned to Duty Overview & Queue.` : 'Session completed. Returned to Duty Overview & Queue.', 'success');
     });
 
-    // Auto-populate searchable student dropdown & auto-fill Student Number, College, Year & Course
+   // Auto-populate searchable student dropdown & auto-fill Student Number, College, Year & Course, Risk Level
     window.refreshStudentDatalist = function () {
       const datalist = document.getElementById('grf201-student-list');
       if (!datalist) return;
@@ -1872,6 +1872,7 @@
         const idInput = document.getElementById('soap-student-number');
         const collegeInput = document.getElementById('soap-college');
         const courseInput = document.getElementById('soap-year-course');
+        const riskInput = document.getElementById('soap-risk-level');
 
         if (idInput && match.studentNum && match.studentNum !== 'N/A') idInput.value = match.studentNum;
         if (collegeInput && match.college) {
@@ -1881,6 +1882,16 @@
           collegeInput.value = match.college;
         }
         if (courseInput && match.yearCourse) courseInput.value = match.yearCourse;
+        if (riskInput && match.riskLevel) {
+          const rVal = String(match.riskLevel).toLowerCase();
+          if (rVal.includes('high') || rVal.includes('urgent') || rVal.includes('crisis')) {
+            riskInput.value = 'High Priority / Urgent';
+          } else if (rVal.includes('moderate') || rVal.includes('medium')) {
+            riskInput.value = 'Moderate Priority';
+          } else {
+            riskInput.value = 'Routine (Low Risk)';
+          }
+        }
       }
     });
 
@@ -1899,7 +1910,7 @@
     // UNIVERSAL GRF2-01 STUDENT NAME SEARCH & AUTO-FILL
     (function attachUniversalStudentSearch() {
       const PAIRS = [
-        { nameId: 'soap-student-name',   snId: 'soap-student-number',     collegeId: 'soap-college',   courseId: 'soap-year-course' },
+        { nameId: 'soap-student-name',   snId: 'soap-student-number',     collegeId: 'soap-college',   courseId: 'soap-year-course', riskId: 'soap-risk-level' },
         { nameId: 'ns-related-student',  snId: 'ns-related-student-id' },
         { nameId: 'walkin-student-name', snId: 'walkin-student-number',   collegeId: 'walkin-college', courseId: 'walkin-year-course' },
         { nameId: 'appt-student-name',   snId: 'appt-student-id',         courseId: 'appt-college-program' },
@@ -1918,6 +1929,18 @@
         document.querySelectorAll('.universal-grf-dropdown').forEach((el) => {
           el.style.display = 'none';
         });
+      }
+
+      function normalizeRiskLevel(rawRisk, rawFileName) {
+        const check = String(rawRisk || '').toLowerCase();
+        const fName = String(rawFileName || '');
+        if (check.includes('high') || check.includes('urgent') || check.includes('crisis') || fName.includes('⭐') || fName.includes('\u2B50') || /urgent|high|crisis/i.test(fName)) {
+          return 'High Priority / Urgent';
+        }
+        if (check.includes('moderate') || check.includes('medium') || /moderate|medium/i.test(fName)) {
+          return 'Moderate Priority';
+        }
+        return 'Routine (Low Risk)';
       }
 
       document.addEventListener('input', function (e) {
@@ -1955,6 +1978,7 @@
           return;
         }
 
+        clearTimeout(debounceTimer);
         debounceTimer = setTimeout(async () => {
           const currentId = ++lastQueryId;
           if (resultBox) {
@@ -1983,25 +2007,34 @@
             }
 
             resultBox.innerHTML = items.map((item) => {
-              const rawFileName = String(item.fileName || item.name || item.studentName || '').trim();
-              const parts = rawFileName.split('_');
+              const rawFileName = String(item.fileName || item.name || item.studentName || '').replace(/\.[^/.]+$/, '').trim();
+              const cleanFileName = rawFileName.replace(/^[\u2B50\s]+/, '').trim();
+              const parts = cleanFileName.split('_').map(x => x.trim()).filter(Boolean);
 
-              let college = '';
-              let year = '';
-              let course = '';
-              let name = rawFileName;
-              let sn = String(item.studentNum || item.studentNumber || item.studentId || '').trim();
+              let college = String(item.college || item.department || '').trim();
+              let year = String(item.yearLevel || item.year || '').trim();
+              let course = String(item.course || item.program || '').trim();
+              let name = String(item.fullName || item.studentName || item.name || cleanFileName).trim();
+              let sn = String(item.studentNum || item.studentNumber || item.studentNo || item.studentId || '').trim();
 
               if (parts.length >= 4) {
-                sn = parts[parts.length - 1].trim();
-                name = parts[parts.length - 2].trim();
-                course = parts[1].trim();
+                if (!sn) sn = parts[parts.length - 1];
+                name = parts[parts.length - 2];
+                if (!course) course = parts[1];
                 const colYearParts = parts[0].replace(/[^A-Za-z0-9-]/g, '').split('-');
-                college = (colYearParts[0] || '').trim();
-                year = (colYearParts[1] || '').trim();
+                if (!college) college = (colYearParts[0] || '').trim();
+                if (!year) year = (colYearParts[1] || '').trim();
+              } else if (parts.length === 3) {
+                const colYearParts = parts[0].replace(/[^A-Za-z0-9-]/g, '').split('-');
+                if (!college) college = (colYearParts[0] || '').trim();
+                if (!year) year = (colYearParts[1] || '').trim();
+                if (!course) course = parts[1];
+                name = parts[2];
               }
 
+              const risk = normalizeRiskLevel(item.riskLevel || item.priority || item.risk || item.riskPriority, rawFileName);
               const esc = (s) => String(s || '').replace(/"/g, '&quot;');
+
               return `<button type="button"
                   data-u-target-name="${esc(pair.nameId)}"
                   data-u-name="${esc(name)}"
@@ -2009,6 +2042,7 @@
                   data-u-college="${esc(college)}"
                   data-u-course="${esc(course)}"
                   data-u-year="${esc(year)}"
+                  data-u-risk="${esc(risk)}"
                   style="display:block;width:100%;text-align:left;padding:8px 10px;border:none;border-bottom:1px solid #f1f5f9;background:#fff;cursor:pointer;">
                 <div style="font-weight:600;color:#0f172a;">${esc(name)}</div>
                 <div style="font-size:11px;color:#64748b;font-family:monospace;">${esc(sn || 'No ID')}${college ? ' • ' + esc(college) : ''}${course ? ' - ' + esc(course) : ''}</div>
@@ -2060,6 +2094,11 @@
                   : btn.dataset.uCourse;
               }
             }
+
+            if (pair.riskId && btn.dataset.uRisk) {
+              const riskEl = document.getElementById(pair.riskId);
+              if (riskEl) riskEl.value = btn.dataset.uRisk;
+            }
           }
           closeAllDropdowns();
           return;
@@ -2070,7 +2109,7 @@
         }
       });
     })();
-
+    
     // Toggle next meeting / follow-up fields in Non-Student form
     document.addEventListener('change', function (e) {
       if (e.target.id === 'ns-followup-needed') {
