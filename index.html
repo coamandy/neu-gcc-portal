@@ -4395,9 +4395,9 @@ window.saveEditEntry = async function() {
 };
 })();
   
-  // === AUTO-ACTIVATE: + Schedule Session & + Add Test Buttons (WITH AUTO-DISPLAY) ===
+  // === AUTO-ACTIVATE: + Schedule Session & + Add Test Buttons (CLEAN CATALOG + UPDATE/DELETE + TEST ADMIN) ===
 (function initTopButtons() {
-  // 1. I-inject ang dalawang modals (Schedule Session at Add Test)
+  // 1. I-inject ang mga modals (Schedule Session, Add Test, at Update Test)
   document.body.insertAdjacentHTML('beforeend', `
     <!-- Modal: Schedule Session -->
     <div id="at-schedule-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
@@ -4406,11 +4406,7 @@ window.saveEditEntry = async function() {
         <div class="space-y-3 text-sm">
           <div>
             <label class="block text-slate-600 font-semibold mb-1">Test Name</label>
-            <select id="sched-test" class="w-full border rounded-lg px-3 py-2">
-              <option value="BPI">BPI</option>
-              <option value="CFIT Scale 3">CFIT Scale 3</option>
-              <option value="CAS">CAS</option>
-            </select>
+            <select id="sched-test" class="w-full border rounded-lg px-3 py-2"></select>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -4429,6 +4425,10 @@ window.saveEditEntry = async function() {
           <div>
             <label class="block text-slate-600 font-semibold mb-1">Venue / Room</label>
             <input id="sched-venue" type="text" placeholder="e.g. Testing Room 101" class="w-full border rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Test Admin (Nag-schedule)</label>
+            <input id="sched-admin" type="text" placeholder="e.g. Dr. Maria Santos" class="w-full border rounded-lg px-3 py-2">
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -4466,9 +4466,46 @@ window.saveEditEntry = async function() {
         </div>
       </div>
     </div>
+
+    <!-- Modal: Update Test Inventory -->
+    <div id="at-updatetest-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
+        <h3 class="text-lg font-bold text-slate-800">Update Test Material</h3>
+        <input type="hidden" id="updtest-idx">
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Test Name</label>
+            <input id="updtest-name" type="text" class="w-full border rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Category</label>
+            <input id="updtest-cat" type="text" class="w-full border rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Available Copies / Stock</label>
+            <input id="updtest-stock" type="number" min="0" class="w-full border rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Description / Notes</label>
+            <textarea id="updtest-notes" rows="2" class="w-full border rounded-lg px-3 py-2"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="document.getElementById('at-updatetest-modal').classList.add('hidden')" class="px-4 py-2 rounded-lg border text-slate-700 font-semibold hover:bg-slate-100">Cancel</button>
+          <button type="button" onclick="saveUpdatedTest()" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700">Save Update</button>
+        </div>
+      </div>
+    </div>
   `);
 
-  // 2. Render functions para lumabas agad sa tabs
+  // Helper para makuha ang naka-login na counselor name
+  function getCurrentAdminName() {
+    const el = document.getElementById('sidebar-profile-name');
+    const txt = (el?.textContent || '').trim();
+    return (txt && !txt.toLowerCase().includes('guidance and counsel')) ? txt : '';
+  }
+
+  // 2. Render Testing Schedules (may Test Admin column)
   window.renderTestingSchedules = function() {
     const panel = document.getElementById('at-panel-schedule');
     if (!panel) return;
@@ -4477,7 +4514,7 @@ window.saveEditEntry = async function() {
     if (list.length === 0) {
       panel.innerHTML = `
         <h3 class="text-sm font-bold text-slate-800 mb-3">Testing Schedule</h3>
-        <p class="text-xs text-slate-500">Ilalagay dito ang mga naka-schedule na group at individual testing sessions.</p>
+        <p class="text-xs text-slate-500">Walang naka-schedule na testing sessions sa ngayon.</p>
       `;
       return;
     }
@@ -4492,6 +4529,7 @@ window.saveEditEntry = async function() {
               <th class="p-3">Date &amp; Time</th>
               <th class="p-3">College / Section / Group</th>
               <th class="p-3">Venue / Room</th>
+              <th class="p-3">Test Admin</th>
               <th class="p-3 text-right">Action</th>
             </tr>
           </thead>
@@ -4502,8 +4540,11 @@ window.saveEditEntry = async function() {
                 <td class="p-3 text-slate-700">${s.date}${s.time ? ' • ' + s.time : ''}</td>
                 <td class="p-3 font-medium text-slate-800">${s.group}</td>
                 <td class="p-3 text-slate-600">${s.venue || '—'}</td>
+                <td class="p-3 font-medium text-emerald-700">${s.admin || '—'}</td>
                 <td class="p-3 text-right">
-                  <button type="button" onclick="deleteScheduleSession(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold hover:bg-rose-100">Delete</button>
+                  <button type="button" onclick="deleteScheduleSession(${idx})" title="Delete Schedule" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100">
+                    🗑️
+                  </button>
                 </td>
               </tr>
             `).join('')}
@@ -4521,64 +4562,105 @@ window.saveEditEntry = async function() {
     window.renderTestingSchedules();
   };
 
+  // 3. Render Test Catalog (MALINIS — walang default tests, may Update button & Trash icon)
   window.renderTestCatalog = function() {
-    const tbody = document.querySelector('#at-panel-catalog tbody');
-    if (!tbody) return;
+    const table = document.querySelector('#at-panel-catalog table');
+    if (!table) return;
+    const thead = table.querySelector('thead');
+    const tbody = table.querySelector('tbody');
+    if (thead) {
+      thead.innerHTML = '<tr><th class="p-3">Test Name</th><th class="p-3">Category</th><th class="p-3">Available Booklets</th><th class="p-3">Status</th><th class="p-3 text-right">Actions</th></tr>';
+    }
+
     const customTests = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
 
-    const defaultRows = `
-      <tr><td class="p-3 font-semibold text-slate-800">BPI (Basic Personality Inventory)</td><td class="p-3">Personality</td><td class="p-3">120</td><td class="p-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Available</span></td></tr>
-      <tr><td class="p-3 font-semibold text-slate-800">CFIT Scale 3</td><td class="p-3">Intelligence / IQ</td><td class="p-3">85</td><td class="p-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Available</span></td></tr>
-      <tr><td class="p-3 font-semibold text-slate-800">CAS</td><td class="p-3">Clinical / Screening</td><td class="p-3">40</td><td class="p-3"><span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">Low Stock</span></td></tr>
-    `;
+    if (customTests.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Walang test materials na naka-list. I-click ang <b>+ Add Test</b> para magdagdag.</td></tr>';
+    } else {
+      tbody.innerHTML = customTests.map((t, idx) => {
+        const stockNum = Number(t.stock || 0);
+        const badgeClass = stockNum === 0
+          ? 'bg-rose-50 text-rose-700 border-rose-200'
+          : stockNum <= 40
+          ? 'bg-amber-50 text-amber-700 border-amber-200'
+          : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        const badgeText = stockNum === 0 ? 'Out of Stock' : stockNum <= 40 ? 'Low Stock' : 'Available';
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="p-3 font-semibold text-slate-800">${t.name}</td>
+            <td class="p-3">${t.category || '—'}</td>
+            <td class="p-3 font-semibold text-slate-800">${stockNum}</td>
+            <td class="p-3"><span class="px-2.5 py-0.5 rounded-full border font-semibold ${badgeClass}">${badgeText}</span></td>
+            <td class="p-3 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="openUpdateTestModal(${idx})" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold hover:bg-blue-100">Update</button>
+                <button type="button" onclick="deleteCustomTest(${idx})" title="Delete Test" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
 
-    const customRows = customTests.map((t, idx) => {
-      const stockNum = Number(t.stock || 0);
-      const badgeClass = stockNum === 0
-        ? 'bg-rose-50 text-rose-700 border-rose-200'
-        : stockNum <= 40
-        ? 'bg-amber-50 text-amber-700 border-amber-200'
-        : 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      const badgeText = stockNum === 0 ? 'Out of Stock' : stockNum <= 40 ? 'Low Stock' : 'Available';
-      return `
-        <tr class="hover:bg-slate-50/70">
-          <td class="p-3 font-semibold text-slate-800">${t.name}</td>
-          <td class="p-3">${t.category || '—'}</td>
-          <td class="p-3">${stockNum}</td>
-          <td class="p-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-0.5 rounded-full border font-semibold ${badgeClass}">${badgeText}</span>
-              <button type="button" onclick="deleteCustomTest(${idx})" class="text-[11px] font-semibold text-rose-600 hover:underline">Remove</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('');
-
-    tbody.innerHTML = defaultRows + customRows;
-
-    // I-update din ang dropdown sa Schedule Session modal para mapili ang bagong test
+    // I-update din ang dropdown sa Schedule Session modal
     const schedSelect = document.getElementById('sched-test');
     if (schedSelect) {
-      const baseOpts = ['BPI', 'CFIT Scale 3', 'CAS'];
-      const allOpts = [...baseOpts, ...customTests.map(t => t.name)];
-      schedSelect.innerHTML = allOpts.map(name => `<option value="${name}">${name}</option>`).join('');
+      if (customTests.length === 0) {
+        schedSelect.innerHTML = '<option value="">-- Magdagdag muna ng Test --</option>';
+      } else {
+        schedSelect.innerHTML = customTests.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+      }
     }
   };
 
+  window.openUpdateTestModal = function(idx) {
+    const list = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
+    const item = list[idx];
+    if (!item) return;
+    document.getElementById('updtest-idx').value = idx;
+    document.getElementById('updtest-name').value = item.name || '';
+    document.getElementById('updtest-cat').value = item.category || '';
+    document.getElementById('updtest-stock').value = item.stock ?? 0;
+    document.getElementById('updtest-notes').value = item.notes || '';
+    document.getElementById('at-updatetest-modal').classList.remove('hidden');
+  };
+
+  window.saveUpdatedTest = function() {
+    const idx = Number(document.getElementById('updtest-idx').value);
+    const list = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
+    if (!list[idx]) return;
+    const name = document.getElementById('updtest-name').value.trim();
+    if (!name) {
+      alert('Pakilagay ang Test Name.');
+      return;
+    }
+    list[idx] = {
+      name,
+      category: document.getElementById('updtest-cat').value.trim(),
+      stock: Number(document.getElementById('updtest-stock').value || 0),
+      notes: document.getElementById('updtest-notes').value.trim()
+    };
+    localStorage.setItem('neu_at_catalog', JSON.stringify(list));
+    document.getElementById('at-updatetest-modal').classList.add('hidden');
+    window.renderTestCatalog();
+    alert('Na-update na ang inventory ng "' + name + '"!');
+  };
+
   window.deleteCustomTest = function(idx) {
-    if (!confirm('Alisin ang test na ito sa catalog?')) return;
+    if (!confirm('Sigurado ka bang gusto mong i-delete ang test material na ito?')) return;
     const list = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
     list.splice(idx, 1);
     localStorage.setItem('neu_at_catalog', JSON.stringify(list));
     window.renderTestCatalog();
   };
 
-  // 3. Ikabit ang click event sa buttons gamit ang text nila
+  // 4. Ikabit ang click event sa top buttons
   document.querySelectorAll('button').forEach(btn => {
     const txt = (btn.textContent || '').trim();
     if (txt.includes('Schedule Session')) {
       btn.addEventListener('click', () => {
+        const adminInput = document.getElementById('sched-admin');
+        if (adminInput && !adminInput.value) adminInput.value = getCurrentAdminName();
         document.getElementById('at-schedule-modal').classList.remove('hidden');
       });
     } else if (txt.includes('Add Test')) {
@@ -4588,15 +4670,20 @@ window.saveEditEntry = async function() {
     }
   });
 
-  // 4. Save functions (save + AUTO-DISPLAY agad sa screen)
+  // 5. Save functions (save + AUTO-DISPLAY agad)
   window.saveScheduleSession = function() {
     const entry = {
       test: document.getElementById('sched-test').value,
       date: document.getElementById('sched-date').value,
       time: document.getElementById('sched-time').value,
       group: document.getElementById('sched-group').value.trim(),
-      venue: document.getElementById('sched-venue').value.trim()
+      venue: document.getElementById('sched-venue').value.trim(),
+      admin: document.getElementById('sched-admin').value.trim()
     };
+    if (!entry.test) {
+      alert('Magdagdag muna ng Test sa Test Catalog bago mag-schedule.');
+      return;
+    }
     if (!entry.date || !entry.group) {
       alert('Pakilagay ang Date at College / Section / Group.');
       return;
@@ -4642,7 +4729,7 @@ window.saveEditEntry = async function() {
     alert('Naidagdag na ang test na "' + entry.name + '"!');
   };
 
-  // 5. I-display agad ang mga dati nang na-save pagka-load ng page
+  // 6. I-display agad pagka-load ng page
   window.renderTestingSchedules();
   window.renderTestCatalog();
 })();
