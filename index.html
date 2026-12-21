@@ -4395,9 +4395,9 @@ window.saveEditEntry = async function() {
 };
 })();
   
-  // === AUTO-ACTIVATE: + Schedule Session & + Add Test Buttons (CLEAN CATALOG + UPDATE/DELETE + TEST ADMIN) ===
+  // === AUTO-ACTIVATE: + Schedule Session & + Add Test Buttons (CLEAN, THEMED CONFIRM MODAL) ===
 (function initTopButtons() {
-  // 1. I-inject ang mga modals (Schedule Session, Add Test, at Update Test)
+  // 1. I-inject ang mga modals (Schedule Session, Add Test, Update Test, at Custom Confirm Modal)
   document.body.insertAdjacentHTML('beforeend', `
     <!-- Modal: Schedule Session -->
     <div id="at-schedule-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
@@ -4427,8 +4427,8 @@ window.saveEditEntry = async function() {
             <input id="sched-venue" type="text" placeholder="e.g. Testing Room 101" class="w-full border rounded-lg px-3 py-2">
           </div>
           <div>
-            <label class="block text-slate-600 font-semibold mb-1">Test Admin (Nag-schedule)</label>
-            <input id="sched-admin" type="text" placeholder="e.g. Dr. Maria Santos" class="w-full border rounded-lg px-3 py-2">
+            <label class="block text-slate-600 font-semibold mb-1">Test Admin</label>
+            <input id="sched-admin" type="text" placeholder="e.g. JUAN DELA CRUZ" class="w-full border rounded-lg px-3 py-2">
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -4496,14 +4496,47 @@ window.saveEditEntry = async function() {
         </div>
       </div>
     </div>
+
+    <!-- Custom Themed Confirmation Modal -->
+    <div id="at-confirm-modal" class="fixed inset-0 z-[60] hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center text-base shrink-0">🗑️</div>
+          <div>
+            <h3 id="at-confirm-title" class="text-sm font-bold text-slate-900">Confirm Action</h3>
+            <p class="text-[11px] text-slate-500">NEU-GCC Counselor Portal</p>
+          </div>
+        </div>
+        <div class="px-6 py-4">
+          <p id="at-confirm-message" class="text-xs text-slate-600 leading-relaxed">Sigurado ka ba sa aksyon na ito?</p>
+        </div>
+        <div class="px-6 py-3.5 bg-slate-50/70 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" id="at-confirm-cancel" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-100 transition cursor-pointer">Cancel</button>
+          <button type="button" id="at-confirm-ok" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition cursor-pointer">Delete</button>
+        </div>
+      </div>
+    </div>
   `);
 
-  // Helper para makuha ang naka-login na counselor name
-  function getCurrentAdminName() {
-    const el = document.getElementById('sidebar-profile-name');
-    const txt = (el?.textContent || '').trim();
-    return (txt && !txt.toLowerCase().includes('guidance and counsel')) ? txt : '';
-  }
+  // Helper para sa themed confirm modal
+  let confirmCallback = null;
+  window.openPortalConfirm = function(title, message, onConfirm, okLabel = 'Delete') {
+    document.getElementById('at-confirm-title').textContent = title;
+    document.getElementById('at-confirm-message').textContent = message;
+    document.getElementById('at-confirm-ok').textContent = okLabel;
+    confirmCallback = onConfirm;
+    document.getElementById('at-confirm-modal').classList.remove('hidden');
+  };
+  document.getElementById('at-confirm-cancel').addEventListener('click', () => {
+    confirmCallback = null;
+    document.getElementById('at-confirm-modal').classList.add('hidden');
+  });
+  document.getElementById('at-confirm-ok').addEventListener('click', () => {
+    const fn = confirmCallback;
+    confirmCallback = null;
+    document.getElementById('at-confirm-modal').classList.add('hidden');
+    if (typeof fn === 'function') fn();
+  });
 
   // 2. Render Testing Schedules (may Test Admin column)
   window.renderTestingSchedules = function() {
@@ -4555,11 +4588,17 @@ window.saveEditEntry = async function() {
   };
 
   window.deleteScheduleSession = function(idx) {
-    if (!confirm('Alisin ang schedule na ito?')) return;
-    const list = JSON.parse(localStorage.getItem('neu_at_schedules') || '[]');
-    list.splice(idx, 1);
-    localStorage.setItem('neu_at_schedules', JSON.stringify(list));
-    window.renderTestingSchedules();
+    openPortalConfirm(
+      'Alisin ang Schedule',
+      'Sigurado ka bang gusto mong alisin ang testing schedule na ito?',
+      () => {
+        const list = JSON.parse(localStorage.getItem('neu_at_schedules') || '[]');
+        list.splice(idx, 1);
+        localStorage.setItem('neu_at_schedules', JSON.stringify(list));
+        window.renderTestingSchedules();
+      },
+      'Delete'
+    );
   };
 
   // 3. Render Test Catalog (MALINIS — walang default tests, may Update button & Trash icon)
@@ -4602,14 +4641,17 @@ window.saveEditEntry = async function() {
       }).join('');
     }
 
-    // I-update din ang dropdown sa Schedule Session modal
+    // I-update ang dropdown sa Schedule Session modal (BLANK ang default selection)
     const schedSelect = document.getElementById('sched-test');
     if (schedSelect) {
       if (customTests.length === 0) {
-        schedSelect.innerHTML = '<option value="">-- Magdagdag muna ng Test --</option>';
+        schedSelect.innerHTML = '<option value="">-- Select Test --</option>';
       } else {
-        schedSelect.innerHTML = customTests.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+        schedSelect.innerHTML =
+          '<option value="">-- Select Test --</option>' +
+          customTests.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
       }
+      schedSelect.value = '';
     }
   };
 
@@ -4631,7 +4673,7 @@ window.saveEditEntry = async function() {
     if (!list[idx]) return;
     const name = document.getElementById('updtest-name').value.trim();
     if (!name) {
-      alert('Pakilagay ang Test Name.');
+      if (typeof showToast === 'function') showToast('Pakilagay ang Test Name.', 'warning');
       return;
     }
     list[idx] = {
@@ -4643,15 +4685,22 @@ window.saveEditEntry = async function() {
     localStorage.setItem('neu_at_catalog', JSON.stringify(list));
     document.getElementById('at-updatetest-modal').classList.add('hidden');
     window.renderTestCatalog();
-    alert('Na-update na ang inventory ng "' + name + '"!');
+    if (typeof showToast === 'function') showToast(`Na-update na ang inventory ng "${name}"!`, 'success');
   };
 
   window.deleteCustomTest = function(idx) {
-    if (!confirm('Sigurado ka bang gusto mong i-delete ang test material na ito?')) return;
-    const list = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
-    list.splice(idx, 1);
-    localStorage.setItem('neu_at_catalog', JSON.stringify(list));
-    window.renderTestCatalog();
+    openPortalConfirm(
+      'I-delete ang Test Material',
+      'Sigurado ka bang gusto mong i-delete ang test material na ito sa catalog?',
+      () => {
+        const list = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
+        list.splice(idx, 1);
+        localStorage.setItem('neu_at_catalog', JSON.stringify(list));
+        window.renderTestCatalog();
+        if (typeof showToast === 'function') showToast('Na-delete na ang test material.', 'info');
+      },
+      'Delete'
+    );
   };
 
   // 4. Ikabit ang click event sa top buttons
@@ -4659,8 +4708,8 @@ window.saveEditEntry = async function() {
     const txt = (btn.textContent || '').trim();
     if (txt.includes('Schedule Session')) {
       btn.addEventListener('click', () => {
-        const adminInput = document.getElementById('sched-admin');
-        if (adminInput && !adminInput.value) adminInput.value = getCurrentAdminName();
+        document.getElementById('sched-test').value = '';
+        document.getElementById('sched-admin').value = '';
         document.getElementById('at-schedule-modal').classList.remove('hidden');
       });
     } else if (txt.includes('Add Test')) {
@@ -4681,26 +4730,28 @@ window.saveEditEntry = async function() {
       admin: document.getElementById('sched-admin').value.trim()
     };
     if (!entry.test) {
-      alert('Magdagdag muna ng Test sa Test Catalog bago mag-schedule.');
+      if (typeof showToast === 'function') showToast('Pumili muna ng Test Name.', 'warning');
       return;
     }
     if (!entry.date || !entry.group) {
-      alert('Pakilagay ang Date at College / Section / Group.');
+      if (typeof showToast === 'function') showToast('Pakilagay ang Date at College / Section / Group.', 'warning');
       return;
     }
     const list = JSON.parse(localStorage.getItem('neu_at_schedules') || '[]');
     list.push(entry);
     localStorage.setItem('neu_at_schedules', JSON.stringify(list));
 
+    document.getElementById('sched-test').value = '';
     document.getElementById('sched-date').value = '';
     document.getElementById('sched-time').value = '';
     document.getElementById('sched-group').value = '';
     document.getElementById('sched-venue').value = '';
+    document.getElementById('sched-admin').value = '';
     document.getElementById('at-schedule-modal').classList.add('hidden');
 
     window.renderTestingSchedules();
     document.querySelector('[data-at-tab="schedule"]')?.click();
-    alert('Na-save na ang schedule para sa ' + entry.test + ' (' + entry.date + ')!');
+    if (typeof showToast === 'function') showToast(`Na-save na ang schedule para sa ${entry.test} (${entry.date})!`, 'success');
   };
 
   window.saveNewTest = function() {
@@ -4711,7 +4762,7 @@ window.saveEditEntry = async function() {
       notes: document.getElementById('addtest-notes').value.trim()
     };
     if (!entry.name) {
-      alert('Pakilagay ang Test Name.');
+      if (typeof showToast === 'function') showToast('Pakilagay ang Test Name.', 'warning');
       return;
     }
     const list = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
@@ -4726,7 +4777,7 @@ window.saveEditEntry = async function() {
 
     window.renderTestCatalog();
     document.querySelector('[data-at-tab="catalog"]')?.click();
-    alert('Naidagdag na ang test na "' + entry.name + '"!');
+    if (typeof showToast === 'function') showToast(`Naidagdag na ang test na "${entry.name}"!`, 'success');
   };
 
   // 6. I-display agad pagka-load ng page
