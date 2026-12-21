@@ -4200,5 +4200,86 @@
 })();
 </script>
   </script>
+
+  <script>
+  (function autoHydrateSoapFromGRF201() {
+    const API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
+    let lastHydratedSn = '';
+
+    async function hydrateByStudentNo() {
+      const snEl = document.getElementById('soap-student-number');
+      const colEl = document.getElementById('soap-college');
+      const courseEl = document.getElementById('soap-year-course');
+      const riskEl = document.getElementById('soap-risk-level');
+      if (!snEl) return;
+
+      const sn = snEl.value.trim();
+      const digits = sn.replace(/\D/g, '');
+      if (digits.length < 7 || sn === lastHydratedSn) return;
+
+      // Huwag na i-overwrite kung may laman na pareho ang College at Year & Course
+      if (colEl && colEl.value && courseEl && courseEl.value) return;
+
+      lastHydratedSn = sn;
+      try {
+        const res = await fetch(`${API_URL}?action=searchGRF201&q=${encodeURIComponent(sn)}`);
+        const data = await res.json();
+        const items = Array.isArray(data?.results) ? data.results : [];
+        if (items.length === 0) return;
+
+        const rawFileName = String(items[0].fileName || '').replace(/\.[^/.]+$/, '').trim();
+        const hasStar = rawFileName.includes('⭐') || rawFileName.includes('\u2B50');
+        const cleanFileName = rawFileName.replace(/^[\u2B50\s]+/, '').trim();
+        const parts = cleanFileName.split('_').map(x => x.trim()).filter(Boolean);
+
+        // Pattern: CON-2_BS Nursing_CHAVEZ, SHE LIU DEIGH D._25-11022-519
+        let college = '';
+        let year = '';
+        let course = '';
+
+        if (parts.length >= 4) {
+          const colYearParts = parts[0].split('-');
+          college = (colYearParts[0] || '').trim().toUpperCase();
+          year = (colYearParts[1] || '').trim();
+          course = (parts[1] || '').trim();
+        } else if (parts.length === 3) {
+          const colYearParts = parts[0].split('-');
+          college = (colYearParts[0] || '').trim().toUpperCase();
+          year = (colYearParts[1] || '').trim();
+          course = (parts[1] || '').trim();
+        }
+
+        if (colEl && college) {
+          let opt = Array.from(colEl.options).find(o =>
+            o.value.toUpperCase().trim() === college || o.value.toUpperCase().startsWith(college)
+          );
+          if (!opt) {
+            opt = new Option(college, college);
+            colEl.add(opt);
+          }
+          colEl.value = opt.value;
+        }
+
+        if (courseEl && course) {
+          courseEl.value = year ? `${year} - ${course}` : course;
+        }
+
+        if (riskEl) {
+          if (hasStar || /urgent|high|crisis/i.test(rawFileName)) {
+            riskEl.value = 'High Priority / Urgent';
+          } else if (/moderate|medium/i.test(rawFileName)) {
+            riskEl.value = 'Moderate Priority';
+          } else {
+            riskEl.value = 'Routine (Low Risk)';
+          }
+        }
+      } catch (e) {
+        console.warn('Auto GRF2-01 hydrate failed:', e);
+      }
+    }
+
+    setInterval(hydrateByStudentNo, 1500);
+  })();
+</script>
 </body>
 </html>
