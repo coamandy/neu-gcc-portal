@@ -4245,8 +4245,13 @@ if (colEl && latest.college) {
     const row = btn.closest('tr');
     if (!row) return;
 
-    const rowIndex = Array.from(bodyEl.querySelectorAll('tr')).indexOf(row);
-    const entry = allEntries[rowIndex];
+    const rowText = row.innerText.toLowerCase();
+    const activeTest = section.querySelector('select')?.value || '';
+    const entry = allEntries.find(item => {
+      const matchName = item.name && rowText.includes(String(item.name).toLowerCase());
+      const matchTest = !activeTest || activeTest.toLowerCase().includes('all') || item.test === activeTest;
+      return matchName && matchTest;
+    }) || allEntries[Array.from(bodyEl.querySelectorAll('tr')).indexOf(row)];
     if (!entry) return;
 
     const action = btn.textContent.trim().toLowerCase();
@@ -4263,7 +4268,7 @@ if (colEl && latest.college) {
       alert('Edit mode para kay ' + entry.name + ' (' + entry.test + ') — susunod nating ikokonekta sa Google Sheet.');
     } else if (action === 'delete') {
       if (confirm('Sigurado ka bang gusto mong i-remove si ' + entry.name + ' sa list?')) {
-        allEntries.splice(rowIndex, 1);
+        allEntries.splice(allEntries.indexOf(entry), 1);
         renderResults();
       }
     }
