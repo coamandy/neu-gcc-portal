@@ -3355,654 +3355,811 @@
   </script>
 
   <!-- APPRAISAL & TESTING MODULE (PURE ENGLISH, HIDDEN BY DEFAULT, LOCKED BY DEFAULT, CLEAN CATALOG) -->
-  <script>
-  (function initAppraisalTestingModule() {
-    const navBtn = document.querySelector('button[data-nav="Appraisal & Testing"]');
-    const mainArea = document.querySelector('main');
-    if (!navBtn || !mainArea) return;
+<script>
+(function initAppraisalTestingModule() {
+  const navBtn = document.querySelector('button[data-nav="Appraisal & Testing"]');
+  const mainArea = document.querySelector('main');
+  if (!navBtn || !mainArea) return;
 
-    let section = document.getElementById('appraisal-testing-section');
-    if (!section) {
-      section = document.createElement('div');
-      section.id = 'appraisal-testing-section';
-      section.className = 'hidden p-4 sm:p-6 space-y-5';
-      mainArea.appendChild(section);
-    }
+  let section = document.getElementById('appraisal-testing-section');
+  if (!section) {
+    section = document.createElement('div');
+    section.id = 'appraisal-testing-section';
+    section.className = 'hidden p-4 sm:p-6 space-y-5';
+    mainArea.appendChild(section);
+  }
 
-    const BPI_API_URL  = 'https://script.google.com/macros/s/AKfycbwT_RuqJCYeh_m17DgWYvKK29H9c3NOodxV72BIdpDMK8uN89CoukNtMEkoaMR9Jq-eFw/exec?action=list';
-    const CFIT_API_URL = 'https://script.google.com/macros/s/AKfycbzU4sZraCEzwjwkA5xvh1KvrgvKbP-Fl1TjbL6RfyVndCTNzp9dTvkl4658WwjSMIXn/exec?action=list';
-    const CAS_API_URL  = 'https://script.google.com/macros/s/AKfycbw20bz2LV3kz_j8WIgZNFG7_CSnpv7ywDOLgIlknax1o2Crqy0lXUCMyZ6GO1uv9Mfz9w/exec?action=list';
+  const BPI_API_URL  = 'https://script.google.com/macros/s/AKfycbwT_RuqJCYeh_m17DgWYvKK29H9c3NOodxV72BIdpDMK8uN89CoukNtMEkoaMR9Jq-eFw/exec?action=list';
+  const CFIT_API_URL = 'https://script.google.com/macros/s/AKfycbzU4sZraCEzwjwkA5xvh1KvrgvKbP-Fl1TjbL6RfyVndCTNzp9dTvkl4658WwjSMIXn/exec?action=list';
+  const CAS_API_URL  = 'https://script.google.com/macros/s/AKfycbw20bz2LV3kz_j8WIgZNFG7_CSnpv7ywDOLgIlknax1o2Crqy0lXUCMyZ6GO1uv9Mfz9w/exec?action=list';
 
-    let allEntries = [];
-    let isLocked = true; // Locked by default for safety
+  let allEntries = [];
+  let isLocked = true; // Locked by default for safety
 
-    const testBadgeStyle = {
-      'BPI': 'bg-rose-50 text-rose-700 border border-rose-200',
-      'CFIT Scale 3': 'bg-sky-50 text-sky-700 border border-sky-200',
-      'CAS': 'bg-amber-50 text-amber-700 border border-amber-200'
-    };
+  const testBadgeStyle = {
+    'BPI': 'bg-rose-50 text-rose-700 border border-rose-200',
+    'CFIT Scale 3': 'bg-sky-50 text-sky-700 border border-sky-200',
+    'CAS': 'bg-amber-50 text-amber-700 border border-amber-200'
+  };
 
-    section.innerHTML = `
-      <!-- Header -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-emerald-700 uppercase mb-0.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-            NEU GCC-PSB &bull; GUIDANCE PROGRAMS
-          </div>
-          <h2 class="text-2xl font-bold text-slate-900">Appraisal &amp; Testing</h2>
+  const escapeHtml = (str) => String(str ?? '—')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  section.innerHTML = `
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-emerald-700 uppercase mb-0.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+          NEU GCC-PSB &bull; GUIDANCE PROGRAMS
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="at-btn-schedule" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 shadow-sm">
-            <i data-lucide="calendar-plus" class="w-4 h-4"></i> Schedule Session
-          </button>
-          <button type="button" id="at-btn-add-test" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-sm">
-            <i data-lucide="plus" class="w-4 h-4"></i> Add Test
-          </button>
+        <h2 class="text-2xl font-bold text-slate-900">Appraisal &amp; Testing</h2>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="at-btn-schedule" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 shadow-sm">
+          <i data-lucide="calendar-plus" class="w-4 h-4"></i> Schedule Session
+        </button>
+        <button type="button" id="at-btn-add-test" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i> Add Test
+        </button>
+      </div>
+    </div>
+
+    <!-- Main White Card -->
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <!-- Underline Tabs -->
+      <div class="flex items-center gap-6 px-6 border-b border-slate-200 overflow-x-auto" id="at-tab-bar">
+        <button type="button" data-at-tab="catalog" class="py-3.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="package" class="w-4 h-4"></i> Test Catalog &amp; Inventory
+        </button>
+        <button type="button" data-at-tab="schedule" class="py-3.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="calendar" class="w-4 h-4"></i> Testing Schedule
+        </button>
+        <button type="button" data-at-tab="results" class="py-3.5 text-xs font-semibold text-emerald-700 border-b-2 border-emerald-600 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="file-text" class="w-4 h-4"></i> Student Test Results
+        </button>
+      </div>
+
+      <!-- TAB 1: Catalog -->
+      <div id="at-panel-catalog" class="hidden p-4 sm:p-6">
+        <h3 class="text-sm font-bold text-slate-800 mb-3">Test Catalog &amp; Inventory</h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase text-[10px]">
+              <tr><th class="p-3">Test Name</th><th class="p-3">Category</th><th class="p-3">Available Booklets</th><th class="p-3">Status</th><th class="p-3 text-right">Actions</th></tr>
+            </thead>
+            <tbody id="at-catalog-body" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </div>
 
-      <!-- Main White Card -->
-      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-        <!-- Underline Tabs -->
-        <div class="flex items-center gap-6 px-6 border-b border-slate-200 overflow-x-auto" id="at-tab-bar">
-          <button type="button" data-at-tab="catalog" class="py-3.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
-            <i data-lucide="package" class="w-4 h-4"></i> Test Catalog &amp; Inventory
-          </button>
-          <button type="button" data-at-tab="schedule" class="py-3.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
-            <i data-lucide="calendar" class="w-4 h-4"></i> Testing Schedule
-          </button>
-          <button type="button" data-at-tab="results" class="py-3.5 text-xs font-semibold text-emerald-700 border-b-2 border-emerald-600 whitespace-nowrap flex items-center gap-1.5">
-            <i data-lucide="file-text" class="w-4 h-4"></i> Student Test Results
-          </button>
+      <!-- TAB 2: Schedule -->
+      <div id="at-panel-schedule" class="hidden p-4 sm:p-6"></div>
+
+      <!-- TAB 3: Student Test Results -->
+      <div id="at-panel-results" class="p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-bold text-slate-900">Student Masterlist</h3>
+              <span id="at-entry-count" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">0 entries</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Select a test name to display saved assessment entries.</p>
+          </div>
+          <div class="flex flex-col items-start lg:items-end gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-xs font-semibold text-slate-600">Test Name:</label>
+              <select id="at-test-filter" class="px-3 py-1.5 rounded-xl border-2 border-emerald-500 text-xs font-semibold text-slate-800 bg-white focus:outline-none">
+                <option value="">-- Select Test --</option>
+                <option value="ALL">All Tests</option>
+                <option value="BPI">BPI</option>
+                <option value="CFIT Scale 3">CFIT Scale 3</option>
+                <option value="CAS">CAS</option>
+              </select>
+              <select id="at-course-filter" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 bg-white focus:outline-none">
+                <option value="ALL">All Courses / Colleges</option>
+                <option value="BS Medical Technology">BS Medical Technology</option>
+                <option value="BS Physical Therapy">BS Physical Therapy</option>
+                <option value="CON">CON</option>
+                <option value="CMT">CMT</option>
+                <option value="CRT">CRT</option>
+                <option value="CMD">CMD</option>
+              </select>
+              <input id="at-search" type="text" placeholder="Search name or student no..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-52 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <button type="button" id="at-lock-btn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i> Locked (Click to Unlock)
+            </button>
+          </div>
         </div>
 
-        <!-- TAB 1: Catalog (Clean by default) -->
-        <div id="at-panel-catalog" class="hidden p-4 sm:p-6">
-          <h3 class="text-sm font-bold text-slate-800 mb-3">Test Catalog &amp; Inventory</h3>
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px]">
-                <tr><th class="p-3">Test Name</th><th class="p-3">Category</th><th class="p-3">Available Booklets</th><th class="p-3">Status</th><th class="p-3 text-right">Actions</th></tr>
-              </thead>
-              <tbody id="at-catalog-body" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- TAB 2: Schedule -->
-        <div id="at-panel-schedule" class="hidden p-4 sm:p-6"></div>
-
-        <!-- TAB 3: Student Test Results -->
-        <div id="at-panel-results" class="p-4 sm:p-6 space-y-4">
-          <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-            <div>
-              <div class="flex items-center gap-2">
-                <h3 class="text-base font-bold text-slate-900">Student Masterlist</h3>
-                <span id="at-entry-count" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">0 entries</span>
-              </div>
-              <p class="text-xs text-slate-500 mt-0.5">Select a test name to display saved assessment entries.</p>
-            </div>
-            <div class="flex flex-col items-start lg:items-end gap-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <label class="text-xs font-semibold text-slate-600">Test Name:</label>
-                <select id="at-test-filter" class="px-3 py-1.5 rounded-xl border-2 border-emerald-500 text-xs font-semibold text-slate-800 bg-white focus:outline-none">
-                  <option value="">-- Select Test --</option>
-                  <option value="ALL">All Tests</option>
-                  <option value="BPI">BPI</option>
-                  <option value="CFIT Scale 3">CFIT Scale 3</option>
-                  <option value="CAS">CAS</option>
-                </select>
-                <select id="at-course-filter" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 bg-white focus:outline-none">
-                  <option value="ALL">All Courses / Colleges</option>
-                  <option value="BS Medical Technology">BS Medical Technology</option>
-                  <option value="BS Physical Therapy">BS Physical Therapy</option>
-                  <option value="CON">CON</option>
-                  <option value="CMT">CMT</option>
-                </select>
-                <input id="at-search" type="text" placeholder="Search name or student no..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-52 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              </div>
-              <button type="button" id="at-lock-btn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700">
-                <i data-lucide="lock" class="w-3.5 h-3.5"></i> Locked (Click to Unlock)
-              </button>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
-            <table class="w-full text-left text-xs">
-              <thead id="at-results-head" class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wide"></thead>
-              <tbody id="at-results-body" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead id="at-results-head" class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wide"></thead>
+            <tbody id="at-results-body" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </div>
-    `;
+    </div>
+  `;
 
-    const testFilterEl = document.getElementById('at-test-filter');
-    const courseFilterEl = document.getElementById('at-course-filter');
-    const searchEl = document.getElementById('at-search');
-    const lockBtn = document.getElementById('at-lock-btn');
-    const headEl = document.getElementById('at-results-head');
-    const bodyEl = document.getElementById('at-results-body');
-    const countEl = document.getElementById('at-entry-count');
+  const testFilterEl = document.getElementById('at-test-filter');
+  const courseFilterEl = document.getElementById('at-course-filter');
+  const searchEl = document.getElementById('at-search');
+  const lockBtn = document.getElementById('at-lock-btn');
+  const headEl = document.getElementById('at-results-head');
+  const bodyEl = document.getElementById('at-results-body');
+  const countEl = document.getElementById('at-entry-count');
 
-    function actionBtns() {
-      const dis = isLocked ? 'opacity-40 pointer-events-none' : '';
-      return `
-        <div class="flex items-center gap-1.5">
-          <button type="button" class="px-2.5 py-1 rounded-lg bg-amber-700 text-white text-[11px] font-semibold hover:bg-amber-800">View</button>
-          <button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-semibold hover:bg-emerald-800">PDF</button>
-          <button type="button" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-semibold hover:bg-blue-700 ${dis}">Edit</button>
-          <button type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-semibold hover:bg-rose-700 ${dis}">Delete</button>
-        </div>`;
+  function actionBtns(globalIdx, pdfUrl) {
+    const dis = isLocked ? 'opacity-40 pointer-events-none' : '';
+    const hasPdf = Boolean(pdfUrl && pdfUrl !== '—');
+    const pdfBtnClass = hasPdf
+      ? 'bg-emerald-700 hover:bg-emerald-800 cursor-pointer'
+      : 'bg-emerald-700/40 cursor-not-allowed pointer-events-none';
+
+    return `
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="window.atViewEntry(${globalIdx})" class="px-2.5 py-1 rounded-lg bg-amber-700 text-white text-[11px] font-semibold hover:bg-amber-800">View</button>
+        <button type="button" onclick="window.atOpenPdf(${globalIdx})" class="px-2.5 py-1 rounded-lg text-white text-[11px] font-semibold ${pdfBtnClass}" ${hasPdf ? '' : 'title="No PDF link available"'}>PDF</button>
+        <button type="button" onclick="window.atEditEntry(${globalIdx})" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-semibold hover:bg-blue-700 ${dis}">Edit</button>
+        <button type="button" onclick="window.atDeleteEntry(${globalIdx})" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-semibold hover:bg-rose-700 ${dis}">Delete</button>
+      </div>`;
+  }
+
+  function renderResults() {
+    const tVal = testFilterEl.value;
+    const cVal = courseFilterEl.value;
+    const q = searchEl.value.trim().toLowerCase();
+
+    if (!tVal) {
+      countEl.textContent = 'Hidden';
+      headEl.innerHTML = '';
+      bodyEl.innerHTML = `<tr><td class="p-10 text-center text-slate-400">Select a <b>Test Name</b> above to view saved student assessment entries.</td></tr>`;
+      return;
     }
 
-    function renderResults() {
-      const tVal = testFilterEl.value;
-      const cVal = courseFilterEl.value;
-      const q = searchEl.value.trim().toLowerCase();
-
-      // Hide student masterlist until user explicitly selects a Test Name
-      if (!tVal) {
-        countEl.textContent = 'Hidden';
-        headEl.innerHTML = '';
-        bodyEl.innerHTML = `<tr><td class="p-10 text-center text-slate-400">Select a <b>Test Name</b> above to view saved student assessment entries.</td></tr>`;
-        return;
-      }
-
-      const filtered = allEntries.filter(r => {
+    const filtered = allEntries
+      .map((r, idx) => ({ ...r, _idx: idx }))
+      .filter(r => {
         if (tVal !== 'ALL' && r.testName !== tVal) return false;
         if (cVal !== 'ALL' && !String(r.course || '').toLowerCase().includes(cVal.toLowerCase())) return false;
         if (q && !(String(r.name || '').toLowerCase().includes(q) || String(r.studentNo || '').toLowerCase().includes(q))) return false;
         return true;
       });
 
-      countEl.textContent = `${filtered.length} entries`;
+    countEl.textContent = `${filtered.length} entries`;
 
-      if (tVal === 'CFIT Scale 3') {
-        headEl.innerHTML = `
-          <tr>
-            <th class="p-3">#</th><th class="p-3">Student Name</th><th class="p-3">Student No.</th>
-            <th class="p-3">Age / Gender</th><th class="p-3">Course / College</th><th class="p-3">Date Assessed</th>
-            <th class="p-3">Raw Score</th><th class="p-3">IQ Score</th><th class="p-3">Percentile</th><th class="p-3">Classification</th>
-            <th class="p-3">Action</th>
-          </tr>`;
-        bodyEl.innerHTML = filtered.length ? filtered.map((r, i) => `
-          <tr class="hover:bg-slate-50/80">
-            <td class="p-3 text-slate-500">${i + 1}</td>
-            <td class="p-3 font-bold text-slate-900">${r.name}</td>
-            <td class="p-3 text-slate-600 font-mono text-[11px]">${r.studentNo}</td>
-            <td class="p-3 text-slate-600">${r.ageGender || '—'}</td>
-            <td class="p-3 font-semibold text-slate-800">${r.course || '—'}</td>
-            <td class="p-3 text-slate-600">${r.date || '—'}</td>
-            <td class="p-3 font-bold text-slate-800">${r.rawScore ?? '—'}</td>
-            <td class="p-3 font-bold text-emerald-700">${r.iq ?? '—'}</td>
-            <td class="p-3 text-slate-600">${r.percentile ?? '—'}</td>
-            <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-semibold">${r.classification || '—'}</span></td>
-            <td class="p-3">${actionBtns()}</td>
-          </tr>`).join('') : `<tr><td colspan="11" class="p-8 text-center text-slate-400">No CFIT Scale 3 entries found.</td></tr>`;
-      } else if (tVal === 'CAS') {
-        headEl.innerHTML = `
-          <tr>
-            <th class="p-3">#</th><th class="p-3">Student Name</th><th class="p-3">Student No.</th>
-            <th class="p-3">Age / Gender</th><th class="p-3">Course / College</th><th class="p-3">Date Assessed</th>
-            <th class="p-3">Raw Score</th><th class="p-3">T-Score</th><th class="p-3">Severity / Level</th>
-            <th class="p-3">Action</th>
-          </tr>`;
-        bodyEl.innerHTML = filtered.length ? filtered.map((r, i) => `
-          <tr class="hover:bg-slate-50/80">
-            <td class="p-3 text-slate-500">${i + 1}</td>
-            <td class="p-3 font-bold text-slate-900">${r.name}</td>
-            <td class="p-3 text-slate-600 font-mono text-[11px]">${r.studentNo}</td>
-            <td class="p-3 text-slate-600">${r.ageGender || '—'}</td>
-            <td class="p-3 font-semibold text-slate-800">${r.course || '—'}</td>
-            <td class="p-3 text-slate-600">${r.date || '—'}</td>
-            <td class="p-3 font-bold text-slate-800">${r.rawScore ?? '—'}</td>
-            <td class="p-3 font-bold text-amber-700">${r.tScore ?? '—'}</td>
-            <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">${r.severity || r.summary || '—'}</span></td>
-            <td class="p-3">${actionBtns()}</td>
-          </tr>`).join('') : `<tr><td colspan="10" class="p-8 text-center text-slate-400">No CAS entries found.</td></tr>`;
-      } else {
-        headEl.innerHTML = `
-          <tr>
-            <th class="p-3">#</th><th class="p-3">Test Name</th><th class="p-3">Student Name</th>
-            <th class="p-3">Student No.</th><th class="p-3">Age / Gender</th><th class="p-3">Course / College</th>
-            <th class="p-3">Date Assessed</th><th class="p-3">Result Summary</th><th class="p-3">Action</th>
-          </tr>`;
-        bodyEl.innerHTML = filtered.length ? filtered.map((r, i) => `
-          <tr class="hover:bg-slate-50/80">
-            <td class="p-3 text-slate-500">${i + 1}</td>
-            <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${testBadgeStyle[r.testName] || 'bg-slate-100 text-slate-700'}">${r.testName}</span></td>
-            <td class="p-3 font-bold text-slate-900">${r.name}</td>
-            <td class="p-3 text-slate-600 font-mono text-[11px]">${r.studentNo}</td>
-            <td class="p-3 text-slate-600">${r.ageGender || '—'}</td>
-            <td class="p-3 font-semibold text-slate-800">${r.course || '—'}</td>
-            <td class="p-3 text-slate-600">${r.date || '—'}</td>
-            <td class="p-3"><span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-semibold">${r.summary || '—'}</span></td>
-            <td class="p-3">${actionBtns()}</td>
-          </tr>`).join('') : `<tr><td colspan="9" class="p-8 text-center text-slate-400">No assessment entries found.</td></tr>`;
+    if (tVal === 'CFIT Scale 3') {
+      headEl.innerHTML = `
+        <tr>
+          <th class="p-3">#</th><th class="p-3">Student Name</th><th class="p-3">Student No.</th>
+          <th class="p-3">Age / Gender</th><th class="p-3">Course / College</th><th class="p-3">Date Assessed</th>
+          <th class="p-3">Raw Score</th><th class="p-3">IQ Score</th><th class="p-3">Percentile</th><th class="p-3">Classification</th>
+          <th class="p-3">Action</th>
+        </tr>`;
+      bodyEl.innerHTML = filtered.length ? filtered.map((r, i) => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="p-3 text-slate-500">${i + 1}</td>
+          <td class="p-3 font-bold text-slate-900">${escapeHtml(r.name)}</td>
+          <td class="p-3 text-slate-600 font-mono text-[11px]">${escapeHtml(r.studentNo)}</td>
+          <td class="p-3 text-slate-600">${escapeHtml(r.ageGender)}</td>
+          <td class="p-3 font-semibold text-slate-800">${escapeHtml(r.course)}</td>
+          <td class="p-3 text-slate-600">${escapeHtml(r.date)}</td>
+          <td class="p-3 font-bold text-slate-800">${escapeHtml(r.rawScore)}</td>
+          <td class="p-3 font-bold text-emerald-700">${escapeHtml(r.iq)}</td>
+          <td class="p-3 text-slate-600">${escapeHtml(r.percentile)}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-semibold">${escapeHtml(r.classification)}</span></td>
+          <td class="p-3">${actionBtns(r._idx, r.pdfUrl)}</td>
+        </tr>`).join('') : `<tr><td colspan="11" class="p-8 text-center text-slate-400">No CFIT Scale 3 entries found.</td></tr>`;
+    } else if (tVal === 'CAS') {
+      headEl.innerHTML = `
+        <tr>
+          <th class="p-3">#</th><th class="p-3">Student Name</th><th class="p-3">Student No.</th>
+          <th class="p-3">Age / Gender</th><th class="p-3">Course / College</th><th class="p-3">Date Assessed</th>
+          <th class="p-3">Raw Score</th><th class="p-3">T-Score</th><th class="p-3">Severity / Level</th>
+          <th class="p-3">Action</th>
+        </tr>`;
+      bodyEl.innerHTML = filtered.length ? filtered.map((r, i) => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="p-3 text-slate-500">${i + 1}</td>
+          <td class="p-3 font-bold text-slate-900">${escapeHtml(r.name)}</td>
+          <td class="p-3 text-slate-600 font-mono text-[11px]">${escapeHtml(r.studentNo)}</td>
+          <td class="p-3 text-slate-600">${escapeHtml(r.ageGender)}</td>
+          <td class="p-3 font-semibold text-slate-800">${escapeHtml(r.course)}</td>
+          <td class="p-3 text-slate-600">${escapeHtml(r.date)}</td>
+          <td class="p-3 font-bold text-slate-800">${escapeHtml(r.rawScore)}</td>
+          <td class="p-3 font-bold text-amber-700">${escapeHtml(r.tScore)}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">${escapeHtml(r.severity !== '—' ? r.severity : r.summary)}</span></td>
+          <td class="p-3">${actionBtns(r._idx, r.pdfUrl)}</td>
+        </tr>`).join('') : `<tr><td colspan="10" class="p-8 text-center text-slate-400">No CAS entries found.</td></tr>`;
+    } else {
+      headEl.innerHTML = `
+        <tr>
+          <th class="p-3">#</th><th class="p-3">Test Name</th><th class="p-3">Student Name</th>
+          <th class="p-3">Student No.</th><th class="p-3">Age / Gender</th><th class="p-3">Course / College</th>
+          <th class="p-3">Date Assessed</th><th class="p-3">Result Summary</th><th class="p-3">Action</th>
+        </tr>`;
+      bodyEl.innerHTML = filtered.length ? filtered.map((r, i) => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="p-3 text-slate-500">${i + 1}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${testBadgeStyle[r.testName] || 'bg-slate-100 text-slate-700'}">${escapeHtml(r.testName)}</span></td>
+          <td class="p-3 font-bold text-slate-900">${escapeHtml(r.name)}</td>
+          <td class="p-3 text-slate-600 font-mono text-[11px]">${escapeHtml(r.studentNo)}</td>
+          <td class="p-3 text-slate-600">${escapeHtml(r.ageGender)}</td>
+          <td class="p-3 font-semibold text-slate-800">${escapeHtml(r.course)}</td>
+          <td class="p-3 text-slate-600">${escapeHtml(r.date)}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-semibold">${escapeHtml(r.summary)}</span></td>
+          <td class="p-3">${actionBtns(r._idx, r.pdfUrl)}</td>
+        </tr>`).join('') : `<tr><td colspan="9" class="p-8 text-center text-slate-400">No assessment entries found.</td></tr>`;
+    }
+  }
+
+  async function loadAllAssessments() {
+    const fetchJson = async (url, label) => {
+      if (!url) return [];
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (data.records || data.data || data.results || []);
+        return list.map(item => ({
+          testName: label,
+          name: item.name || item.studentName || item.fullName || item['Full Name'] || item['STUDENT NAME'] || '—',
+          studentNo: item.sn || item.studentNo || item.studentNumber || item.idNumber || item.studentId || item.student_no || item['Student Number'] || item['Student No.'] || item['STUDENT NO.'] || '—',
+          ageGender: item.ageGender || ((item.age || item.Age) ? `${item.age || item.Age} y/o / ${item.sex || item.gender || item.Gender || ''}` : '—'),
+          course: item.course || item.college || item.program || item['Program / Course'] || item['Course / College'] || '—',
+          date: item.date || item.dateAssessed || item.examDate || item['Date Assessed'] || '—',
+          summary: item.summary || item.resultSummary || item.result || item.classification || item.severity || item.interpretation || item.level || '—',
+          rawScore: item.rawScore ?? item.raw ?? item.totalRaw ?? item['Raw Score'] ?? '—',
+          iq: item.iq ?? item.iqScore ?? item['IQ Score'] ?? '—',
+          percentile: item.percentile ?? item.percentileRank ?? item.pr ?? item.PR ?? item['Percentile'] ?? '—',
+          classification: item.result ?? item.classification ?? item.interpretation ?? item.iqClassification ?? item.category ?? item['Classification'] ?? '—',
+          tScore: item.tScore ?? item.tscore ?? item.t_score ?? item['T-Score'] ?? '—',
+          severity: item.severity ?? item.level ?? item.result ?? item.interpretation ?? item['Severity / Level'] ?? '—',
+          pdfUrl: item.pdfUrl || item.pdf || item.pdfLink || item.url || ''
+        }));
+      } catch (e) {
+        console.warn(label + ' fetch failed:', e);
+        return [];
       }
+    };
+
+    const [bpi, cfit, cas] = await Promise.all([
+      fetchJson(BPI_API_URL, 'BPI'),
+      fetchJson(CFIT_API_URL, 'CFIT Scale 3'),
+      fetchJson(CAS_API_URL, 'CAS')
+    ]);
+
+    allEntries = [...bpi, ...cfit, ...cas];
+    renderResults();
+  }
+
+  // Action Button Handlers
+  window.atViewEntry = function (idx) {
+    const r = allEntries[idx];
+    if (!r) return;
+    document.getElementById('at-view-title').textContent = `${r.testName} — Student Record`;
+    document.getElementById('at-view-body').innerHTML = `
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div><span class="text-slate-400 block">Student Name</span><span class="font-bold text-slate-900">${escapeHtml(r.name)}</span></div>
+        <div><span class="text-slate-400 block">Student No.</span><span class="font-mono font-semibold text-slate-800">${escapeHtml(r.studentNo)}</span></div>
+        <div><span class="text-slate-400 block">Age / Gender</span><span class="font-semibold text-slate-800">${escapeHtml(r.ageGender)}</span></div>
+        <div><span class="text-slate-400 block">Course / College</span><span class="font-semibold text-slate-800">${escapeHtml(r.course)}</span></div>
+        <div><span class="text-slate-400 block">Date Assessed</span><span class="font-semibold text-slate-800">${escapeHtml(r.date)}</span></div>
+        ${r.testName === 'CFIT Scale 3' ? `
+          <div><span class="text-slate-400 block">Raw Score</span><span class="font-bold text-slate-900">${escapeHtml(r.rawScore)}</span></div>
+          <div><span class="text-slate-400 block">IQ Score</span><span class="font-bold text-emerald-700">${escapeHtml(r.iq)}</span></div>
+          <div><span class="text-slate-400 block">Percentile</span><span class="font-semibold text-slate-800">${escapeHtml(r.percentile)}</span></div>
+          <div class="col-span-2"><span class="text-slate-400 block">Classification</span><span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-semibold">${escapeHtml(r.classification)}</span></div>
+        ` : r.testName === 'CAS' ? `
+          <div><span class="text-slate-400 block">Raw Score</span><span class="font-bold text-slate-900">${escapeHtml(r.rawScore)}</span></div>
+          <div><span class="text-slate-400 block">T-Score</span><span class="font-bold text-amber-700">${escapeHtml(r.tScore)}</span></div>
+          <div class="col-span-2"><span class="text-slate-400 block">Severity / Level</span><span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">${escapeHtml(r.severity !== '—' ? r.severity : r.summary)}</span></div>
+        ` : `
+          <div class="col-span-2"><span class="text-slate-400 block">Result Summary</span><span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-semibold">${escapeHtml(r.summary)}</span></div>
+        `}
+      </div>
+    `;
+    const pdfBtn = document.getElementById('at-view-pdf-btn');
+    if (r.pdfUrl && r.pdfUrl !== '—') {
+      pdfBtn.classList.remove('hidden');
+      pdfBtn.onclick = () => window.open(r.pdfUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      pdfBtn.classList.add('hidden');
     }
+    document.getElementById('at-view-modal').classList.remove('hidden');
+  };
 
-    async function loadAllAssessments() {
-      const fetchJson = async (url, label) => {
-        if (!url) return [];
-        try {
-          const res = await fetch(url);
-          const data = await res.json();
-          const list = Array.isArray(data) ? data : (data.records || data.data || data.results || []);
-          return list.map(item => ({
-            testName: label,
-            name: item.name || item.studentName || item.fullName || item['Full Name'] || '—',
-            studentNo: item.studentNo || item.studentNumber || item.idNumber || item['Student Number'] || '—',
-            ageGender: item.ageGender || ((item.age || item.Age) ? `${item.age || item.Age} y/o / ${item.sex || item.gender || item.Gender || ''}` : '—'),
-            course: item.course || item.college || item.program || item['Program / Course'] || '—',
-            date: item.date || item.dateAssessed || item.examDate || item['Date Assessed'] || '—',
-            summary: item.summary || item.resultSummary || item.classification || item.severity || '—',
-            rawScore: item.rawScore ?? item.raw ?? '—',
-            iq: item.iq ?? item.iqScore ?? '—',
-            percentile: item.percentile ?? '—',
-            classification: item.classification ?? item.interpretation ?? '—',
-            tScore: item.tScore ?? item.tscore ?? '—',
-            severity: item.severity ?? item.level ?? '—'
-          }));
-        } catch (e) {
-          console.warn(label + ' fetch failed:', e);
-          return [];
-        }
-      };
+  window.atOpenPdf = function (idx) {
+    const r = allEntries[idx];
+    if (!r || !r.pdfUrl || r.pdfUrl === '—') {
+      if (typeof showToast === 'function') showToast('No PDF link available for this entry.', 'warning');
+      return;
+    }
+    window.open(r.pdfUrl, '_blank', 'noopener,noreferrer');
+  };
 
-      const [bpi, cfit, cas] = await Promise.all([
-        fetchJson(BPI_API_URL, 'BPI'),
-        fetchJson(CFIT_API_URL, 'CFIT Scale 3'),
-        fetchJson(CAS_API_URL, 'CAS')
-      ]);
+  window.atEditEntry = function (idx) {
+    if (isLocked) return;
+    const r = allEntries[idx];
+    if (!r) return;
+    document.getElementById('at-edit-idx').value = idx;
+    document.getElementById('at-edit-name').value = r.name === '—' ? '' : r.name;
+    document.getElementById('at-edit-sn').value = r.studentNo === '—' ? '' : r.studentNo;
+    document.getElementById('at-edit-course').value = r.course === '—' ? '' : r.course;
+    document.getElementById('at-edit-date').value = r.date === '—' ? '' : r.date;
+    document.getElementById('at-edit-raw').value = r.rawScore === '—' ? '' : r.rawScore;
+    document.getElementById('at-edit-percentile').value = r.percentile === '—' ? '' : r.percentile;
+    document.getElementById('at-edit-result').value = r.testName === 'CFIT Scale 3'
+      ? (r.classification === '—' ? '' : r.classification)
+      : r.testName === 'CAS'
+      ? (r.severity === '—' ? '' : r.severity)
+      : (r.summary === '—' ? '' : r.summary);
+    document.getElementById('at-edit-modal').classList.remove('hidden');
+  };
 
-      allEntries = [...bpi, ...cfit, ...cas];
+  window.saveEditedAssessmentEntry = function () {
+    const idx = Number(document.getElementById('at-edit-idx').value);
+    const r = allEntries[idx];
+    if (!r) return;
+    r.name = document.getElementById('at-edit-name').value.trim() || '—';
+    r.studentNo = document.getElementById('at-edit-sn').value.trim() || '—';
+    r.course = document.getElementById('at-edit-course').value.trim() || '—';
+    r.date = document.getElementById('at-edit-date').value.trim() || '—';
+    const rawVal = document.getElementById('at-edit-raw').value.trim();
+    r.rawScore = rawVal !== '' ? rawVal : '—';
+    const prVal = document.getElementById('at-edit-percentile').value.trim();
+    r.percentile = prVal !== '' ? prVal : '—';
+    const resVal = document.getElementById('at-edit-result').value.trim() || '—';
+    if (r.testName === 'CFIT Scale 3') r.classification = resVal;
+    else if (r.testName === 'CAS') r.severity = resVal;
+    r.summary = resVal;
+
+    document.getElementById('at-edit-modal').classList.add('hidden');
+    renderResults();
+    if (typeof showToast === 'function') showToast('Entry updated locally (display only).', 'success');
+  };
+
+  window.atDeleteEntry = function (idx) {
+    if (isLocked) return;
+    const r = allEntries[idx];
+    if (!r) return;
+    const doDelete = () => {
+      allEntries.splice(idx, 1);
       renderResults();
+      if (typeof showToast === 'function') showToast('Entry removed from view.', 'info');
+    };
+    if (typeof openPortalConfirm === 'function') {
+      openPortalConfirm('Remove Entry', `Remove "${r.name}" from the current list view? (This will not delete the record from Google Sheets.)`, doDelete, 'Remove');
+    } else if (confirm(`Remove "${r.name}" from the current list view?`)) {
+      doDelete();
     }
+  };
 
-    // Tab Switching
-    section.querySelectorAll('[data-at-tab]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.getAttribute('data-at-tab');
-        section.querySelectorAll('[data-at-tab]').forEach(b => {
-          const active = b.getAttribute('data-at-tab') === target;
-          b.className = active
-            ? 'py-3.5 text-xs font-semibold text-emerald-700 border-b-2 border-emerald-600 whitespace-nowrap flex items-center gap-1.5'
-            : 'py-3.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5';
-        });
-        ['catalog', 'schedule', 'results'].forEach(p => {
-          document.getElementById('at-panel-' + p).classList.toggle('hidden', p !== target);
-        });
-        if (window.lucide) lucide.createIcons();
+  // Tab Switching
+  section.querySelectorAll('[data-at-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-at-tab');
+      section.querySelectorAll('[data-at-tab]').forEach(b => {
+        const active = b.getAttribute('data-at-tab') === target;
+        b.className = active
+          ? 'py-3.5 text-xs font-semibold text-emerald-700 border-b-2 border-emerald-600 whitespace-nowrap flex items-center gap-1.5'
+          : 'py-3.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5';
       });
-    });
-
-    testFilterEl.addEventListener('change', renderResults);
-    courseFilterEl.addEventListener('change', renderResults);
-    searchEl.addEventListener('input', renderResults);
-    lockBtn.addEventListener('click', () => {
-      isLocked = !isLocked;
-      lockBtn.innerHTML = isLocked
-        ? '<i data-lucide="lock" class="w-3.5 h-3.5"></i> Locked (Click to Unlock)'
-        : '<i data-lucide="unlock" class="w-3.5 h-3.5"></i> Unlocked (Edit/Delete Active)';
-      lockBtn.className = isLocked
-        ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700'
-        : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800';
+      ['catalog', 'schedule', 'results'].forEach(p => {
+        document.getElementById('at-panel-' + p).classList.toggle('hidden', p !== target);
+      });
       if (window.lucide) lucide.createIcons();
-      renderResults();
     });
+  });
 
-    // Inject Modals (Schedule Session, Add Test, Update Test)
-    document.body.insertAdjacentHTML('beforeend', `
-      <!-- Modal: Schedule Session -->
-      <div id="at-schedule-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
-          <h3 class="text-lg font-bold text-slate-800">Schedule Testing Session</h3>
-          <div class="space-y-3 text-sm">
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Test Name</label>
-              <select id="sched-test" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white"></select>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-slate-600 font-semibold mb-1">Date</label>
-                <input id="sched-date" type="date" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
-              </div>
-              <div>
-                <label class="block text-slate-600 font-semibold mb-1">Time</label>
-                <input id="sched-time" type="time" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
-              </div>
-            </div>
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">College / Section / Group</label>
-              <input id="sched-group" type="text" placeholder="e.g. CAS - 1 - BS Psychology" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
-            </div>
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Venue / Room</label>
-              <input id="sched-venue" type="text" placeholder="e.g. Testing Room 101" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
-            </div>
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Test Admin</label>
-              <input id="sched-admin" type="text" placeholder="e.g. JUAN DELA CRUZ" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
-            </div>
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="document.getElementById('at-schedule-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 font-semibold hover:bg-slate-50">Cancel</button>
-            <button type="button" onclick="saveScheduleSession()" class="px-4 py-2 rounded-xl bg-emerald-700 text-xs text-white font-semibold hover:bg-emerald-800">Save Schedule</button>
-          </div>
+  testFilterEl.addEventListener('change', renderResults);
+  courseFilterEl.addEventListener('change', renderResults);
+  searchEl.addEventListener('input', renderResults);
+  lockBtn.addEventListener('click', () => {
+    isLocked = !isLocked;
+    lockBtn.innerHTML = isLocked
+      ? '<i data-lucide="lock" class="w-3.5 h-3.5"></i> Locked (Click to Unlock)'
+      : '<i data-lucide="unlock" class="w-3.5 h-3.5"></i> Unlocked (Edit/Delete Active)';
+    lockBtn.className = isLocked
+      ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700'
+      : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800';
+    if (window.lucide) lucide.createIcons();
+    renderResults();
+  });
+
+  // Inject Modals (Schedule Session, Add Test, Update Test, View Entry, Edit Entry)
+  document.body.insertAdjacentHTML('beforeend', `
+    <!-- Modal: View Student Test Entry -->
+    <div id="at-view-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="at-view-title" class="text-base font-bold text-slate-800">Student Record</h3>
+          <button type="button" onclick="document.getElementById('at-view-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+        </div>
+        <div id="at-view-body" class="py-1"></div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="at-view-pdf-btn" class="px-4 py-2 rounded-xl bg-emerald-700 text-xs text-white font-semibold hover:bg-emerald-800">Open PDF</button>
+          <button type="button" onclick="document.getElementById('at-view-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 font-semibold hover:bg-slate-50">Close</button>
         </div>
       </div>
+    </div>
 
-      <!-- Modal: Add Test -->
-      <div id="at-addtest-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
-          <h3 class="text-lg font-bold text-slate-800">Add New Test to Catalog</h3>
-          <div class="space-y-3 text-sm">
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Test Name</label>
-              <input id="addtest-name" type="text" placeholder="e.g. Personality Inventory" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
-            </div>
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Category</label>
-              <input id="addtest-cat" type="text" placeholder="e.g. Personality / Intelligence" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
-            </div>
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Available Copies / Stock</label>
-              <input id="addtest-stock" type="number" min="0" value="0" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
-            </div>
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Description / Notes</label>
-              <textarea id="addtest-notes" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></textarea>
-            </div>
+    <!-- Modal: Edit Student Test Entry (Local) -->
+    <div id="at-edit-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
+        <h3 class="text-base font-bold text-slate-800">Edit Assessment Entry</h3>
+        <input type="hidden" id="at-edit-idx">
+        <div class="space-y-3 text-xs">
+          <div><label class="block text-slate-600 font-semibold mb-1">Student Name</label><input id="at-edit-name" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-slate-600 font-semibold mb-1">Student No.</label><input id="at-edit-sn" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2"></div>
+            <div><label class="block text-slate-600 font-semibold mb-1">Course / College</label><input id="at-edit-course" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2"></div>
           </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="document.getElementById('at-addtest-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 font-semibold hover:bg-slate-50">Cancel</button>
-            <button type="button" onclick="saveNewTest()" class="px-4 py-2 rounded-xl bg-emerald-700 text-xs text-white font-semibold hover:bg-emerald-800">Save Test</button>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-slate-600 font-semibold mb-1">Date Assessed</label><input id="at-edit-date" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2"></div>
+            <div><label class="block text-slate-600 font-semibold mb-1">Raw Score</label><input id="at-edit-raw" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-slate-600 font-semibold mb-1">Percentile</label><input id="at-edit-percentile" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2"></div>
+            <div><label class="block text-slate-600 font-semibold mb-1">Result / Classification</label><input id="at-edit-result" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2"></div>
           </div>
         </div>
-      </div>
-
-      <!-- Modal: Update Test Inventory -->
-      <div id="at-updatetest-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
-          <h3 class="text-lg font-bold text-slate-800">Update Test Material</h3>
-          <input type="hidden" id="updtest-idx">
-          <div class="space-y-3 text-sm">
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Test Name</label>
-              <input id="updtest-name" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
-            </div>
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Category</label>
-              <input id="updtest-cat" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
-            </div>
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Available Copies / Stock</label>
-              <input id="updtest-stock" type="number" min="0" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
-            </div>
-            <div>
-              <label class="block text-slate-600 font-semibold mb-1">Description / Notes</label>
-              <textarea id="updtest-notes" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></textarea>
-            </div>
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="document.getElementById('at-updatetest-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 font-semibold hover:bg-slate-50">Cancel</button>
-            <button type="button" onclick="saveUpdatedTest()" class="px-4 py-2 rounded-xl bg-blue-600 text-xs text-white font-semibold hover:bg-blue-700">Save Update</button>
-          </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="document.getElementById('at-edit-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 font-semibold hover:bg-slate-50">Cancel</button>
+          <button type="button" onclick="window.saveEditedAssessmentEntry()" class="px-4 py-2 rounded-xl bg-blue-600 text-xs text-white font-semibold hover:bg-blue-700">Save Changes</button>
         </div>
       </div>
-    `);
+    </div>
 
-    window.renderTestingSchedules = function () {
-      const panel = document.getElementById('at-panel-schedule');
-      if (!panel) return;
-      const list = JSON.parse(localStorage.getItem('neu_at_schedules') || '[]');
+    <!-- Modal: Schedule Session -->
+    <div id="at-schedule-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
+        <h3 class="text-lg font-bold text-slate-800">Schedule Testing Session</h3>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Test Name</label>
+            <select id="sched-test" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Date</label>
+              <input id="sched-date" type="date" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Time</label>
+              <input id="sched-time" type="time" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">College / Section / Group</label>
+            <input id="sched-group" type="text" placeholder="e.g. CAS - 1 - BS Psychology" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Venue / Room</label>
+            <input id="sched-venue" type="text" placeholder="e.g. Testing Room 101" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Test Admin</label>
+            <input id="sched-admin" type="text" placeholder="e.g. JUAN DELA CRUZ" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="document.getElementById('at-schedule-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 font-semibold hover:bg-slate-50">Cancel</button>
+          <button type="button" onclick="saveScheduleSession()" class="px-4 py-2 rounded-xl bg-emerald-700 text-xs text-white font-semibold hover:bg-emerald-800">Save Schedule</button>
+        </div>
+      </div>
+    </div>
 
-      if (list.length === 0) {
-        panel.innerHTML = `
-          <h3 class="text-sm font-bold text-slate-800 mb-3">Testing Schedule</h3>
-          <p class="text-xs text-slate-500">No testing sessions currently scheduled.</p>
-        `;
-        return;
-      }
+    <!-- Modal: Add Test -->
+    <div id="at-addtest-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
+        <h3 class="text-lg font-bold text-slate-800">Add New Test to Catalog</h3>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Test Name</label>
+            <input id="addtest-name" type="text" placeholder="e.g. Personality Inventory" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Category</label>
+            <input id="addtest-cat" type="text" placeholder="e.g. Personality / Intelligence" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Available Copies / Stock</label>
+            <input id="addtest-stock" type="number" min="0" value="0" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Description / Notes</label>
+            <textarea id="addtest-notes" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="document.getElementById('at-addtest-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 font-semibold hover:bg-slate-50">Cancel</button>
+          <button type="button" onclick="saveNewTest()" class="px-4 py-2 rounded-xl bg-emerald-700 text-xs text-white font-semibold hover:bg-emerald-800">Save Test</button>
+        </div>
+      </div>
+    </div>
 
+    <!-- Modal: Update Test Inventory -->
+    <div id="at-updatetest-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
+        <h3 class="text-lg font-bold text-slate-800">Update Test Material</h3>
+        <input type="hidden" id="updtest-idx">
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Test Name</label>
+            <input id="updtest-name" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Category</label>
+            <input id="updtest-cat" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Available Copies / Stock</label>
+            <input id="updtest-stock" type="number" min="0" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Description / Notes</label>
+            <textarea id="updtest-notes" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="document.getElementById('at-updatetest-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 font-semibold hover:bg-slate-50">Cancel</button>
+          <button type="button" onclick="saveUpdatedTest()" class="px-4 py-2 rounded-xl bg-blue-600 text-xs text-white font-semibold hover:bg-blue-700">Save Update</button>
+        </div>
+      </div>
+    </div>
+  `);
+
+  window.renderTestingSchedules = function () {
+    const panel = document.getElementById('at-panel-schedule');
+    if (!panel) return;
+    const list = JSON.parse(localStorage.getItem('neu_at_schedules') || '[]');
+
+    if (list.length === 0) {
       panel.innerHTML = `
-        <h3 class="text-sm font-bold text-slate-800 mb-3">Testing Schedule (${list.length})</h3>
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50 text-slate-500 uppercase text-[10px]">
-              <tr>
-                <th class="p-3">Test Name</th>
-                <th class="p-3">Date &amp; Time</th>
-                <th class="p-3">College / Section / Group</th>
-                <th class="p-3">Venue / Room</th>
-                <th class="p-3">Test Admin</th>
-                <th class="p-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              ${list.map((s, idx) => `
-                <tr class="hover:bg-slate-50/70">
-                  <td class="p-3 font-semibold text-slate-800">${s.test}</td>
-                  <td class="p-3 text-slate-700">${s.date}${s.time ? ' • ' + s.time : ''}</td>
-                  <td class="p-3 font-medium text-slate-800">${s.group}</td>
-                  <td class="p-3 text-slate-600">${s.venue || '—'}</td>
-                  <td class="p-3 font-medium text-emerald-700">${s.admin || '—'}</td>
-                  <td class="p-3 text-right">
-                    <button type="button" onclick="deleteScheduleSession(${idx})" title="Delete Schedule" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100">
-                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
+        <h3 class="text-sm font-bold text-slate-800 mb-3">Testing Schedule</h3>
+        <p class="text-xs text-slate-500">No testing sessions currently scheduled.</p>
       `;
-      if (window.lucide) lucide.createIcons();
-    };
+      return;
+    }
 
-    window.deleteScheduleSession = function (idx) {
-      openPortalConfirm(
-        'Remove Schedule',
-        'Are you sure you want to remove this testing schedule?',
-        () => {
-          const list = JSON.parse(localStorage.getItem('neu_at_schedules') || '[]');
-          list.splice(idx, 1);
-          localStorage.setItem('neu_at_schedules', JSON.stringify(list));
-          window.renderTestingSchedules();
-          showToast('Testing schedule removed.', 'info');
-        },
-        'Delete'
-      );
-    };
-
-    window.renderTestCatalog = function () {
-      const tbody = document.getElementById('at-catalog-body');
-      if (!tbody) return;
-      const customTests = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
-
-      if (customTests.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">No test materials listed. Click <b>+ Add Test</b> to add a new material.</td></tr>';
-      } else {
-        tbody.innerHTML = customTests.map((t, idx) => {
-          const stockNum = Number(t.stock || 0);
-          const badgeClass = stockNum === 0
-            ? 'bg-rose-50 text-rose-700 border-rose-200'
-            : stockNum <= 40
-            ? 'bg-amber-50 text-amber-700 border-amber-200'
-            : 'bg-emerald-50 text-emerald-700 border-emerald-200';
-          const badgeText = stockNum === 0 ? 'Out of Stock' : stockNum <= 40 ? 'Low Stock' : 'Available';
-          return `
-            <tr class="hover:bg-slate-50/70">
-              <td class="p-3 font-semibold text-slate-800">${t.name}</td>
-              <td class="p-3">${t.category || '—'}</td>
-              <td class="p-3 font-semibold text-slate-800">${stockNum}</td>
-              <td class="p-3"><span class="px-2.5 py-0.5 rounded-full border font-semibold ${badgeClass}">${badgeText}</span></td>
-              <td class="p-3 text-right">
-                <div class="inline-flex items-center gap-1.5">
-                  <button type="button" onclick="openUpdateTestModal(${idx})" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold hover:bg-blue-100">Update</button>
-                  <button type="button" onclick="deleteCustomTest(${idx})" title="Delete Test" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100">
+    panel.innerHTML = `
+      <h3 class="text-sm font-bold text-slate-800 mb-3">Testing Schedule (${list.length})</h3>
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-500 uppercase text-[10px]">
+            <tr>
+              <th class="p-3">Test Name</th>
+              <th class="p-3">Date &amp; Time</th>
+              <th class="p-3">College / Section / Group</th>
+              <th class="p-3">Venue / Room</th>
+              <th class="p-3">Test Admin</th>
+              <th class="p-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${list.map((s, idx) => `
+              <tr class="hover:bg-slate-50/70">
+                <td class="p-3 font-semibold text-slate-800">${escapeHtml(s.test)}</td>
+                <td class="p-3 text-slate-700">${escapeHtml(s.date)}${s.time ? ' • ' + escapeHtml(s.time) : ''}</td>
+                <td class="p-3 font-medium text-slate-800">${escapeHtml(s.group)}</td>
+                <td class="p-3 text-slate-600">${escapeHtml(s.venue || '—')}</td>
+                <td class="p-3 font-medium text-emerald-700">${escapeHtml(s.admin || '—')}</td>
+                <td class="p-3 text-right">
+                  <button type="button" onclick="deleteScheduleSession(${idx})" title="Delete Schedule" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   </button>
-                </div>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    if (window.lucide) lucide.createIcons();
+  };
 
-      // Blank default selection in Schedule Session dropdown
-      const schedSelect = document.getElementById('sched-test');
-      if (schedSelect) {
-        schedSelect.innerHTML =
-          '<option value="">-- Select Test --</option>' +
-          customTests.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
-        schedSelect.value = '';
-      }
-      if (window.lucide) lucide.createIcons();
+  window.deleteScheduleSession = function (idx) {
+    openPortalConfirm(
+      'Remove Schedule',
+      'Are you sure you want to remove this testing schedule?',
+      () => {
+        const list = JSON.parse(localStorage.getItem('neu_at_schedules') || '[]');
+        list.splice(idx, 1);
+        localStorage.setItem('neu_at_schedules', JSON.stringify(list));
+        window.renderTestingSchedules();
+        showToast('Testing schedule removed.', 'info');
+      },
+      'Delete'
+    );
+  };
+
+  window.renderTestCatalog = function () {
+    const tbody = document.getElementById('at-catalog-body');
+    if (!tbody) return;
+    const customTests = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
+
+    if (customTests.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">No test materials listed. Click <b>+ Add Test</b> to add a new material.</td></tr>';
+    } else {
+      tbody.innerHTML = customTests.map((t, idx) => {
+        const stockNum = Number(t.stock || 0);
+        const badgeClass = stockNum === 0
+          ? 'bg-rose-50 text-rose-700 border-rose-200'
+          : stockNum <= 40
+          ? 'bg-amber-50 text-amber-700 border-amber-200'
+          : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        const badgeText = stockNum === 0 ? 'Out of Stock' : stockNum <= 40 ? 'Low Stock' : 'Available';
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="p-3 font-semibold text-slate-800">${escapeHtml(t.name)}</td>
+            <td class="p-3">${escapeHtml(t.category || '—')}</td>
+            <td class="p-3 font-semibold text-slate-800">${stockNum}</td>
+            <td class="p-3"><span class="px-2.5 py-0.5 rounded-full border font-semibold ${badgeClass}">${badgeText}</span></td>
+            <td class="p-3 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="openUpdateTestModal(${idx})" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold hover:bg-blue-100">Update</button>
+                <button type="button" onclick="deleteCustomTest(${idx})" title="Delete Test" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    const schedSelect = document.getElementById('sched-test');
+    if (schedSelect) {
+      schedSelect.innerHTML =
+        '<option value="">-- Select Test --</option>' +
+        customTests.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`).join('');
+      schedSelect.value = '';
+    }
+    if (window.lucide) lucide.createIcons();
+  };
+
+  window.openUpdateTestModal = function (idx) {
+    const list = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
+    const item = list[idx];
+    if (!item) return;
+    document.getElementById('updtest-idx').value = idx;
+    document.getElementById('updtest-name').value = item.name || '';
+    document.getElementById('updtest-cat').value = item.category || '';
+    document.getElementById('updtest-stock').value = item.stock ?? 0;
+    document.getElementById('updtest-notes').value = item.notes || '';
+    document.getElementById('at-updatetest-modal').classList.remove('hidden');
+  };
+
+  window.saveUpdatedTest = function () {
+    const idx = Number(document.getElementById('updtest-idx').value);
+    const list = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
+    if (!list[idx]) return;
+    const name = document.getElementById('updtest-name').value.trim();
+    if (!name) {
+      showToast('Please enter the Test Name.', 'warning');
+      return;
+    }
+    list[idx] = {
+      name,
+      category: document.getElementById('updtest-cat').value.trim(),
+      stock: Number(document.getElementById('updtest-stock').value || 0),
+      notes: document.getElementById('updtest-notes').value.trim()
     };
+    localStorage.setItem('neu_at_catalog', JSON.stringify(list));
+    document.getElementById('at-updatetest-modal').classList.add('hidden');
+    window.renderTestCatalog();
+    showToast(`Inventory updated for "${name}".`, 'success');
+  };
 
-    window.openUpdateTestModal = function (idx) {
-      const list = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
-      const item = list[idx];
-      if (!item) return;
-      document.getElementById('updtest-idx').value = idx;
-      document.getElementById('updtest-name').value = item.name || '';
-      document.getElementById('updtest-cat').value = item.category || '';
-      document.getElementById('updtest-stock').value = item.stock ?? 0;
-      document.getElementById('updtest-notes').value = item.notes || '';
-      document.getElementById('at-updatetest-modal').classList.remove('hidden');
+  window.deleteCustomTest = function (idx) {
+    openPortalConfirm(
+      'Delete Test Material',
+      'Are you sure you want to delete this test material from the catalog?',
+      () => {
+        const list = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
+        list.splice(idx, 1);
+        localStorage.setItem('neu_at_catalog', JSON.stringify(list));
+        window.renderTestCatalog();
+        showToast('Test material deleted.', 'info');
+      },
+      'Delete'
+    );
+  };
+
+  document.getElementById('at-btn-schedule')?.addEventListener('click', () => {
+    document.getElementById('sched-test').value = '';
+    document.getElementById('sched-admin').value = '';
+    document.getElementById('at-schedule-modal').classList.remove('hidden');
+  });
+
+  document.getElementById('at-btn-add-test')?.addEventListener('click', () => {
+    document.getElementById('at-addtest-modal').classList.remove('hidden');
+  });
+
+  window.saveScheduleSession = function () {
+    const entry = {
+      test: document.getElementById('sched-test').value,
+      date: document.getElementById('sched-date').value,
+      time: document.getElementById('sched-time').value,
+      group: document.getElementById('sched-group').value.trim(),
+      venue: document.getElementById('sched-venue').value.trim(),
+      admin: document.getElementById('sched-admin').value.trim()
     };
+    if (!entry.test) {
+      showToast('Please select a Test Name first.', 'warning');
+      return;
+    }
+    if (!entry.date || !entry.group) {
+      showToast('Please provide the Date and College / Section / Group.', 'warning');
+      return;
+    }
+    const list = JSON.parse(localStorage.getItem('neu_at_schedules') || '[]');
+    list.push(entry);
+    localStorage.setItem('neu_at_schedules', JSON.stringify(list));
 
-    window.saveUpdatedTest = function () {
-      const idx = Number(document.getElementById('updtest-idx').value);
-      const list = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
-      if (!list[idx]) return;
-      const name = document.getElementById('updtest-name').value.trim();
-      if (!name) {
-        showToast('Please enter the Test Name.', 'warning');
-        return;
-      }
-      list[idx] = {
-        name,
-        category: document.getElementById('updtest-cat').value.trim(),
-        stock: Number(document.getElementById('updtest-stock').value || 0),
-        notes: document.getElementById('updtest-notes').value.trim()
-      };
-      localStorage.setItem('neu_at_catalog', JSON.stringify(list));
-      document.getElementById('at-updatetest-modal').classList.add('hidden');
-      window.renderTestCatalog();
-      showToast(`Inventory updated for "${name}".`, 'success');
-    };
-
-    window.deleteCustomTest = function (idx) {
-      openPortalConfirm(
-        'Delete Test Material',
-        'Are you sure you want to delete this test material from the catalog?',
-        () => {
-          const list = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
-          list.splice(idx, 1);
-          localStorage.setItem('neu_at_catalog', JSON.stringify(list));
-          window.renderTestCatalog();
-          showToast('Test material deleted.', 'info');
-        },
-        'Delete'
-      );
-    };
-
-    document.getElementById('at-btn-schedule')?.addEventListener('click', () => {
-      document.getElementById('sched-test').value = '';
-      document.getElementById('sched-admin').value = '';
-      document.getElementById('at-schedule-modal').classList.remove('hidden');
-    });
-
-    document.getElementById('at-btn-add-test')?.addEventListener('click', () => {
-      document.getElementById('at-addtest-modal').classList.remove('hidden');
-    });
-
-    window.saveScheduleSession = function () {
-      const entry = {
-        test: document.getElementById('sched-test').value,
-        date: document.getElementById('sched-date').value,
-        time: document.getElementById('sched-time').value,
-        group: document.getElementById('sched-group').value.trim(),
-        venue: document.getElementById('sched-venue').value.trim(),
-        admin: document.getElementById('sched-admin').value.trim()
-      };
-      if (!entry.test) {
-        showToast('Please select a Test Name first.', 'warning');
-        return;
-      }
-      if (!entry.date || !entry.group) {
-        showToast('Please provide the Date and College / Section / Group.', 'warning');
-        return;
-      }
-      const list = JSON.parse(localStorage.getItem('neu_at_schedules') || '[]');
-      list.push(entry);
-      localStorage.setItem('neu_at_schedules', JSON.stringify(list));
-
-      document.getElementById('sched-test').value = '';
-      document.getElementById('sched-date').value = '';
-      document.getElementById('sched-time').value = '';
-      document.getElementById('sched-group').value = '';
-      document.getElementById('sched-venue').value = '';
-      document.getElementById('sched-admin').value = '';
-      document.getElementById('at-schedule-modal').classList.add('hidden');
-
-      window.renderTestingSchedules();
-      section.querySelector('[data-at-tab="schedule"]')?.click();
-      showToast(`Schedule saved for ${entry.test} (${entry.date}).`, 'success');
-    };
-
-    window.saveNewTest = function () {
-      const entry = {
-        name: document.getElementById('addtest-name').value.trim(),
-        category: document.getElementById('addtest-cat').value.trim(),
-        stock: Number(document.getElementById('addtest-stock').value || 0),
-        notes: document.getElementById('addtest-notes').value.trim()
-      };
-      if (!entry.name) {
-        showToast('Please enter the Test Name.', 'warning');
-        return;
-      }
-      const list = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
-      list.push(entry);
-      localStorage.setItem('neu_at_catalog', JSON.stringify(list));
-
-      document.getElementById('addtest-name').value = '';
-      document.getElementById('addtest-cat').value = '';
-      document.getElementById('addtest-stock').value = '0';
-      document.getElementById('addtest-notes').value = '';
-      document.getElementById('at-addtest-modal').classList.add('hidden');
-
-      window.renderTestCatalog();
-      section.querySelector('[data-at-tab="catalog"]')?.click();
-      showToast(`Added "${entry.name}" to the test catalog.`, 'success');
-    };
-
-    // Sidebar Navigation Hook
-    document.querySelectorAll('button[data-nav]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (btn === navBtn) {
-          Array.from(mainArea.children).forEach(child => {
-            child.classList.toggle('hidden', child !== section);
-          });
-          if (allEntries.length === 0) loadAllAssessments();
-          if (window.lucide) lucide.createIcons();
-        } else {
-          section.classList.add('hidden');
-        }
-      });
-    });
+    document.getElementById('sched-test').value = '';
+    document.getElementById('sched-date').value = '';
+    document.getElementById('sched-time').value = '';
+    document.getElementById('sched-group').value = '';
+    document.getElementById('sched-venue').value = '';
+    document.getElementById('sched-admin').value = '';
+    document.getElementById('at-schedule-modal').classList.add('hidden');
 
     window.renderTestingSchedules();
+    section.querySelector('[data-at-tab="schedule"]')?.click();
+    showToast(`Schedule saved for ${entry.test} (${entry.date}).`, 'success');
+  };
+
+  window.saveNewTest = function () {
+    const entry = {
+      name: document.getElementById('addtest-name').value.trim(),
+      category: document.getElementById('addtest-cat').value.trim(),
+      stock: Number(document.getElementById('addtest-stock').value || 0),
+      notes: document.getElementById('addtest-notes').value.trim()
+    };
+    if (!entry.name) {
+      showToast('Please enter the Test Name.', 'warning');
+      return;
+    }
+    const list = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
+    list.push(entry);
+    localStorage.setItem('neu_at_catalog', JSON.stringify(list));
+
+    document.getElementById('addtest-name').value = '';
+    document.getElementById('addtest-cat').value = '';
+    document.getElementById('addtest-stock').value = '0';
+    document.getElementById('addtest-notes').value = '';
+    document.getElementById('at-addtest-modal').classList.add('hidden');
+
     window.renderTestCatalog();
-    renderResults();
-    if (window.lucide) lucide.createIcons();
-  })();
+    section.querySelector('[data-at-tab="catalog"]')?.click();
+    showToast(`Added "${entry.name}" to the test catalog.`, 'success');
+  };
+
+  // Sidebar Navigation Hook
+  document.querySelectorAll('button[data-nav]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn === navBtn) {
+        Array.from(mainArea.children).forEach(child => {
+          child.classList.toggle('hidden', child !== section);
+        });
+        if (allEntries.length === 0) loadAllAssessments();
+        if (window.lucide) lucide.createIcons();
+      } else {
+        section.classList.add('hidden');
+      }
+    });
+  });
+
+  window.renderTestingSchedules();
+  window.renderTestCatalog();
+  renderResults();
+  if (window.lucide) lucide.createIcons();
+})();
+</script>
   </script>
 </body>
 </html>
