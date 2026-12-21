@@ -4159,6 +4159,47 @@ if (colEl && latest.college) {
     }
   }
 
+  // Action buttons handler (View, PDF, Edit, Delete)
+  bodyEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+
+    const row = btn.closest('tr');
+    if (!row) return;
+
+    const rowIndex = Array.from(bodyEl.querySelectorAll('tr')).indexOf(row);
+    const entry = allEntries[rowIndex];
+    if (!entry) return;
+
+    const action = btn.textContent.trim().toLowerCase();
+
+    if (action === 'view') {
+      alert(
+        `Test: ${entry.test}\n` +
+        `Name: ${entry.name}\n` +
+        `Student No.: ${entry.sn}\n` +
+        `Age / Gender: ${entry.ageGender}\n` +
+        `Course / College: ${entry.course}\n` +
+        `Date Assessed: ${entry.dateAssessed}\n` +
+        `Raw Score: ${entry.raw}\n` +
+        `IQ Equivalent: ${entry.iq}\n` +
+        `Result: ${entry.result}`
+      );
+    } else if (action === 'pdf') {
+      if (entry.pdfUrl) {
+        window.open(entry.pdfUrl, '_blank');
+      } else {
+        alert('Walang PDF link na naka-save para kay ' + entry.name);
+      }
+    } else if (action === 'edit') {
+      alert('Edit mode para kay ' + entry.name + ' (' + entry.test + ') — susunod nating ikokonekta sa Google Sheet.');
+    } else if (action === 'delete') {
+      if (confirm('Sigurado ka bang gusto mong i-remove si ' + entry.name + ' sa list?')) {
+        allEntries.splice(rowIndex, 1);
+        renderResults();
+      }
+    }
+  });
   loadAllTestsFromGAS();
 })();
 </script>
