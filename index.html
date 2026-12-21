@@ -3871,21 +3871,11 @@ if (colEl && latest.college) {
     mainArea.appendChild(section);
   }
 
-  const allEntries = [
-    { test: 'BPI', name: 'GARCIA, KATRINA MAE T.', sn: '23-11321-562', ageGender: '21 y/o / Female', course: 'BS Medical Technology', dateAssessed: '2026-11-23', dateEncoded: '2026-11-23', result: '4 Elevated', badge: 'bg-rose-50 text-rose-700 border border-rose-200' },
-    { test: 'BPI', name: 'BORAGAY, GEM YRA O.', sn: '23-11037-966', ageGender: '20 y/o / Female', course: 'BS Medical Technology', dateAssessed: '2026-05-14', dateEncoded: '2026-11-23', result: '2 Elevated', badge: 'bg-rose-50 text-rose-700 border border-rose-200' },
-    { test: 'BPI', name: 'LAPUZ, JOAQUIN S.', sn: '23-11334-376', ageGender: '21 y/o / Male', course: 'BS Medical Technology', dateAssessed: '2026-05-14', dateEncoded: '2026-11-23', result: 'Normal Profile', badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200' },
-    { test: 'BPI', name: 'PASCUAL, LYRA MINELLE L.', sn: '23-12548-227', ageGender: '20 y/o / Female', course: 'BS Medical Technology', dateAssessed: '2026-05-29', dateEncoded: '2026-11-23', result: '7 Elevated', badge: 'bg-rose-50 text-rose-700 border border-rose-200' },
-    { test: 'CFIT Scale 3', name: 'MANGULABNAN, ARRIANNE M.', sn: '12-12345-123', ageGender: '22 y/o / FEMALE', course: 'CON', dateAssessed: '2026-11-17', raw: 34, iq: 113, result: 'Good (73%)', badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200' },
-    { test: 'CFIT Scale 3', name: 'ESPEJO, STEPHANIE CAPINPIN', sn: '23-11586-674', ageGender: '22 y/o / FEMALE', course: 'CMT', dateAssessed: '2026-11-20', raw: 29, iq: 94, result: 'Average (40%)', badge: 'bg-sky-50 text-sky-700 border border-sky-200' },
-    { test: 'CFIT Scale 3', name: 'TIGAS, ORDAIN MIZRACH M.', sn: '23-10509-672', ageGender: '21 y/o / MALE', course: 'CMT', dateAssessed: '2026-07-23', raw: 27, iq: 85, result: 'Fair (30%)', badge: 'bg-amber-50 text-amber-700 border border-amber-200' },
-    { test: 'CFIT Scale 3', name: 'LISING, SETH RAPHAEL S.', sn: '1234565', ageGender: '21 y/o / MALE', course: 'CMT', dateAssessed: '2026-11-17', raw: 13, iq: 42, result: 'Very Poor (4%)', badge: 'bg-rose-50 text-rose-700 border border-rose-200' },
-    { test: 'CFIT Scale 3', name: 'CABANTOG, WINSLETH HERSHEL R', sn: '23-11772-238', ageGender: '21 y/o / FEMALE', course: 'CMT', dateAssessed: '2026-07-23', raw: 20, iq: 66, result: 'Poor (13%)', badge: 'bg-orange-50 text-orange-700 border border-orange-200' },
-    { test: 'CAS', name: 'ACUÑA, FRANCIS AARON D', sn: '26-12073-363', ageGender: '18 y/o / FEMALE', course: 'BS Physical Therapy', dateAssessed: '2026-12-05', dateEncoded: '2026-12-07', result: '9 Elevated', badge: 'bg-amber-50 text-amber-700 border border-amber-200' },
-    { test: 'CAS', name: 'FELIPE, ALLYSON V', sn: '26-10110-438', ageGender: '18 y/o / FEMALE', course: 'BS Physical Therapy', dateAssessed: '2026-12-05', dateEncoded: '2026-12-07', result: '2 Elevated', badge: 'bg-amber-50 text-amber-700 border border-amber-200' },
-    { test: 'CAS', name: 'ABAJA, KRISTILYN RAIZENT D', sn: '26-10075-894', ageGender: '18 y/o / FEMALE', course: 'BS Physical Therapy', dateAssessed: '2026-12-05', dateEncoded: '2026-12-07', result: 'Adequate Profile', badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200' },
-    { test: 'CAS', name: 'RODA, MAXIME S', sn: '26-10100-571', ageGender: '18 y/o / MALE', course: 'BS Physical Therapy', dateAssessed: '2026-12-05', dateEncoded: '2026-12-07', result: 'Adequate Profile', badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200' }
-  ];
+  const BPI_API_URL  = 'https://script.google.com/macros/s/AKfycbwT_RuqJCYeh_m17DgWYvKK29H9c3NOodxV72BIdpDMK8uN89CoukNtMEkoaMR9Jq-eFw/exec?action=list';
+  const CFIT_API_URL = 'https://script.google.com/macros/s/AKfycbzU4sZraCEzwjwkA5xvh1KvrgvKbP-Fl1TjbL6RfyVndCTNzp9dTvkl4658WwjSMIXn/exec?action=list';
+  const CAS_API_URL  = 'https://script.google.com/macros/s/AKfycbw20bz2LV3kz_j8WIgZNFG7_CSnpv7ywDOLgIlknax1o2Crqy0lXUCMyZ6GO1uv9Mfz9w/exec?action=list';
+
+  let allEntries = [];
 
   const testBadgeStyle = {
     'BPI': 'bg-rose-50 text-rose-700 border border-rose-200',
@@ -4099,6 +4089,77 @@ if (colEl && latest.college) {
       }
     });
   });
+  
+  function normalizeEntry(row, testName) {
+    const name = row.name || row.studentName || row.fullName || '—';
+    const sn = row.sn || row.studentNo || row.studentId || '—';
+    const ageGender = row.ageGender || ((row.age ? row.age + ' y/o' : '') + (row.gender ? ' / ' + row.gender : '')) || '—';
+    const course = row.course || row.college || row.courseCollege || '—';
+    const dateAssessed = row.dateAssessed || row.date || '—';
+
+    let rawResult = String(row.result ?? row.verbalDescription ?? row.elevatedTraits ?? row.elevatedBorderline ?? '').trim();
+    let result = rawResult || '—';
+
+    // Auto-format kapag number lang ang galing sa BPI / CAS (hal. "4" -> "4 Elevated", "" -> "Normal Profile")
+    if (testName === 'BPI' || testName === 'CAS') {
+      if (rawResult === '' || rawResult === '0') {
+        result = testName === 'CAS' ? 'Adequate Profile' : 'Normal Profile';
+      } else if (/^\d+$/.test(rawResult)) {
+        result = rawResult + ' Elevated';
+      }
+    }
+
+    // Auto-color ng result badge
+    let badge = 'bg-slate-50 text-slate-700 border border-slate-200';
+    const rLow = result.toLowerCase();
+    if (rLow.includes('normal') || rLow.includes('adequate') || rLow.includes('good')) {
+      badge = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+    } else if (rLow.includes('average')) {
+      badge = 'bg-sky-50 text-sky-700 border border-sky-200';
+    } else if (rLow.includes('fair') || (rLow.includes('elevated') && testName === 'CAS')) {
+      badge = 'bg-amber-50 text-amber-700 border border-amber-200';
+    } else if (rLow.includes('poor') || rLow.includes('elevated')) {
+      badge = 'bg-rose-50 text-rose-700 border border-rose-200';
+    }
+
+    return {
+      test: testName,
+      name,
+      sn,
+      ageGender,
+      course,
+      dateAssessed,
+      raw: row.raw ?? row.rawScore ?? '-',
+      iq: row.iq ?? row.iqEquivalent ?? '-',
+      result,
+      badge,
+      pdfUrl: row.pdfUrl || row.pdf || ''
+    };
+  }
+
+  async function loadAllTestsFromGAS() {
+    bodyEl.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-400">Loading live results from BPI, CFIT Scale 3, and CAS...</td></tr>';
+    try {
+      const [bpiRes, cfitRes, casRes] = await Promise.all([
+        fetch(BPI_API_URL).then(r => r.json()).catch(() => []),
+        fetch(CFIT_API_URL).then(r => r.json()).catch(() => []),
+        fetch(CAS_API_URL).then(r => r.json()).catch(() => [])
+      ]);
+
+      allEntries = [
+        ...(Array.isArray(bpiRes) ? bpiRes : []).map(x => normalizeEntry(x, 'BPI')),
+        ...(Array.isArray(cfitRes) ? cfitRes : []).map(x => normalizeEntry(x, 'CFIT Scale 3')),
+        ...(Array.isArray(casRes) ? casRes : []).map(x => normalizeEntry(x, 'CAS'))
+      ];
+
+      renderResults();
+    } catch (err) {
+      console.error('Error loading tests:', err);
+      bodyEl.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-rose-500">Failed to load test data. Check API URLs / permissions.</td></tr>';
+    }
+  }
+
+  loadAllTestsFromGAS();
 })();
 </script>
 </body>
