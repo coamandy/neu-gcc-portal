@@ -4159,6 +4159,84 @@ if (colEl && latest.college) {
     }
   }
 
+  function openResultModal(entry) {
+    let modal = document.getElementById('at-view-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'at-view-modal';
+      modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs';
+      modal.innerHTML = `
+        <div class="w-full max-w-md rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+          <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-50">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800" id="at-modal-name"></h3>
+              <p class="text-xs text-slate-500" id="at-modal-sn"></p>
+            </div>
+            <button id="at-modal-close" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 text-lg leading-none">&times;</button>
+          </div>
+          <div class="p-5 space-y-3 text-sm">
+            <div class="flex justify-between items-center py-1 border-b border-slate-50">
+              <span class="text-slate-500">Test</span>
+              <span id="at-modal-test" class="font-semibold text-slate-800"></span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-slate-50">
+              <span class="text-slate-500">Age / Gender</span>
+              <span id="at-modal-age" class="font-medium text-slate-700"></span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-slate-50">
+              <span class="text-slate-500">Course / College</span>
+              <span id="at-modal-course" class="font-medium text-slate-700 text-right"></span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-slate-50">
+              <span class="text-slate-500">Date Assessed</span>
+              <span id="at-modal-date" class="font-medium text-slate-700"></span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-slate-50">
+              <span class="text-slate-500">Raw Score / IQ</span>
+              <span id="at-modal-score" class="font-medium text-slate-700"></span>
+            </div>
+            <div class="flex justify-between items-center pt-1">
+              <span class="text-slate-500">Result</span>
+              <span id="at-modal-result" class="px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+            </div>
+          </div>
+          <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+            <button id="at-modal-pdf" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 hidden">Open PDF</button>
+            <button id="at-modal-ok" class="px-4 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900">Close</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      const close = () => modal.classList.add('hidden');
+      modal.querySelector('#at-modal-close').addEventListener('click', close);
+      modal.querySelector('#at-modal-ok').addEventListener('click', close);
+      modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    }
+
+    modal.querySelector('#at-modal-name').textContent = entry.name;
+    modal.querySelector('#at-modal-sn').textContent = 'Student No.: ' + entry.sn;
+    modal.querySelector('#at-modal-test').textContent = entry.test;
+    modal.querySelector('#at-modal-age').textContent = entry.ageGender;
+    modal.querySelector('#at-modal-course').textContent = entry.course;
+    modal.querySelector('#at-modal-date').textContent = entry.dateAssessed;
+    modal.querySelector('#at-modal-score').textContent = `${entry.raw} / ${entry.iq}`;
+
+    const resEl = modal.querySelector('#at-modal-result');
+    resEl.textContent = entry.result;
+    resEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold ' + entry.badge;
+
+    const pdfBtn = modal.querySelector('#at-modal-pdf');
+    if (entry.pdfUrl) {
+      pdfBtn.classList.remove('hidden');
+      pdfBtn.onclick = () => window.open(entry.pdfUrl, '_blank');
+    } else {
+      pdfBtn.classList.add('hidden');
+    }
+
+    modal.classList.remove('hidden');
+  }
+  
   // Action buttons handler (View, PDF, Edit, Delete)
   bodyEl.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
@@ -4173,18 +4251,8 @@ if (colEl && latest.college) {
 
     const action = btn.textContent.trim().toLowerCase();
 
-    if (action === 'view') {
-      alert(
-        `Test: ${entry.test}\n` +
-        `Name: ${entry.name}\n` +
-        `Student No.: ${entry.sn}\n` +
-        `Age / Gender: ${entry.ageGender}\n` +
-        `Course / College: ${entry.course}\n` +
-        `Date Assessed: ${entry.dateAssessed}\n` +
-        `Raw Score: ${entry.raw}\n` +
-        `IQ Equivalent: ${entry.iq}\n` +
-        `Result: ${entry.result}`
-      );
+      if (action === 'view') {
+      openResultModal(entry);
     } else if (action === 'pdf') {
       if (entry.pdfUrl) {
         window.open(entry.pdfUrl, '_blank');
