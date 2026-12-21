@@ -4394,6 +4394,132 @@ window.saveEditEntry = async function() {
   }
 };
 })();
+  
+  // === AUTO-ACTIVATE: + Schedule Session & + Add Test Buttons ===
+(function initTopButtons() {
+  // 1. I-inject ang dalawang modals (Schedule Session at Add Test)
+  document.body.insertAdjacentHTML('beforeend', `
+    <!-- Modal: Schedule Session -->
+    <div id="at-schedule-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
+        <h3 class="text-lg font-bold text-slate-800">Schedule Testing Session</h3>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Test Name</label>
+            <select id="sched-test" class="w-full border rounded-lg px-3 py-2">
+              <option value="BPI">BPI</option>
+              <option value="CFIT Scale 3">CFIT Scale 3</option>
+              <option value="CAS">CAS</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Date</label>
+              <input id="sched-date" type="date" class="w-full border rounded-lg px-3 py-2">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Time</label>
+              <input id="sched-time" type="time" class="w-full border rounded-lg px-3 py-2">
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">College / Section / Group</label>
+            <input id="sched-group" type="text" placeholder="e.g. CAS - 1st Year Psych" class="w-full border rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Venue / Room</label>
+            <input id="sched-venue" type="text" placeholder="e.g. Testing Room 101" class="w-full border rounded-lg px-3 py-2">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="document.getElementById('at-schedule-modal').classList.add('hidden')" class="px-4 py-2 rounded-lg border text-slate-700 font-semibold hover:bg-slate-100">Cancel</button>
+          <button type="button" onclick="saveScheduleSession()" class="px-4 py-2 rounded-lg bg-emerald-700 text-white font-semibold hover:bg-emerald-800">Save Schedule</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Add Test -->
+    <div id="at-addtest-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
+        <h3 class="text-lg font-bold text-slate-800">Add New Test to Catalog</h3>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Test Name</label>
+            <input id="addtest-name" type="text" placeholder="e.g. NEO-PI-R" class="w-full border rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Category</label>
+            <input id="addtest-cat" type="text" placeholder="e.g. Personality / Intelligence" class="w-full border rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Available Copies / Stock</label>
+            <input id="addtest-stock" type="number" min="0" value="0" class="w-full border rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Description / Notes</label>
+            <textarea id="addtest-notes" rows="2" class="w-full border rounded-lg px-3 py-2"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="document.getElementById('at-addtest-modal').classList.add('hidden')" class="px-4 py-2 rounded-lg border text-slate-700 font-semibold hover:bg-slate-100">Cancel</button>
+          <button type="button" onclick="saveNewTest()" class="px-4 py-2 rounded-lg bg-emerald-700 text-white font-semibold hover:bg-emerald-800">Save Test</button>
+        </div>
+      </div>
+    </div>
+  `);
+
+  // 2. Ikabit ang click event sa buttons gamit ang text nila
+  document.querySelectorAll('button').forEach(btn => {
+    const txt = (btn.textContent || '').trim();
+    if (txt.includes('Schedule Session')) {
+      btn.addEventListener('click', () => {
+        document.getElementById('at-schedule-modal').classList.remove('hidden');
+      });
+    } else if (txt.includes('Add Test')) {
+      btn.addEventListener('click', () => {
+        document.getElementById('at-addtest-modal').classList.remove('hidden');
+      });
+    }
+  });
+
+  // 3. Save functions (naka-save sa browser localStorage muna)
+  window.saveScheduleSession = function() {
+    const entry = {
+      test: document.getElementById('sched-test').value,
+      date: document.getElementById('sched-date').value,
+      time: document.getElementById('sched-time').value,
+      group: document.getElementById('sched-group').value.trim(),
+      venue: document.getElementById('sched-venue').value.trim()
+    };
+    if (!entry.date || !entry.group) {
+      alert('Pakilagay ang Date at College / Section / Group.');
+      return;
+    }
+    const list = JSON.parse(localStorage.getItem('neu_at_schedules') || '[]');
+    list.push(entry);
+    localStorage.setItem('neu_at_schedules', JSON.stringify(list));
+    alert('Na-save na ang schedule para sa ' + entry.test + ' (' + entry.date + ')!');
+    document.getElementById('at-schedule-modal').classList.add('hidden');
+  };
+
+  window.saveNewTest = function() {
+    const entry = {
+      name: document.getElementById('addtest-name').value.trim(),
+      category: document.getElementById('addtest-cat').value.trim(),
+      stock: Number(document.getElementById('addtest-stock').value || 0),
+      notes: document.getElementById('addtest-notes').value.trim()
+    };
+    if (!entry.name) {
+      alert('Pakilagay ang Test Name.');
+      return;
+    }
+    const list = JSON.parse(localStorage.getItem('neu_at_catalog') || '[]');
+    list.push(entry);
+    localStorage.setItem('neu_at_catalog', JSON.stringify(list));
+    alert('Naidagdag na ang test na "' + entry.name + '"!');
+    document.getElementById('at-addtest-modal').classList.add('hidden');
+  };
+})();
 </script>
 </body>
 </html>
