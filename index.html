@@ -2057,7 +2057,13 @@
                 name = parts[2];
               }
 
-              const risk = normalizeRiskLevel(item.riskLevel || item.priority || item.risk || item.riskPriority, rawFileName);
+              // Detect risk level based on filename tag: yellow star = High, orange circle = Moderate, no tag = Low
+              let risk = 'Routine (Low Risk)';
+              if (rawFileName.includes('⭐') || rawFileName.includes('\u2B50')) {
+                risk = 'High Priority / Urgent';
+              } else if (rawFileName.includes('🟠')) {
+                risk = 'Moderate Priority';
+              }
               const esc = (s) => String(s || '').replace(/"/g, '&quot;');
 
               return `<button type="button"
