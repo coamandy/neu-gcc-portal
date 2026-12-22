@@ -2022,7 +2022,7 @@
             }
 
             resultBox.innerHTML = items.map((item) => {
-              const rawFileName = String(item.fileName || item.name || item.studentName || '').replace(/\.[^/.]+$/, '').trim();
+              const rawFileName = String(item.fileName || item.name || item.studentName || '').replace(/\.(pdf|docx?|txt|png|jpe?g|xlsx?|csv)$/i, '').trim();
               const cleanFileName = rawFileName.replace(/^[\u2B50\s]+/, '').trim();
               const parts = cleanFileName.split('_').map(x => x.trim()).filter(Boolean);
 
@@ -4242,7 +4242,7 @@
         const items = Array.isArray(data?.results) ? data.results : [];
         if (items.length === 0) return;
 
-        const rawFileName = String(items[0].fileName || '').replace(/\.[^/.]+$/, '').trim();
+        const rawFileName = String(items[0].fileName || '').replace(/\.(pdf|docx?|txt|png|jpe?g|xlsx?|csv)$/i, '').trim();
         const hasStar = rawFileName.includes('⭐') || rawFileName.includes('\u2B50');
         const cleanFileName = rawFileName.replace(/^[\u2B50\s]+/, '').trim();
         const parts = cleanFileName.split('_').map(x => x.trim()).filter(Boolean);
