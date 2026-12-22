@@ -814,15 +814,25 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-800 mb-1.5">Service / Concern</label>
-          <select id="appt-service-concern" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition">
-            <option value="Individual Counseling (Follow-up)">Individual Counseling (Follow-up)</option>
-            <option value="Initial Intake Counseling">Initial Intake Counseling</option>
-            <option value="Academic & Study Skills Advising">Academic &amp; Study Skills Advising</option>
-            <option value="Career & Course Shifting Consultation">Career &amp; Course Shifting Consultation</option>
-            <option value="Exit Clearance Interview">Exit Clearance Interview</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1.5">Service / Concern</label>
+            <select id="appt-service-concern" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition">
+              <option value="Individual Counseling (Follow-up)">Individual Counseling (Follow-up)</option>
+              <option value="Initial Intake Counseling">Initial Intake Counseling</option>
+              <option value="Academic &amp; Study Skills Advising">Academic &amp; Study Skills Advising</option>
+              <option value="Career &amp; Course Shifting Consultation">Career &amp; Course Shifting Consultation</option>
+              <option value="Exit Clearance Interview">Exit Clearance Interview</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1.5">Risk / Priority Level</label>
+            <select id="appt-risk-level" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition">
+              <option value="Routine (Low Risk)">Routine (Low Risk)</option>
+              <option value="Moderate Priority">Moderate Priority</option>
+              <option value="High Priority / Urgent">High Priority / Urgent</option>
+            </select>
+          </div>
         </div>
 
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
@@ -1913,7 +1923,7 @@
         { nameId: 'soap-student-name',   snId: 'soap-student-number',     collegeId: 'soap-college',   courseId: 'soap-year-course', riskId: 'soap-risk-level' },
         { nameId: 'ns-related-student',  snId: 'ns-related-student-id' },
         { nameId: 'walkin-student-name', snId: 'walkin-student-number', collegeId: 'walkin-college', courseId: 'walkin-year-course', riskId: 'walkin-risk-level' },
-        { nameId: 'appt-student-name',   snId: 'appt-student-id',         courseId: 'appt-college-program' },
+        { nameId: 'appt-student-name',   snId: 'appt-student-id',         courseId: 'appt-college-program', riskId: 'appt-risk-level' },
         { nameId: 'ref-student-name',    snId: 'ref-student-id',          courseId: 'ref-college-dept' }
       ];
 
