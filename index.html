@@ -2557,14 +2557,28 @@
       }
     };
 
+    window.closeTerminateReferralModal = function () {
+      pendingTerminateReferralId = null;
+      const modal = document.getElementById('terminate-referral-modal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.confirmTerminateReferral = function () {
+      if (!pendingTerminateReferralId) return;
+      facultyReferralsList = facultyReferralsList.filter((r) => r.id !== pendingTerminateReferralId);
+      window.closeTerminateReferralModal();
+      renderReferrals();
+      showToast('Referral terminated and removed from list.', 'success');
+    };
+
     window.terminateReferral = function (id) {
       pendingTerminateReferralId = id;
       let modal = document.getElementById('terminate-referral-modal');
+
       if (!modal) {
         modal = document.createElement('div');
         modal.id = 'terminate-referral-modal';
-        modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4';
-        modal.onclick = function (e) { if (e.target === modal) window.closeTerminateReferralModal(); };
+        modal.className = 'fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4';
         modal.innerHTML = `
           <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-md p-6">
             <div class="flex items-start gap-3">
@@ -2581,10 +2595,10 @@
               </div>
             </div>
             <div class="flex items-center justify-end gap-2 mt-6">
-              <button type="button" onclick="closeTerminateReferralModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer">
+              <button type="button" id="cancel-terminate-referral-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer">
                 Cancel
               </button>
-              <button type="button" onclick="confirmTerminateReferral()" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wide bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">
+              <button type="button" id="confirm-terminate-referral-btn" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wide bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">
                 Terminate
               </button>
             </div>
@@ -2592,7 +2606,27 @@
         `;
         document.body.appendChild(modal);
       }
+
+      // Always attach fresh direct click listeners (works even inside any wrapper/scope)
+      modal.style.zIndex = '9999';
+      modal.onclick = function (e) {
+        if (e.target === modal) window.closeTerminateReferralModal();
+      };
+
+      const cancelBtn = modal.querySelector('#cancel-terminate-referral-btn');
+      const confirmBtn = modal.querySelector('#confirm-terminate-referral-btn');
+
+      if (cancelBtn) cancelBtn.onclick = window.closeTerminateReferralModal;
+      if (confirmBtn) confirmBtn.onclick = window.confirmTerminateReferral;
+
       modal.classList.remove('hidden');
+    };
+
+    window.printFeedbackModalSlip = function () {
+      if (!feedbackModalPrintableArea) return;
+      const w = window.open('', '_blank', 'width=850,height=700'); if (!w) { window.print(); return; }
+      w.document.write(`<!DOCTYPE html><html><head><title>NEU-GCC Feedback Slip</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="p-8 bg-white text-slate-900 font-sans"><div class="max-w-3xl mx-auto border border-slate-300 rounded-xl p-8">${feedbackModalPrintableArea.innerHTML}</div><script>setTimeout(()=>window.print(),400);<\/script></body></html>`);
+      w.document.close();
     };
 
     function openReferralModal() { if (!referralModal) return; referralModal.classList.remove('hidden'); document.getElementById('ref-faculty-name')?.focus(); }
