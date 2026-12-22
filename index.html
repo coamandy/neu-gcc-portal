@@ -2415,6 +2415,7 @@
     
     // 10. FACULTY REFERRALS & FEEDBACK SLIP MODAL
     let facultyReferralsList = [];
+    let pendingTerminateReferralId = null;
     const referralsListContainer = document.getElementById('referrals-list-container');
     const sidebarReferralsBadge = document.getElementById('sidebar-referrals-badge');
     const referralModal = document.getElementById('referral-modal');
@@ -2422,21 +2423,25 @@
     const feedbackSlipModal = document.getElementById('feedback-slip-modal');
     const feedbackModalPrintableArea = document.getElementById('feedback-modal-printable-area');
 
+    const API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
+
     // Request a centralized office-wide control number from the backend API
     async function fetchNextControlNumber() {
       const res = await fetch(`${API_URL}?action=getNextReferralControlNo`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (!data || !data.ok || !data.controlNo) {
         throw new Error('Failed to generate office-wide control number.');
       }
       return data.controlNo;
     }
-    
+
     function renderReferrals() {
       // Count only pending referrals where feedback has not yet been issued
       if (sidebarReferralsBadge) {
-        const pendingCount = facultyReferralsList.filter(r => !r.feedbackIssued).length;
+        const pendingCount = facultyReferralsList.filter((r) => !r.feedbackIssued).length;
         sidebarReferralsBadge.textContent = pendingCount;
+        sidebarReferralsBadge.classList.toggle('hidden', pendingCount === 0);
       }
       if (!referralsListContainer) return;
       if (facultyReferralsList.length === 0) {
@@ -2445,6 +2450,24 @@
       }
       referralsListContainer.innerHTML = facultyReferralsList.map((ref) => {
         const badge = ref.urgency.includes('Urgent') ? 'bg-rose-50 text-rose-700 border-rose-200' : ref.urgency.includes('Moderate') ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-sky-50 text-sky-700 border-sky-200';
+
+        let actionButtons = '';
+        if (ref.feedbackIssued) {
+          actionButtons = `
+            <button type="button" disabled class="px-3.5 py-2 rounded-xl text-[11px] font-semibold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed">Issue Feedback Slip</button>
+            <button type="button" onclick="terminateReferral('${ref.id}')" class="px-3.5 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wide bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">TERMINATE</button>
+          `;
+        } else if (ref.intakeStarted) {
+          actionButtons = `
+            <button type="button" onclick="issueReferralFeedback('${ref.id}')" class="px-3.5 py-2 rounded-xl text-[11px] font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer">Issue Feedback Slip</button>
+          `;
+        } else {
+          actionButtons = `
+            <button type="button" onclick="startIntakeFromReferral('${ref.id}')" class="px-3.5 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wide bg-[#136F42] hover:bg-[#0f5a35] text-white transition cursor-pointer">START INTAKE</button>
+            <button type="button" onclick="issueReferralFeedback('${ref.id}')" class="px-3.5 py-2 rounded-xl text-[11px] font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer">Issue Feedback Slip</button>
+          `;
+        }
+
         return `<div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs transition">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-1">
@@ -2460,8 +2483,7 @@
               <p class="text-[11px] text-slate-500"><span class="font-semibold text-slate-700">Concern:</span> ${ref.reason}</p>
             </div>
             <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-              <button type="button" onclick="startIntakeFromReferral('${ref.id}')" class="px-3.5 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wide bg-[#136F42] hover:bg-[#0f5a35] text-white transition cursor-pointer">START INTAKE</button>
-              <button type="button" onclick="issueReferralFeedback('${ref.id}')" class="px-3.5 py-2 rounded-xl text-[11px] font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition cursor-pointer">Issue Feedback Slip</button>
+              ${actionButtons}
             </div>
           </div></div>`;
       }).join('');
@@ -2470,6 +2492,12 @@
 
     window.startIntakeFromReferral = function (id) {
       const ref = facultyReferralsList.find((r) => r.id === id); if (!ref) return;
+      // Mark intake as started so the START INTAKE button is hidden when returning
+      facultyReferralsList = facultyReferralsList.map((r) =>
+        r.id === id ? { ...r, intakeStarted: true } : r
+      );
+      renderReferrals();
+
       if (headerStatusLabel) headerStatusLabel.textContent = 'On Duty - In Session';
       if (headerStatusDot) headerStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
       if (kioskStatusText) { kioskStatusText.textContent = 'In Session'; kioskStatusText.className = 'text-amber-600'; }
@@ -2486,82 +2514,93 @@
       currentSessionSaved = false; switchMainView('Case Records & SOAP');
       showToast(`Started intake session for referred student ${ref.studentName}.`, 'success');
     };
-    
-    const API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
 
-    async function fetchNextControlNumber() {
-      const res = await fetch(`${API_URL}?action=getNextReferralControlNo`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (!data.ok || !data.controlNo) throw new Error('Invalid control number response');
-      return data.controlNo;
-    }
-    
     window.issueReferralFeedback = async function (id) {
-  let targetRef = facultyReferralsList.find((r) => r.id === id);
-  if (!targetRef) return;
+      let targetRef = facultyReferralsList.find((r) => r.id === id);
+      if (!targetRef || targetRef.feedbackIssued) return;
 
-  // Assign an office-wide control number only once per referral
-  if (!targetRef.controlNo) {
-    try {
-      const nextControlNo = await fetchNextControlNumber();
-      targetRef = { ...targetRef, controlNo: nextControlNo };
-      facultyReferralsList = facultyReferralsList.map((r) =>
-        r.id === id ? { ...r, controlNo: nextControlNo, feedbackIssued: true } : r
-      );
-    } catch (err) {
-      console.warn('Control number generation failed:', err);
-      alert('Unable to generate an office-wide control number. Please check your connection.');
-      return;
-    }
-  } else {
-    facultyReferralsList = facultyReferralsList.map((r) =>
-      r.id === id ? { ...r, feedbackIssued: true } : r
-    );
-  }
+      // Assign an office-wide control number only once per referral
+      if (!targetRef.controlNo) {
+        try {
+          const nextControlNo = await fetchNextControlNumber();
+          targetRef = { ...targetRef, controlNo: nextControlNo, feedbackIssued: true };
+          facultyReferralsList = facultyReferralsList.map((r) =>
+            r.id === id ? { ...r, controlNo: nextControlNo, feedbackIssued: true } : r
+          );
+        } catch (err) {
+          console.warn('Control number generation failed:', err);
+          showToast('Unable to generate an office-wide control number. Please check your connection.', 'warning');
+          return;
+        }
+      } else {
+        targetRef = { ...targetRef, feedbackIssued: true };
+        facultyReferralsList = facultyReferralsList.map((r) =>
+          r.id === id ? { ...r, feedbackIssued: true } : r
+        );
+      }
 
-  renderReferrals();
-  if (targetRef) {
-    activeFormContext = {
-      studentName: targetRef.studentName.toUpperCase(),
-      studentId: targetRef.studentId,
-      programYear: targetRef.collegeDept,
-      facultyName: targetRef.facultyName,
-      controlNo: targetRef.controlNo || `NEUGCC-RF-${targetRef.refNo.replace('REF-', '')}`
+      renderReferrals();
+      if (targetRef) {
+        activeFormContext = {
+          studentName: targetRef.studentName.toUpperCase(),
+          studentId: targetRef.studentId,
+          programYear: targetRef.collegeDept,
+          facultyName: targetRef.facultyName,
+          controlNo: targetRef.controlNo || `NEUGCC-RF-${targetRef.refNo.replace('REF-', '')}`
+        };
+        if (feedbackModalPrintableArea && feedbackSlipModal) {
+          feedbackModalPrintableArea.innerHTML = buildOfficialDocumentMarkup('referral-feedback');
+          feedbackSlipModal.classList.remove('hidden');
+          if (window.lucide) lucide.createIcons();
+        }
+        showToast(`Feedback slip generated for ${targetRef.facultyName}.`, 'success');
+      }
     };
-    if (feedbackModalPrintableArea && feedbackSlipModal) {
-      feedbackModalPrintableArea.innerHTML = buildOfficialDocumentMarkup('referral-feedback');
-      feedbackSlipModal.classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
-    }
-    showToast(`Feedback slip generated for ${targetRef.facultyName}.`, 'success');
-  }
-};
 
-window.printFeedbackModalSlip = function () {
-  if (!feedbackModalPrintableArea) return;
-  const w = window.open('', '_blank', 'width=850,height=700'); if (!w) { window.print(); return; }
-  w.document.write(`<!DOCTYPE html><html><head><title>NEU-GCC Feedback Slip</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="p-8 bg-white text-slate-900 font-sans"><div class="max-w-3xl mx-auto border border-slate-300 rounded-xl p-8">${feedbackModalPrintableArea.innerHTML}</div><script>setTimeout(()=>window.print(),400);<\/script></body></html>`);
-  w.document.close();
-};
+    window.terminateReferral = function (id) {
+      pendingTerminateReferralId = id;
+      const modal = document.getElementById('terminate-referral-modal');
+      if (modal) modal.classList.remove('hidden');
+    };
 
-function openReferralModal() { if (!referralModal) return; referralModal.classList.remove('hidden'); document.getElementById('ref-faculty-name')?.focus(); }
-function closeReferralModal() { if (!referralModal) return; referralModal.classList.add('hidden'); if (referralForm) referralForm.reset(); }
-document.getElementById('open-referral-modal-btn')?.addEventListener('click', openReferralModal);
-document.getElementById('close-referral-modal-btn')?.addEventListener('click', closeReferralModal);
-document.getElementById('cancel-referral-btn')?.addEventListener('click', closeReferralModal);
-document.getElementById('close-feedback-modal-btn')?.addEventListener('click', () => feedbackSlipModal?.classList.add('hidden'));
-document.getElementById('done-feedback-modal-btn')?.addEventListener('click', () => feedbackSlipModal?.classList.add('hidden'));
-referralModal?.addEventListener('click', (e) => { if (e.target === referralModal) closeReferralModal(); });
-referralForm?.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const facultyName = (document.getElementById('ref-faculty-name')?.value || '').trim();
-  const studentName = (document.getElementById('ref-student-name')?.value || '').trim();
-  if (!facultyName || !studentName) return;
-  facultyReferralsList.unshift({ id: 'ref-' + Date.now(), refNo: 'REF-' + Math.floor(1000 + Math.random() * 9000), facultyName, collegeDept: (document.getElementById('ref-college-dept')?.value || '').trim(), studentName, studentId: (document.getElementById('ref-student-id')?.value || '').trim(), urgency: document.getElementById('ref-urgency-level')?.value || 'Routine (Within 3-5 Days)', reason: (document.getElementById('ref-reason')?.value || '').trim(), feedbackIssued: false });
-  renderReferrals(); closeReferralModal();
-  showToast(`Faculty referral slip logged for ${studentName}.`, 'success');
-});
+    window.closeTerminateReferralModal = function () {
+      pendingTerminateReferralId = null;
+      const modal = document.getElementById('terminate-referral-modal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.confirmTerminateReferral = function () {
+      if (!pendingTerminateReferralId) return;
+      facultyReferralsList = facultyReferralsList.filter((r) => r.id !== pendingTerminateReferralId);
+      window.closeTerminateReferralModal();
+      renderReferrals();
+      showToast('Referral terminated and removed from list.', 'success');
+    };
+
+    window.printFeedbackModalSlip = function () {
+      if (!feedbackModalPrintableArea) return;
+      const w = window.open('', '_blank', 'width=850,height=700'); if (!w) { window.print(); return; }
+      w.document.write(`<!DOCTYPE html><html><head><title>NEU-GCC Feedback Slip</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="p-8 bg-white text-slate-900 font-sans"><div class="max-w-3xl mx-auto border border-slate-300 rounded-xl p-8">${feedbackModalPrintableArea.innerHTML}</div><script>setTimeout(()=>window.print(),400);<\/script></body></html>`);
+      w.document.close();
+    };
+
+    function openReferralModal() { if (!referralModal) return; referralModal.classList.remove('hidden'); document.getElementById('ref-faculty-name')?.focus(); }
+    function closeReferralModal() { if (!referralModal) return; referralModal.classList.add('hidden'); if (referralForm) referralForm.reset(); }
+    document.getElementById('open-referral-modal-btn')?.addEventListener('click', openReferralModal);
+    document.getElementById('close-referral-modal-btn')?.addEventListener('click', closeReferralModal);
+    document.getElementById('cancel-referral-btn')?.addEventListener('click', closeReferralModal);
+    document.getElementById('close-feedback-modal-btn')?.addEventListener('click', () => feedbackSlipModal?.classList.add('hidden'));
+    document.getElementById('done-feedback-modal-btn')?.addEventListener('click', () => feedbackSlipModal?.classList.add('hidden'));
+    referralModal?.addEventListener('click', (e) => { if (e.target === referralModal) closeReferralModal(); });
+    referralForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const facultyName = (document.getElementById('ref-faculty-name')?.value || '').trim();
+      const studentName = (document.getElementById('ref-student-name')?.value || '').trim();
+      if (!facultyName || !studentName) return;
+      facultyReferralsList.unshift({ id: 'ref-' + Date.now(), refNo: 'REF-' + Math.floor(1000 + Math.random() * 9000), facultyName, collegeDept: (document.getElementById('ref-college-dept')?.value || '').trim(), studentName, studentId: (document.getElementById('ref-student-id')?.value || '').trim(), urgency: document.getElementById('ref-urgency-level')?.value || 'Routine (Within 3-5 Days)', reason: (document.getElementById('ref-reason')?.value || '').trim(), intakeStarted: false, feedbackIssued: false });
+      renderReferrals(); closeReferralModal();
+      showToast(`Faculty referral slip logged for ${studentName}.`, 'success');
+    });
     
     // 11. OFFICIAL FORMS & MONTHLY DUTY REPORTS
     const OFFICIAL_FORMS = [
