@@ -2033,7 +2033,7 @@
 
             resultBox.innerHTML = items.map((item) => {
               const rawFileName = String(item.fileName || item.name || item.studentName || '').replace(/\.(pdf|docx?|txt|png|jpe?g|xlsx?|csv)$/i, '').trim();
-              const cleanFileName = rawFileName.replace(/^[\u2B50\s]+/, '').trim();
+              const cleanFileName = rawFileName.replace(/^[\u2B50\s🟠]+/u, '').trim();
               const parts = cleanFileName.split('_').map(x => x.trim()).filter(Boolean);
 
               let college = String(item.college || item.department || '').trim();
@@ -4254,7 +4254,7 @@
 
         const rawFileName = String(items[0].fileName || '').replace(/\.(pdf|docx?|txt|png|jpe?g|xlsx?|csv)$/i, '').trim();
         const hasStar = rawFileName.includes('⭐') || rawFileName.includes('\u2B50');
-        const cleanFileName = rawFileName.replace(/^[\u2B50\s]+/, '').trim();
+        const cleanFileName = rawFileName.replace(/^[\u2B50\s🟠]+/u, '').trim();
         const parts = cleanFileName.split('_').map(x => x.trim()).filter(Boolean);
 
         // Pattern: CON-2_BS Nursing_CHAVEZ, SHE LIU DEIGH D._25-11022-519
@@ -4289,10 +4289,14 @@
           courseEl.value = year ? `${year} - ${course}` : course;
         }
 
+        // Detect risk level based on filename tag: yellow star = High, orange circle = Moderate, no tag = Low
         if (riskEl) {
-          if (hasStar || /urgent|high|crisis/i.test(rawFileName)) {
+          const hasYellowStar = rawFileName.includes('⭐') || rawFileName.includes('\u2B50');
+          const hasOrangeCircle = rawFileName.includes('🟠');
+        
+          if (hasYellowStar) {
             riskEl.value = 'High Priority / Urgent';
-          } else if (/moderate|medium/i.test(rawFileName)) {
+          } else if (hasOrangeCircle) {
             riskEl.value = 'Moderate Priority';
           } else {
             riskEl.value = 'Routine (Low Risk)';
