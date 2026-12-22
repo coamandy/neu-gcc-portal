@@ -3276,6 +3276,9 @@
 
     window.printOfficialForm = function () {
       if (!printableDocumentArea) return;
+      const isTwoColumn = selectedFormId === 'informed-assent';
+      const pageMargin = isTwoColumn ? '0.45in 0.45in' : '0.45in 0.75in';
+
       const clone = printableDocumentArea.cloneNode(true);
       const origInputs = printableDocumentArea.querySelectorAll('input, textarea');
       const cloneInputs = clone.querySelectorAll('input, textarea');
@@ -3295,7 +3298,7 @@
       w.document.write(`<!DOCTYPE html><html><head><title>NEU-GCC Official Form</title>
         <script src="https://cdn.tailwindcss.com"><\/script>
         <style>
-          @page { size: 8.5in 13in portrait; margin: 0.45in; }
+          @page { size: 8.5in 13in portrait; margin: ${pageMargin}; }
           @media print {
             body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
             .print-sheet {
@@ -3313,7 +3316,7 @@
             min-height: 13in;
             margin: 0 auto;
             background: #fff;
-            padding: 0.45in;
+            padding: ${pageMargin};
             box-sizing: border-box;
             box-shadow: 0 4px 20px rgba(0,0,0,0.08);
           }
@@ -3324,7 +3327,7 @@
       </body></html>`);
       w.document.close();
     };
-
+    
     // 12. EDIT COUNSELOR DISPLAY PROFILE
     let counselorProfile = { displayName: 'Guidance and Counseling Center', role: 'Guidance Counselor', unit: 'NEU-GCC' };
     const profileModal = document.getElementById('profile-modal');
