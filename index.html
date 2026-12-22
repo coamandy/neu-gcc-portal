@@ -4758,5 +4758,127 @@
     </div>
   </div>
 </div>
+  <script>
+(function initIdlePinLock() {
+  const IDLE_LIMIT_MS = 10 * 60 * 1000; // 10 minutes
+  const STORAGE_KEY_PIN = 'neu_gcc_lock_pin';
+  const STORAGE_KEY_LOCKED = 'neu_gcc_is_locked';
+  const STORAGE_KEY_LAST_ACTIVE = 'neu_gcc_last_active';
+
+  const overlay = document.getElementById('portal-lock-overlay');
+  const pinInput = document.getElementById('portal-lock-pin-input');
+  const errorEl = document.getElementById('portal-lock-error');
+  const unlockBtn = document.getElementById('portal-lock-unlock-btn');
+
+  if (!overlay || !pinInput || !unlockBtn) return;
+
+  function getSavedPin() {
+    const saved = localStorage.getItem(STORAGE_KEY_PIN);
+    return (saved && /^\d{6}$/.test(saved)) ? saved : '123456';
+  }
+
+  function isPortalLocked() {
+    return localStorage.getItem(STORAGE_KEY_LOCKED) === 'true';
+  }
+
+  function lockPortal() {
+    localStorage.setItem(STORAGE_KEY_LOCKED, 'true');
+    overlay.classList.remove('hidden');
+    pinInput.value = '';
+    if (errorEl) errorEl.classList.add('hidden');
+    setTimeout(() => pinInput.focus(), 50);
+  }
+
+  function unlockPortal() {
+    const entered = (pinInput.value || '').trim();
+    if (!/^\d{6}$/.test(entered)) {
+      if (errorEl) {
+        errorEl.textContent = 'Please enter exactly 6 numeric digits.';
+        errorEl.classList.remove('hidden');
+      }
+      pinInput.select();
+      return;
+    }
+
+    if (entered === getSavedPin()) {
+      localStorage.setItem(STORAGE_KEY_LOCKED, 'false');
+      localStorage.setItem(STORAGE_KEY_LAST_ACTIVE, String(Date.now()));
+      overlay.classList.add('hidden');
+      pinInput.value = '';
+      if (errorEl) errorEl.classList.add('hidden');
+    } else {
+      if (errorEl) {
+        errorEl.textContent = 'Incorrect 6-digit PIN. Please try again.';
+        errorEl.classList.remove('hidden');
+      }
+      pinInput.select();
+    }
+  }
+
+  function recordActivity() {
+    if (isPortalLocked()) return;
+    localStorage.setItem(STORAGE_KEY_LAST_ACTIVE, String(Date.now()));
+  }
+
+  function checkIdleTimeout() {
+    if (isPortalLocked()) {
+      overlay.classList.remove('hidden');
+      return;
+    }
+    const lastActive = Number(localStorage.getItem(STORAGE_KEY_LAST_ACTIVE) || Date.now());
+    if (Date.now() - lastActive >= IDLE_LIMIT_MS) {
+      lockPortal();
+    }
+  }
+
+  // Strip non-digits automatically as the user types
+  pinInput.addEventListener('input', () => {
+    pinInput.value = pinInput.value.replace(/\D/g, '').slice(0, 6);
+  });
+
+  // Expose helpers to lock manually or update PIN from anywhere in the portal
+  window.lockPortalNow = lockPortal;
+  window.setPortalLockPin = function (newPin) {
+    const clean = String(newPin || '').trim();
+    if (!/^\d{6}$/.test(clean)) {
+      if (typeof showToast === 'function') showToast('PIN must be exactly 6 numeric digits.', 'warning');
+      return false;
+    }
+    localStorage.setItem(STORAGE_KEY_PIN, clean);
+    if (typeof showToast === 'function') showToast('6-digit session lock PIN updated.', 'success');
+    return true;
+  };
+
+  // Track user activity ONLY inside the portal
+  ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach((evt) => {
+    document.addEventListener(evt, recordActivity, { passive: true });
+  });
+
+  // Immediately check timeout whenever user switches back to the portal tab/window
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkIdleTimeout();
+  });
+  window.addEventListener('focus', checkIdleTimeout);
+
+  // Periodic background check every 15 seconds
+  setInterval(checkIdleTimeout, 15000);
+
+  // Unlock handlers
+  unlockBtn.addEventListener('click', unlockPortal);
+  pinInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') unlockPortal();
+  });
+
+  // Initialize on load
+  if (isPortalLocked()) {
+    lockPortal();
+  } else {
+    if (!localStorage.getItem(STORAGE_KEY_LAST_ACTIVE)) {
+      recordActivity();
+    }
+    checkIdleTimeout();
+  }
+})();
+</script>
 </body>
 </html>
