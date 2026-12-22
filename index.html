@@ -1912,7 +1912,7 @@
       const PAIRS = [
         { nameId: 'soap-student-name',   snId: 'soap-student-number',     collegeId: 'soap-college',   courseId: 'soap-year-course', riskId: 'soap-risk-level' },
         { nameId: 'ns-related-student',  snId: 'ns-related-student-id' },
-        { nameId: 'walkin-student-name', snId: 'walkin-student-number',   collegeId: 'walkin-college', courseId: 'walkin-year-course' },
+        { nameId: 'walkin-student-name', snId: 'walkin-student-number', collegeId: 'walkin-college', courseId: 'walkin-year-course', riskId: 'walkin-risk-level' },
         { nameId: 'appt-student-name',   snId: 'appt-student-id',         courseId: 'appt-college-program' },
         { nameId: 'ref-student-name',    snId: 'ref-student-id',          courseId: 'ref-college-dept' }
       ];
@@ -1974,6 +1974,21 @@
           if (resultBox) {
             resultBox.style.display = 'none';
             resultBox.innerHTML = '';
+          }
+        
+          // Auto-clear related fields when Student Number or Name is erased
+          if (q.length === 0) {
+            const nameEl = document.getElementById(pair.nameId);
+            const snEl = document.getElementById(pair.snId);
+            const colEl = pair.collegeId ? document.getElementById(pair.collegeId) : null;
+            const courseEl = pair.courseId ? document.getElementById(pair.courseId) : null;
+            const riskEl = pair.riskId ? document.getElementById(pair.riskId) : null;
+        
+            if (input.id === pair.snId && nameEl) nameEl.value = '';
+            if (input.id === pair.nameId && snEl) snEl.value = '';
+            if (colEl) colEl.value = '';
+            if (courseEl) courseEl.value = '';
+            if (riskEl) riskEl.value = 'Routine (Low Risk)';
           }
           return;
         }
