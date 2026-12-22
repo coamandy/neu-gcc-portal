@@ -2392,6 +2392,17 @@
       currentSessionSaved = false; switchMainView('Case Records & SOAP');
       showToast(`Started intake session for referred student ${ref.studentName}.`, 'success');
     };
+    
+    const API_URL = 'https://script.google.com/macros/s/AKfycbylNUZNFxZVzn2e15xiYmXpI4TQPm7uK6eMuatAL1BuJr0qHSjMc47HOZ9atd8bAUJMAw/exec';
+
+    async function fetchNextControlNumber() {
+      const res = await fetch(`${API_URL}?action=getNextReferralControlNo`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data.ok || !data.controlNo) throw new Error('Invalid control number response');
+      return data.controlNo;
+    }
+    
     window.issueReferralFeedback = async function (id) {
   let targetRef = facultyReferralsList.find((r) => r.id === id);
   if (!targetRef) return;
