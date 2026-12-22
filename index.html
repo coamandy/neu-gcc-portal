@@ -2689,20 +2689,20 @@
         `<input type="text" placeholder="${placeholder}" class="${width} border-b border-slate-800 bg-transparent px-1 py-0.5 text-xs text-slate-900 focus:outline-none focus:bg-emerald-50/40" />`;
 
       const hdr = (showControl = true) => `
-        <div class="text-center pb-3 border-b border-slate-200">
+        <div class="text-center pb-2.5 border-b border-slate-200">
           <div class="text-xs sm:text-sm font-extrabold tracking-wide text-slate-900 uppercase">NEW ERA UNIVERSITY</div>
           <div class="text-xs font-bold text-[#136F42] mt-0.5">Guidance and Counseling Center</div>
           <div class="text-[10px] text-slate-400 mt-0.5">Main Campus, Quezon City, Philippines</div>
-          <div class="text-xs sm:text-sm font-extrabold tracking-wide text-slate-900 uppercase mt-3 leading-snug">${m.docTitle}</div>
+          <div class="text-xs sm:text-sm font-extrabold tracking-wide text-slate-900 uppercase mt-2 leading-snug">${m.docTitle}</div>
         </div>
         ${showControl ? `
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 py-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 py-2">
           <div><span class="font-bold text-slate-800">Date:</span> <span contenteditable="true" class="outline-none">${todayStr}</span></div>
           <div><span class="font-bold text-slate-800">Control No.:</span> <span contenteditable="true" class="font-mono outline-none">${activeFormContext.controlNo || m.controlPrefix}</span></div>
         </div>` : ''}`;
 
       const ftr = (roleOverride = '') => `
-        <div class="mt-8 pt-4 flex flex-wrap items-end justify-between gap-4">
+        <div class="mt-6 pt-3 flex flex-wrap items-end justify-between gap-4">
           <div>
             <div class="text-[11px] font-extrabold text-slate-900 uppercase">${counselorDisplay}</div>
             <div class="text-[10px] text-slate-500 mt-0.5">${roleOverride || counselorRole}</div>
@@ -2736,6 +2736,130 @@
         <div class="mt-8 pt-4">
           <div class="text-[11px] font-extrabold text-slate-900 uppercase">${counselorDisplay}</div>
           <div class="text-[10px] text-slate-500 mt-0.5">Guidance Counselor, NEU-GCC</div>
+        </div>`;
+      }
+
+      if (formId === 'counselor-referral-form') {
+        return `
+        <div class="crf-long-sheet text-[11px] leading-snug text-slate-900">
+          ${hdr(true)}
+
+          <div class="space-y-2.5 mt-1">
+            <div class="border border-slate-400 rounded-md px-3 py-2 bg-slate-50/70">
+              <div class="font-bold text-slate-900 mb-1">Urgency Level:</div>
+              <div class="flex flex-wrap gap-6">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> High (Immediate)</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> Moderate (Within 2-3 days)</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> Low (Within a week)</label>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="font-bold uppercase tracking-wide border-b border-slate-400 pb-0.5 text-slate-900">Part I. Student Information</div>
+              <div class="grid grid-cols-2 gap-x-4 gap-y-1.5">
+                <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Name:</span>${lineInput('', 'w-full')}</div>
+                <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Grade/Year Level:</span>${lineInput('', 'w-full')}</div>
+                <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Section/Course:</span>${lineInput('', 'w-full')}</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Age:</span>${lineInput('', 'w-full')}</div>
+                  <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Sex:</span>${lineInput('', 'w-full')}</div>
+                </div>
+                <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Contact Number:</span>${lineInput('', 'w-full')}</div>
+                <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Institutional Email Add:</span>${lineInput('', 'w-full')}</div>
+                <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Parent/Guardian:</span>${lineInput('', 'w-full')}</div>
+                <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Contact Number:</span>${lineInput('', 'w-full')}</div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="font-bold uppercase tracking-wide border-b border-slate-400 pb-0.5 text-slate-900">Part II. Referral Information</div>
+              <div>
+                <div class="font-semibold mb-1">Reasons for Referring to Psychologist:</div>
+                <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> Needs Psychological Assessment</label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> Needs Specialized Mental Health Intervention</label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> Possible Emotional/Behavioral Disorder</label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> Risk Concerns (e.g., self-harm, severe distress)</label>
+                  <label class="inline-flex items-center gap-1.5 col-span-2 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> Others: ${lineInput('', 'flex-1')}</label>
+                </div>
+              </div>
+
+              <div>
+                <div class="font-semibold mb-1">Assessment result:</div>
+                <table class="w-full border-collapse border border-slate-400 text-[11px]">
+                  <thead>
+                    <tr class="bg-slate-50">
+                      <th class="border border-slate-400 px-2 py-1 text-left font-bold">Name of Test</th>
+                      <th class="border border-slate-400 px-2 py-1 text-left font-bold">Date of Exam</th>
+                      <th class="border border-slate-400 px-2 py-1 text-left font-bold">Result</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="border border-slate-400 px-1 py-0.5"><input type="text" class="w-full bg-transparent px-1 py-0.5 focus:outline-none" /></td>
+                      <td class="border border-slate-400 px-1 py-0.5"><input type="text" class="w-full bg-transparent px-1 py-0.5 focus:outline-none" /></td>
+                      <td class="border border-slate-400 px-1 py-0.5"><input type="text" class="w-full bg-transparent px-1 py-0.5 focus:outline-none" /></td>
+                    </tr>
+                    <tr>
+                      <td class="border border-slate-400 px-1 py-0.5"><input type="text" class="w-full bg-transparent px-1 py-0.5 focus:outline-none" /></td>
+                      <td class="border border-slate-400 px-1 py-0.5"><input type="text" class="w-full bg-transparent px-1 py-0.5 focus:outline-none" /></td>
+                      <td class="border border-slate-400 px-1 py-0.5"><input type="text" class="w-full bg-transparent px-1 py-0.5 focus:outline-none" /></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div>
+                <div class="font-semibold mb-1">Referral Concerns (check all that apply):</div>
+                <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> A - Absences</label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> E - Anti-Social Behavior</label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> B - Academic Deficiency</label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> F - Self-harm</label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> C - Disruptive Behavior</label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> G - Consistent Neglect of School Work (Lack of Motivation)</label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> D - Personal / Home Problems</label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> Others: ${lineInput('', 'flex-1')}</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="font-bold uppercase tracking-wide border-b border-slate-400 pb-0.5 text-slate-900">Part III. Interventions Already Provided by Guidance Office</div>
+              <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> Initial Interview</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> Parent/Guardian Conference</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> Individual Counseling</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> Coordination with Instructor/Class Adviser</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="accent-[#136F42]" /> Group Counseling</label>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="font-bold uppercase tracking-wide border-b border-slate-400 pb-0.5 text-slate-900">Part IV. Appointment Details</div>
+              <div class="grid grid-cols-2 gap-x-4 gap-y-1.5">
+                <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Initial Assessment Schedule:</span>${lineInput('', 'w-full')}</div>
+                <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Time:</span>${lineInput('', 'w-full')}</div>
+                <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Location:</span>${lineInput('', 'w-full')}</div>
+                <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Counselor Assigned:</span>${lineInput('', 'w-full')}</div>
+                <div class="flex items-end gap-1.5 col-span-2"><span class="font-semibold shrink-0">Attending Psychologist:</span>${lineInput('', 'w-full')}</div>
+              </div>
+              <div class="grid grid-cols-2 gap-x-6 gap-y-2.5 pt-3">
+                <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Prepared by:</span>${lineInput('', 'w-full')}</div>
+                <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Noted by:</span>${lineInput('', 'w-full')}</div>
+                <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Date endorsed:</span>${lineInput('', 'w-full')}</div>
+                <div class="flex items-end gap-1.5"><span class="font-semibold shrink-0">Signature:</span>${lineInput('', 'w-full')}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-2 border-t border-slate-200 flex items-end justify-between gap-4">
+            <div>
+              <div class="text-[11px] font-extrabold text-slate-900 uppercase">${counselorDisplay}</div>
+              <div class="text-[10px] text-slate-500">Guidance Counselor</div>
+            </div>
+            <div class="text-[10px] text-slate-400">Digitally Verified &bull; NEU-GCC Counselor Portal</div>
+          </div>
         </div>`;
       }
 
@@ -2782,13 +2906,28 @@
       w.document.write(`<!DOCTYPE html><html><head><title>NEU-GCC Official Form</title>
         <script src="https://cdn.tailwindcss.com"><\/script>
         <style>
-          @page { size: 8.5in 13in portrait; margin: 0.55in 0.6in; }
+          @page { size: 8.5in 13in portrait; margin: 0.45in; }
           @media print {
             body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
-            .print-sheet { border: none !important; box-shadow: none !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
+            .print-sheet {
+              border: none !important;
+              box-shadow: none !important;
+              padding: 0 !important;
+              margin: 0 !important;
+              width: 100% !important;
+              min-height: auto !important;
+            }
           }
-          body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: #0F172A; background: #F1F5F9; padding: 24px; }
-          .print-sheet { width: 8.5in; min-height: 13in; margin: 0 auto; background: #fff; padding: 0.55in 0.6in; box-sizing: border-box; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+          body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: #0F172A; background: #F1F5F9; padding: 20px; margin: 0; }
+          .print-sheet {
+            width: 8.5in;
+            min-height: 13in;
+            margin: 0 auto;
+            background: #fff;
+            padding: 0.45in;
+            box-sizing: border-box;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+          }
         </style>
       </head><body>
         <div class="print-sheet">${clone.innerHTML}</div>
