@@ -3256,22 +3256,30 @@
         const webAppUrl = 'https://script.google.com/a/macros/neu.edu.ph/s/AKfycbzTjNRE1HsbtWGoG92PaD3_I_pRWSAkCr7-lfVpjyRNncn_46w-FVOKcovATS2dm3SS/exec';
         const embedUrl = `${webAppUrl}?counselor=${encodeURIComponent(counselorDisplay)}`;
         return `
-        <div class="w-full space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
-            <div>
-              Active Counselor: <strong class="text-slate-900">${counselorDisplay}</strong>
-              <span class="hidden sm:inline text-slate-400 mx-1.5">|</span>
-              <span class="text-[#136F42] font-medium block sm:inline">Form GCC 1-03 &bull; Guidance Office Database</span>
-            </div>
-            <a href="${embedUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#136F42] hover:underline">
-              Open in New Tab &#8599;
+        <div class="w-full py-10 px-6 bg-slate-50 border border-slate-200 rounded-2xl text-center space-y-5">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#136F42] flex items-center justify-center mx-auto border border-emerald-100">
+            <i data-lucide="file-bar-chart" class="w-6 h-6"></i>
+          </div>
+          <div class="space-y-1.5 max-w-md mx-auto">
+            <h3 class="text-sm font-extrabold text-slate-900">Form GCC 1-03 &bull; Monthly Accomplishment Report</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              Connected sa master database ng Guidance Office. Bubukas ito sa bagong tab para hindi harangin ng browser security settings.
+            </p>
+          </div>
+          <div class="inline-flex items-center gap-2 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3.5 py-2">
+            <span class="text-slate-400">Active Counselor:</span>
+            <strong class="text-slate-900">${counselorDisplay}</strong>
+          </div>
+          <div>
+            <a href="${embedUrl}" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#136F42] hover:bg-[#0f5a35] text-white text-xs font-bold shadow-xs transition">
+              <span>Open Form GCC 1-03</span>
+              <span>&#8599;</span>
             </a>
           </div>
-          <iframe
-            src="${embedUrl}"
-            class="w-full h-[780px] border border-slate-200 rounded-xl bg-white"
-            allow="clipboard-write">
-          </iframe>
+          <p class="text-[10px] text-slate-400">
+            Siguraduhing naka-login ka sa iyong @neu.edu.ph Google account sa browser na ito.
+          </p>
         </div>`;
       }
     }
