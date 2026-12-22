@@ -3660,7 +3660,7 @@
     }
   </script>
 
-  <!-- APPRAISAL & TESTING MODULE (PURE ENGLISH, HIDDEN BY DEFAULT, LOCKED BY DEFAULT, CLEAN CATALOG) -->
+  <!-- APPRAISAL & TESTING MODULE (PURE ENGLISH, HIDDEN BY DEFAULT, LOCKED BY DEFAULT, CLEAN CATALOG, TEST ENCODER TAB) -->
 <script>
 (function initAppraisalTestingModule() {
   const navBtn = document.querySelector('button[data-nav="Appraisal & Testing"]');
@@ -3679,9 +3679,16 @@
   const CFIT_API_URL = 'https://script.google.com/macros/s/AKfycbzU4sZraCEzwjwkA5xvh1KvrgvKbP-Fl1TjbL6RfyVndCTNzp9dTvkl4658WwjSMIXn/exec?action=list';
   const CAS_API_URL  = 'https://script.google.com/macros/s/AKfycbw20bz2LV3kz_j8WIgZNFG7_CSnpv7ywDOLgIlknax1o2Crqy0lXUCMyZ6GO1uv9Mfz9w/exec?action=list';
 
+  const ENCODER_URLS = {
+    'BPI': 'https://script.google.com/a/macros/neu.edu.ph/s/AKfycbwT_RuqJCYeh_m17DgWYvKK29H9c3NOodxV72BIdpDMK8uN89CoukNtMEkoaMR9Jq-eFw/exec',
+    'CFIT Scale 3': 'https://script.google.com/a/macros/neu.edu.ph/s/AKfycbzU4sZraCEzwjwkA5xvh1KvrgvKbP-Fl1TjbL6RfyVndCTNzp9dTvkl4658WwjSMIXn/exec',
+    'CAS': 'https://script.google.com/a/macros/neu.edu.ph/s/AKfycbw20bz2LV3kz_j8WIgZNFG7_CSnpv7ywDOLgIlknax1o2Crqy0lXUCMyZ6GO1uv9Mfz9w/exec'
+  };
+
   let allEntries = [];
   let isLocked = true; // Locked by default for safety
   let activeScheduleCategory = 'Group Testing';
+  let activeEncoderKey = 'BPI';
 
   const testBadgeStyle = {
     'BPI': 'bg-rose-50 text-rose-700 border border-rose-200',
@@ -3725,6 +3732,9 @@
         </button>
         <button type="button" data-at-tab="results" class="py-3.5 text-xs font-semibold text-emerald-700 border-b-2 border-emerald-600 whitespace-nowrap flex items-center gap-1.5">
           <i data-lucide="file-text" class="w-4 h-4"></i> Student Test Results
+        </button>
+        <button type="button" data-at-tab="encoder" class="py-3.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="clipboard-edit" class="w-4 h-4"></i> Test Encoder
         </button>
       </div>
 
@@ -3788,6 +3798,46 @@
           </table>
         </div>
       </div>
+
+      <!-- TAB 4: Test Encoder (Embedded Web Apps) -->
+      <div id="at-panel-encoder" class="hidden p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Test Encoder</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Select an assessment encoder below to encode and submit student test scores.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="at-encoder-btn-bpi" onclick="window.switchTestEncoder('BPI')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer bg-emerald-700 text-white shadow-xs">
+              BPI Encoder
+            </button>
+            <button type="button" id="at-encoder-btn-cfit" onclick="window.switchTestEncoder('CFIT Scale 3')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+              CFIT Scale 3 Encoder
+            </button>
+            <button type="button" id="at-encoder-btn-cas" onclick="window.switchTestEncoder('CAS')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+              CAS Encoder
+            </button>
+            <button type="button" onclick="window.reloadTestEncoder()" title="Reload Encoder" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-semibold hover:bg-slate-50 cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Reload
+            </button>
+            <a id="at-encoder-open-new" href="${ENCODER_URLS['BPI']}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open in New Tab
+            </a>
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50">
+          <iframe
+            id="at-encoder-iframe"
+            src=""
+            title="Test Encoder"
+            class="w-full h-[760px] bg-white border-0"
+            allow="clipboard-write"
+          ></iframe>
+        </div>
+        <p class="text-[11px] text-slate-400">
+          Note: If an encoder does not load inside this frame due to Google Workspace security restrictions, click <b>Open in New Tab</b> above.
+        </p>
+      </div>
     </div>
   `;
 
@@ -3798,6 +3848,35 @@
   const headEl = document.getElementById('at-results-head');
   const bodyEl = document.getElementById('at-results-body');
   const countEl = document.getElementById('at-entry-count');
+
+  window.switchTestEncoder = function (key) {
+    if (!ENCODER_URLS[key]) return;
+    activeEncoderKey = key;
+
+    const iframe = document.getElementById('at-encoder-iframe');
+    const openLink = document.getElementById('at-encoder-open-new');
+    if (iframe) iframe.src = ENCODER_URLS[key];
+    if (openLink) openLink.href = ENCODER_URLS[key];
+
+    const btnMap = {
+      'BPI': document.getElementById('at-encoder-btn-bpi'),
+      'CFIT Scale 3': document.getElementById('at-encoder-btn-cfit'),
+      'CAS': document.getElementById('at-encoder-btn-cas')
+    };
+    Object.entries(btnMap).forEach(([k, btn]) => {
+      if (!btn) return;
+      const isActive = k === key;
+      btn.className = isActive
+        ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer bg-emerald-700 text-white shadow-xs'
+        : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
+    });
+  };
+
+  window.reloadTestEncoder = function () {
+    const iframe = document.getElementById('at-encoder-iframe');
+    if (!iframe) return;
+    iframe.src = ENCODER_URLS[activeEncoderKey] || '';
+  };
 
   function actionBtns(globalIdx, pdfUrl) {
     const dis = isLocked ? 'opacity-40 pointer-events-none' : '';
@@ -4054,9 +4133,16 @@
           ? 'py-3.5 text-xs font-semibold text-emerald-700 border-b-2 border-emerald-600 whitespace-nowrap flex items-center gap-1.5'
           : 'py-3.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5';
       });
-      ['catalog', 'schedule', 'results'].forEach(p => {
+      ['catalog', 'schedule', 'results', 'encoder'].forEach(p => {
         document.getElementById('at-panel-' + p).classList.toggle('hidden', p !== target);
       });
+      // Lazy-load the active encoder iframe when the user opens the Test Encoder tab
+      if (target === 'encoder') {
+        const iframe = document.getElementById('at-encoder-iframe');
+        if (iframe && !iframe.getAttribute('src')) {
+          window.switchTestEncoder(activeEncoderKey);
+        }
+      }
       if (window.lucide) lucide.createIcons();
     });
   });
@@ -4557,6 +4643,7 @@
   renderResults();
   if (window.lucide) lucide.createIcons();
 })();
+</script>
 </script>
 </script>
   </script>
