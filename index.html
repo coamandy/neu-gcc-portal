@@ -2210,6 +2210,7 @@
 
     // 9. APPOINTMENTS & TELE-COUNSELING SCHEDULE
     let appointmentsList = [];
+    let editingAppointmentId = null;
     const appointmentsTableBody = document.getElementById('appointments-table-body');
     const sidebarAppointmentsBadge = document.getElementById('sidebar-appointments-badge');
     const filterAppointmentModality = document.getElementById('filter-appointment-modality');
@@ -2219,13 +2220,29 @@
 
     function formatDisplayDate(iso) { if (!iso || !iso.includes('-')) return iso || '21/12/2026'; const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; }
     function formatDisplayTime(t24) { if (!t24 || !t24.includes(':')) return t24 || '09:00 AM'; let [h, m] = t24.split(':'); h = parseInt(h, 10); return `${(h % 12 || 12).toString().padStart(2, '0')}:${m} ${h >= 12 ? 'PM' : 'AM'}`; }
-    function updateAppointmentsBadge() { if (sidebarAppointmentsBadge) sidebarAppointmentsBadge.textContent = appointmentsList.filter((a) => a.status !== 'Completed' && a.status !== 'Cancelled').length; }
+    function updateAppointmentsBadge() {
+      if (!sidebarAppointmentsBadge) return;
+      const activeCount = appointmentsList.filter((a) => a.status !== 'Completed' && a.status !== 'Cancelled').length;
+      sidebarAppointmentsBadge.textContent = activeCount;
+      sidebarAppointmentsBadge.classList.toggle('hidden', activeCount === 0);
+    }
 
     function renderAppointments() {
       updateAppointmentsBadge();
       if (!appointmentsTableBody) return;
       const mod = filterAppointmentModality?.value || 'All', st = filterAppointmentStatus?.value || 'All';
-      const filtered = appointmentsList.filter((a) => (mod === 'All' || a.modality === mod) && (st === 'All' || a.status === st));
+      const filtered = appointmentsList
+        .filter((a) => (mod === 'All' || a.modality === mod) && (st === 'All' || a.status === st))
+        .sort((a, b) => {
+          const aCancelled = a.status === 'Cancelled';
+          const bCancelled = b.status === 'Cancelled';
+          if (aCancelled !== bCancelled) return aCancelled ? 1 : -1;
+
+          const aTime = new Date(`${a.date || '9999-12-31'} ${a.time || '00:00'}`).getTime();
+          const bTime = new Date(`${b.date || '9999-12-31'} ${b.time || '00:00'}`).getTime();
+          return aTime - bTime;
+        });
+
       if (filtered.length === 0) {
         appointmentsTableBody.innerHTML = `<tr><td colspan="6" class="py-12 px-5 text-center text-xs text-slate-400">No appointments matching your filter criteria.</td></tr>`;
         return;
@@ -2233,16 +2250,19 @@
       const statusStyles = { Scheduled: 'bg-emerald-50 text-emerald-700 border-emerald-200', Confirmed: 'bg-sky-50 text-sky-700 border-sky-200', Completed: 'bg-slate-100 text-slate-600 border-slate-200', Cancelled: 'bg-rose-50 text-rose-700 border-rose-200' };
       appointmentsTableBody.innerHTML = filtered.map((appt) => {
         const modBadge = appt.modality === 'Online / Tele-Counseling' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : appt.modality === 'Phone Call' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-100 text-slate-700 border-slate-200';
+        const actionButtons = appt.status === 'Cancelled'
+          ? `<button type="button" onclick="rescheduleAppointment('${appt.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide bg-sky-600 hover:bg-sky-700 text-white transition cursor-pointer">RESCHEDULE</button>
+             <button type="button" onclick="deleteAppointment('${appt.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">DELETE</button>`
+          : `<button type="button" onclick="startAppointmentSession('${appt.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide bg-[#136F42] hover:bg-[#0f5a35] text-white transition cursor-pointer">START SESSION</button>
+             <button type="button" onclick="cancelAppointment('${appt.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 transition cursor-pointer">Cancel</button>`;
+
         return `<tr class="hover:bg-slate-50/70 transition">
           <td class="py-3.5 px-5"><div class="font-bold text-slate-900">${formatDisplayDate(appt.date)} &bull; ${formatDisplayTime(appt.time)}</div><div class="font-mono text-[11px] text-slate-400 mt-0.5">${appt.refNo}</div></td>
           <td class="py-3.5 px-5"><div class="sensitive-data font-bold text-slate-900">${appt.studentName}</div><div class="sensitive-data text-[11px] text-slate-500 mt-0.5">${appt.studentId} &bull; ${appt.collegeProgram}</div></td>
           <td class="py-3.5 px-5 text-slate-700 font-medium">${appt.serviceConcern}</td>
           <td class="py-3.5 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${modBadge}">${appt.modality}</span></td>
           <td class="py-3.5 px-5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${statusStyles[appt.status] || statusStyles.Scheduled}">${appt.status}</span></td>
-          <td class="py-3.5 px-5 text-right"><div class="inline-flex items-center justify-end gap-2">
-            <button type="button" onclick="startAppointmentSession('${appt.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide bg-[#136F42] hover:bg-[#0f5a35] text-white transition cursor-pointer">START SESSION</button>
-            ${appt.status !== 'Cancelled' ? `<button type="button" onclick="cancelAppointment('${appt.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 transition cursor-pointer">Cancel</button>` : ''}
-          </div></td></tr>`;
+          <td class="py-3.5 px-5 text-right"><div class="inline-flex items-center justify-end gap-2">${actionButtons}</div></td></tr>`;
       }).join('');
       applyPrivacyState();
     }
@@ -2293,19 +2313,64 @@
       currentSessionSaved = false; switchMainView('Case Records & SOAP');
       showToast(`Started scheduled session with ${appt.studentName}.`, 'success');
     };
-    window.cancelAppointment = function (id) { appointmentsList = appointmentsList.map((a) => (a.id === id ? { ...a, status: 'Cancelled' } : a)); renderAppointments(); showToast('Appointment marked as Cancelled.', 'warning'); };
+
+    window.cancelAppointment = function (id) {
+      appointmentsList = appointmentsList.map((a) => (a.id === id ? { ...a, status: 'Cancelled' } : a));
+      renderAppointments();
+      showToast('Appointment marked as Cancelled.', 'warning');
+    };
+
+    window.deleteAppointment = function (id) {
+      if (!confirm('Are you sure you want to delete this appointment?')) return;
+      appointmentsList = appointmentsList.filter((a) => a.id !== id);
+      renderAppointments();
+      showToast('Appointment deleted.', 'success');
+    };
+
+    window.rescheduleAppointment = function (id) {
+      const appt = appointmentsList.find((a) => a.id === id);
+      if (!appt || !appointmentModal) return;
+      editingAppointmentId = id;
+
+      if (document.getElementById('appt-student-name')) document.getElementById('appt-student-name').value = appt.studentName || '';
+      if (document.getElementById('appt-student-id')) document.getElementById('appt-student-id').value = appt.studentId || '';
+      if (document.getElementById('appt-college-program')) document.getElementById('appt-college-program').value = appt.collegeProgram || '';
+      if (document.getElementById('appt-modality')) document.getElementById('appt-modality').value = appt.modality || 'In-Person';
+      if (document.getElementById('appt-service-concern')) document.getElementById('appt-service-concern').value = appt.serviceConcern || 'Individual Counseling (Follow-up)';
+      if (document.getElementById('appt-date')) document.getElementById('appt-date').value = appt.date || '2026-12-21';
+      if (document.getElementById('appt-time')) document.getElementById('appt-time').value = appt.time || '09:00';
+
+      appointmentModal.classList.remove('hidden');
+      document.getElementById('appt-date')?.focus();
+    };
+
     window.addAppointmentFromSoap = function (r) {
       appointmentsList.unshift({ id: 'appt-' + Date.now(), refNo: 'APT-' + Math.floor(1000 + Math.random() * 9000), studentName: r.studentName, studentId: r.studentNum, collegeProgram: [r.college, r.yearCourse].filter(Boolean).join(' - '), modality: r.followUpModality === 'Online / Telecounseling' ? 'Online / Tele-Counseling' : r.followUpModality, date: r.followUpDate, time: r.followUpTime || '09:00', serviceConcern: 'Individual Counseling (Follow-up)', status: 'Scheduled' });
       renderAppointments();
     };
-    function openAppointmentModal() { if (!appointmentModal) return; appointmentModal.classList.remove('hidden'); document.getElementById('appt-student-name')?.focus(); }
-    function closeAppointmentModal() { if (!appointmentModal) return; appointmentModal.classList.add('hidden'); if (appointmentForm) appointmentForm.reset(); if (document.getElementById('appt-date')) document.getElementById('appt-date').value = '2026-12-21'; }
+
+    function openAppointmentModal() {
+      if (!appointmentModal) return;
+      editingAppointmentId = null;
+      appointmentModal.classList.remove('hidden');
+      document.getElementById('appt-student-name')?.focus();
+    }
+
+    function closeAppointmentModal() {
+      if (!appointmentModal) return;
+      editingAppointmentId = null;
+      appointmentModal.classList.add('hidden');
+      if (appointmentForm) appointmentForm.reset();
+      if (document.getElementById('appt-date')) document.getElementById('appt-date').value = '2026-12-21';
+    }
+
     document.getElementById('open-appointment-modal-btn')?.addEventListener('click', openAppointmentModal);
     document.getElementById('close-appointment-modal-btn')?.addEventListener('click', closeAppointmentModal);
     document.getElementById('cancel-appointment-btn')?.addEventListener('click', closeAppointmentModal);
     filterAppointmentModality?.addEventListener('change', renderAppointments);
     filterAppointmentStatus?.addEventListener('change', renderAppointments);
     appointmentModal?.addEventListener('click', (e) => { if (e.target === appointmentModal) closeAppointmentModal(); });
+
     appointmentForm?.addEventListener('submit', (e) => {
       e.preventDefault();
       const studentName = (document.getElementById('appt-student-name')?.value || '').trim();
@@ -2313,12 +2378,27 @@
       const collegeProgram = (document.getElementById('appt-college-program')?.value || '').trim();
       const date = document.getElementById('appt-date')?.value || '2026-12-21';
       const time = document.getElementById('appt-time')?.value || '09:00';
+      const modality = document.getElementById('appt-modality')?.value || 'In-Person';
+      const serviceConcern = document.getElementById('appt-service-concern')?.value || 'Individual Counseling (Follow-up)';
       if (!studentName || !studentId || !collegeProgram) return;
-      appointmentsList.unshift({ id: 'appt-' + Date.now(), refNo: 'APT-' + Math.floor(1000 + Math.random() * 9000), studentName, studentId, collegeProgram, modality: document.getElementById('appt-modality')?.value || 'In-Person', date, time, serviceConcern: document.getElementById('appt-service-concern')?.value || 'Individual Counseling (Follow-up)', status: 'Scheduled' });
-      renderAppointments(); closeAppointmentModal();
-      showToast(`Scheduled appointment for ${studentName} (${formatDisplayDate(date)}).`, 'success');
-    });
 
+      if (editingAppointmentId) {
+        appointmentsList = appointmentsList.map((a) =>
+          a.id === editingAppointmentId
+            ? { ...a, studentName, studentId, collegeProgram, modality, date, time, serviceConcern, status: 'Scheduled' }
+            : a
+        );
+        renderAppointments();
+        closeAppointmentModal();
+        showToast(`Rescheduled appointment for ${studentName} (${formatDisplayDate(date)}).`, 'success');
+      } else {
+        appointmentsList.unshift({ id: 'appt-' + Date.now(), refNo: 'APT-' + Math.floor(1000 + Math.random() * 9000), studentName, studentId, collegeProgram, modality, date, time, serviceConcern, status: 'Scheduled' });
+        renderAppointments();
+        closeAppointmentModal();
+        showToast(`Scheduled appointment for ${studentName} (${formatDisplayDate(date)}).`, 'success');
+      }
+    });
+    
     // 10. FACULTY REFERRALS & FEEDBACK SLIP MODAL
     let facultyReferralsList = [];
     const referralsListContainer = document.getElementById('referrals-list-container');
