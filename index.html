@@ -2211,6 +2211,7 @@
     // 9. APPOINTMENTS & TELE-COUNSELING SCHEDULE
     let appointmentsList = [];
     let editingAppointmentId = null;
+    let pendingDeleteAppointmentId = null;
     const appointmentsTableBody = document.getElementById('appointments-table-body');
     const sidebarAppointmentsBadge = document.getElementById('sidebar-appointments-badge');
     const filterAppointmentModality = document.getElementById('filter-appointment-modality');
@@ -2320,30 +2321,25 @@
       showToast('Appointment marked as Cancelled.', 'warning');
     };
 
-    let pendingDeleteAppointmentId = null;
-    const deleteAppointmentModal = document.getElementById('delete-appointment-modal');
-
-    function closeDeleteAppointmentModal() {
-      pendingDeleteAppointmentId = null;
-      deleteAppointmentModal?.classList.add('hidden');
-    }
-
     window.deleteAppointment = function (id) {
       pendingDeleteAppointmentId = id;
-      deleteAppointmentModal?.classList.remove('hidden');
+      const modal = document.getElementById('delete-appointment-modal');
+      if (modal) modal.classList.remove('hidden');
     };
 
-    document.getElementById('cancel-delete-appointment-btn')?.addEventListener('click', closeDeleteAppointmentModal);
-    deleteAppointmentModal?.addEventListener('click', (e) => {
-      if (e.target === deleteAppointmentModal) closeDeleteAppointmentModal();
-    });
-    document.getElementById('confirm-delete-appointment-btn')?.addEventListener('click', () => {
+    window.closeDeleteAppointmentModal = function () {
+      pendingDeleteAppointmentId = null;
+      const modal = document.getElementById('delete-appointment-modal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.confirmDeleteAppointment = function () {
       if (!pendingDeleteAppointmentId) return;
       appointmentsList = appointmentsList.filter((a) => a.id !== pendingDeleteAppointmentId);
-      closeDeleteAppointmentModal();
+      window.closeDeleteAppointmentModal();
       renderAppointments();
       showToast('Appointment deleted.', 'success');
-    });
+    };
 
     window.rescheduleAppointment = function (id) {
       const appt = appointmentsList.find((a) => a.id === id);
@@ -4473,7 +4469,7 @@ referralForm?.addEventListener('submit', (e) => {
   })();
 </script>
   <!-- Custom Delete Appointment Confirmation Modal -->
-<div id="delete-appointment-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+<div id="delete-appointment-modal" onclick="if (event.target === this) closeDeleteAppointmentModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
   <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-md p-6">
     <div class="flex items-start gap-3">
       <div class="w-10 h-10 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
@@ -4489,10 +4485,10 @@ referralForm?.addEventListener('submit', (e) => {
       </div>
     </div>
     <div class="flex items-center justify-end gap-2 mt-6">
-      <button type="button" id="cancel-delete-appointment-btn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer">
+      <button type="button" id="cancel-delete-appointment-btn" onclick="closeDeleteAppointmentModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 transition cursor-pointer">
         Cancel
       </button>
-      <button type="button" id="confirm-delete-appointment-btn" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wide bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">
+      <button type="button" id="confirm-delete-appointment-btn" onclick="confirmDeleteAppointment()" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wide bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">
         Delete
       </button>
     </div>
