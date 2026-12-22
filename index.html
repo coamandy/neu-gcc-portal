@@ -3252,13 +3252,28 @@
         </div>`;
       }
 
-      return `${hdr(true)}
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center mt-2">
-        <div class="border border-slate-200 rounded-xl p-3"><div class="text-base font-extrabold text-slate-900">${savedSoapRecords.length}</div><div class="text-[10px] text-slate-500 mt-0.5">SOAP Logged</div></div>
-        <div class="border border-slate-200 rounded-xl p-3"><div class="text-base font-extrabold text-slate-900">${appointmentsList.length}</div><div class="text-[10px] text-slate-500 mt-0.5">Appointments</div></div>
-        <div class="border border-slate-200 rounded-xl p-3"><div class="text-base font-extrabold text-slate-900">${facultyReferralsList.length}</div><div class="text-[10px] text-slate-500 mt-0.5">Referrals</div></div>
-        <div class="border border-slate-200 rounded-xl p-3"><div class="text-base font-extrabold text-slate-900">${queueClients.length}</div><div class="text-[10px] text-slate-500 mt-0.5">Active Queue</div></div>
-      </div>${ftr('Guidance Counselor')}`;
+      if (formId === 'monthly-accomplishment') {
+        const webAppUrl = 'https://script.google.com/a/macros/neu.edu.ph/s/AKfycbzTjNRE1HsbtWGoG92PaD3_I_pRWSAkCr7-lfVpjyRNncn_46w-FVOKcovATS2dm3SS/exec';
+        const embedUrl = `${webAppUrl}?counselor=${encodeURIComponent(counselorDisplay)}`;
+        return `
+        <div class="w-full space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+            <div>
+              Active Counselor: <strong class="text-slate-900">${counselorDisplay}</strong>
+              <span class="hidden sm:inline text-slate-400 mx-1.5">|</span>
+              <span class="text-[#136F42] font-medium block sm:inline">Form GCC 1-03 &bull; Guidance Office Database</span>
+            </div>
+            <a href="${embedUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#136F42] hover:underline">
+              Open in New Tab &#8599;
+            </a>
+          </div>
+          <iframe
+            src="${embedUrl}"
+            class="w-full h-[780px] border border-slate-200 rounded-xl bg-white"
+            allow="clipboard-write">
+          </iframe>
+        </div>`;
+      }
     }
 
     function renderDocumentPreview() {
