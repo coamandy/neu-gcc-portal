@@ -3681,6 +3681,7 @@
 
   let allEntries = [];
   let isLocked = true; // Locked by default for safety
+  let activeScheduleCategory = 'Group Testing';
 
   const testBadgeStyle = {
     'BPI': 'bg-rose-50 text-rose-700 border border-rose-200',
@@ -4119,14 +4120,35 @@
       </div>
     </div>
 
-    <!-- Modal: Schedule Session -->
+    <!-- Modal: Schedule Session (Group Testing / Individual) -->
     <div id="at-schedule-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
         <h3 class="text-lg font-bold text-slate-800">Schedule Testing Session</h3>
+
+        <!-- Category Toggle -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+          <button type="button" id="sched-cat-group" onclick="setScheduleCategory('Group Testing')" class="py-2 rounded-lg text-xs font-bold transition cursor-pointer bg-emerald-700 text-white shadow-xs">
+            Group Testing
+          </button>
+          <button type="button" id="sched-cat-individual" onclick="setScheduleCategory('Individual')" class="py-2 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
+            Individual
+          </button>
+        </div>
+
         <div class="space-y-3 text-sm">
           <div>
             <label class="block text-slate-600 font-semibold mb-1">Test Name</label>
-            <select id="sched-test" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white"></select>
+            <input id="sched-test" type="text" placeholder="e.g. CFIT Scale 3, BPI, CAS" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-semibold mb-1">Reason for Taking Test</label>
+            <select id="sched-reason" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white">
+              <option value="">-- Select Reason --</option>
+              <option value="Individual Psychological Evaluation">Individual Psychological Evaluation</option>
+              <option value="Freshmen Psychological Testing">Freshmen Psychological Testing</option>
+              <option value="Pre-Deployment Psychological Assessment">Pre-Deployment Psychological Assessment</option>
+              <option value="Exit Psychological Assessment">Exit Psychological Assessment</option>
+            </select>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -4138,10 +4160,31 @@
               <input id="sched-time" type="time" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
             </div>
           </div>
-          <div>
+
+          <!-- Group Testing Fields -->
+          <div id="sched-group-fields">
             <label class="block text-slate-600 font-semibold mb-1">College / Section / Group</label>
             <input id="sched-group" type="text" placeholder="e.g. CAS - 1 - BS Psychology" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
           </div>
+
+          <!-- Individual Testing Fields -->
+          <div id="sched-individual-fields" class="hidden space-y-3">
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Student Name</label>
+              <input id="sched-student-name" type="text" placeholder="e.g. DELA CRUZ, JUAN" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-600 font-semibold mb-1">Student Number</label>
+                <input id="sched-student-no" type="text" placeholder="e.g. 24-10123-456" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+              </div>
+              <div>
+                <label class="block text-slate-600 font-semibold mb-1">College / Year &amp; Course</label>
+                <input id="sched-college-course" type="text" placeholder="e.g. CAS - 1 - BS Psychology" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+              </div>
+            </div>
+          </div>
+
           <div>
             <label class="block text-slate-600 font-semibold mb-1">Venue / Room</label>
             <input id="sched-venue" type="text" placeholder="e.g. Testing Room 101" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
@@ -4218,6 +4261,26 @@
     </div>
   `);
 
+  window.setScheduleCategory = function (category) {
+    activeScheduleCategory = category;
+    const isIndividual = category === 'Individual';
+    const groupBtn = document.getElementById('sched-cat-group');
+    const indBtn = document.getElementById('sched-cat-individual');
+    const groupFields = document.getElementById('sched-group-fields');
+    const indFields = document.getElementById('sched-individual-fields');
+
+    if (groupBtn && indBtn) {
+      groupBtn.className = isIndividual
+        ? 'py-2 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900'
+        : 'py-2 rounded-lg text-xs font-bold transition cursor-pointer bg-emerald-700 text-white shadow-xs';
+      indBtn.className = isIndividual
+        ? 'py-2 rounded-lg text-xs font-bold transition cursor-pointer bg-emerald-700 text-white shadow-xs'
+        : 'py-2 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900';
+    }
+    if (groupFields) groupFields.classList.toggle('hidden', isIndividual);
+    if (indFields) indFields.classList.toggle('hidden', !isIndividual);
+  };
+
   window.renderTestingSchedules = function () {
     const panel = document.getElementById('at-panel-schedule');
     if (!panel) return;
@@ -4237,29 +4300,43 @@
         <table class="w-full text-left text-xs">
           <thead class="bg-slate-50 text-slate-500 uppercase text-[10px]">
             <tr>
+              <th class="p-3">Category</th>
               <th class="p-3">Test Name</th>
+              <th class="p-3">Reason</th>
               <th class="p-3">Date &amp; Time</th>
-              <th class="p-3">College / Section / Group</th>
+              <th class="p-3">Group / Student Details</th>
               <th class="p-3">Venue / Room</th>
               <th class="p-3">Test Admin</th>
               <th class="p-3 text-right">Action</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
-            ${list.map((s, idx) => `
-              <tr class="hover:bg-slate-50/70">
-                <td class="p-3 font-semibold text-slate-800">${escapeHtml(s.test)}</td>
-                <td class="p-3 text-slate-700">${escapeHtml(s.date)}${s.time ? ' • ' + escapeHtml(s.time) : ''}</td>
-                <td class="p-3 font-medium text-slate-800">${escapeHtml(s.group)}</td>
-                <td class="p-3 text-slate-600">${escapeHtml(s.venue || '—')}</td>
-                <td class="p-3 font-medium text-emerald-700">${escapeHtml(s.admin || '—')}</td>
-                <td class="p-3 text-right">
-                  <button type="button" onclick="deleteScheduleSession(${idx})" title="Delete Schedule" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  </button>
-                </td>
-              </tr>
-            `).join('')}
+            ${list.map((s, idx) => {
+              const cat = s.category || 'Group Testing';
+              const catBadge = cat === 'Individual'
+                ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                : 'bg-sky-50 text-sky-700 border-sky-200';
+              const detailsHtml = cat === 'Individual'
+                ? `<div class="font-bold text-slate-900">${escapeHtml(s.studentName || '—')}</div>
+                   <div class="text-[11px] text-slate-500">${escapeHtml(s.studentNo || '—')} &bull; ${escapeHtml(s.collegeCourse || '—')}</div>`
+                : `<div class="font-medium text-slate-800">${escapeHtml(s.group || '—')}</div>`;
+              return `
+                <tr class="hover:bg-slate-50/70">
+                  <td class="p-3"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${catBadge}">${escapeHtml(cat)}</span></td>
+                  <td class="p-3 font-semibold text-slate-800">${escapeHtml(s.test)}</td>
+                  <td class="p-3 text-slate-700">${escapeHtml(s.reason || '—')}</td>
+                  <td class="p-3 text-slate-700">${escapeHtml(s.date)}${s.time ? ' • ' + escapeHtml(s.time) : ''}</td>
+                  <td class="p-3">${detailsHtml}</td>
+                  <td class="p-3 text-slate-600">${escapeHtml(s.venue || '—')}</td>
+                  <td class="p-3 font-medium text-emerald-700">${escapeHtml(s.admin || '—')}</td>
+                  <td class="p-3 text-right">
+                    <button type="button" onclick="deleteScheduleSession(${idx})" title="Delete Schedule" class="inline-flex items-center justify-center p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
           </tbody>
         </table>
       </div>
@@ -4316,14 +4393,6 @@
         `;
       }).join('');
     }
-
-    const schedSelect = document.getElementById('sched-test');
-    if (schedSelect) {
-      schedSelect.innerHTML =
-        '<option value="">-- Select Test --</option>' +
-        customTests.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`).join('');
-      schedSelect.value = '';
-    }
     if (window.lucide) lucide.createIcons();
   };
 
@@ -4376,7 +4445,16 @@
   };
 
   document.getElementById('at-btn-schedule')?.addEventListener('click', () => {
+    window.setScheduleCategory('Group Testing');
     document.getElementById('sched-test').value = '';
+    document.getElementById('sched-reason').value = '';
+    document.getElementById('sched-date').value = '';
+    document.getElementById('sched-time').value = '';
+    document.getElementById('sched-group').value = '';
+    document.getElementById('sched-student-name').value = '';
+    document.getElementById('sched-student-no').value = '';
+    document.getElementById('sched-college-course').value = '';
+    document.getElementById('sched-venue').value = '';
     document.getElementById('sched-admin').value = '';
     document.getElementById('at-schedule-modal').classList.remove('hidden');
   });
@@ -4386,34 +4464,48 @@
   });
 
   window.saveScheduleSession = function () {
+    const category = activeScheduleCategory || 'Group Testing';
     const entry = {
-      test: document.getElementById('sched-test').value,
+      category,
+      test: document.getElementById('sched-test').value.trim(),
+      reason: document.getElementById('sched-reason').value,
       date: document.getElementById('sched-date').value,
       time: document.getElementById('sched-time').value,
       group: document.getElementById('sched-group').value.trim(),
+      studentName: document.getElementById('sched-student-name').value.trim(),
+      studentNo: document.getElementById('sched-student-no').value.trim(),
+      collegeCourse: document.getElementById('sched-college-course').value.trim(),
       venue: document.getElementById('sched-venue').value.trim(),
       admin: document.getElementById('sched-admin').value.trim()
     };
+
     if (!entry.test) {
-      showToast('Please select a Test Name first.', 'warning');
+      showToast('Please enter the Test Name.', 'warning');
       return;
     }
-    if (!entry.date || !entry.group) {
-      showToast('Please provide the Date and College / Section / Group.', 'warning');
+    if (!entry.reason) {
+      showToast('Please select a Reason for Taking Test.', 'warning');
       return;
     }
+    if (!entry.date) {
+      showToast('Please select a Date.', 'warning');
+      return;
+    }
+    if (category === 'Individual') {
+      if (!entry.studentName || !entry.studentNo || !entry.collegeCourse) {
+        showToast('Please provide the Student Name, Student Number, and College / Year & Course.', 'warning');
+        return;
+      }
+    } else if (!entry.group) {
+      showToast('Please provide the College / Section / Group.', 'warning');
+      return;
+    }
+
     const list = JSON.parse(localStorage.getItem('neu_at_schedules') || '[]');
     list.push(entry);
     localStorage.setItem('neu_at_schedules', JSON.stringify(list));
 
-    document.getElementById('sched-test').value = '';
-    document.getElementById('sched-date').value = '';
-    document.getElementById('sched-time').value = '';
-    document.getElementById('sched-group').value = '';
-    document.getElementById('sched-venue').value = '';
-    document.getElementById('sched-admin').value = '';
     document.getElementById('at-schedule-modal').classList.add('hidden');
-
     window.renderTestingSchedules();
     section.querySelector('[data-at-tab="schedule"]')?.click();
     showToast(`Schedule saved for ${entry.test} (${entry.date}).`, 'success');
@@ -4465,6 +4557,7 @@
   renderResults();
   if (window.lucide) lucide.createIcons();
 })();
+</script>
 </script>
   </script>
 
