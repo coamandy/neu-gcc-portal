@@ -337,6 +337,9 @@
   </script>
 
   <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const KIOSK_BUILDING = (urlParams.get('building') || 'MAIN').trim();
+
     let selectedCategory = 'Student';
     let autoResetTimer = null;
 
@@ -639,7 +642,8 @@
         concern: concernText,
         priority: priority,
         timeArrived: nowStr,
-        status: 'Waiting'
+        status: 'Waiting',
+        building: KIOSK_BUILDING
       };
 
       if (typeof window.pushNewQueueEntry === 'function') {
@@ -662,7 +666,8 @@
           preferredCounselor: preferredCounselor,
           notes: notes,
           timeArrived: nowStr,
-          status: 'Waiting'
+          status: 'Waiting',
+          building: KIOSK_BUILDING
         })
       }).catch(err => console.warn('Sheet log failed:', err));
 
