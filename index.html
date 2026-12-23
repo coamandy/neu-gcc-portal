@@ -3878,6 +3878,96 @@
         }
       };
     
+    window.printQueueLogs = async function () {
+      try {
+        const snap = await getDoc(sharedRef);
+        const data = snap.exists() ? snap.data() : {};
+        const queue = Array.isArray(data.queue) ? data.queue : [];
+
+        if (queue.length === 0) {
+          alert('Walang queue entries sa Firebase na mapi-print sa ngayon.');
+          return;
+        }
+
+        const esc = (v) =>
+          String(v ?? '').replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+          }[c]));
+
+        const rows = queue.map((q, i) => `
+          <tr>
+            <td style="text-align:center;">${i + 1}</td>
+            <td>${esc(q.time || q.timestamp || q.createdAt || '')}</td>
+            <td>${esc(q.studentName || q.name || '')}</td>
+            <td>${esc(q.studentId || q.idNumber || '')}</td>
+            <td>${esc(q.purpose || q.service || q.concern || q.type || '')}</td>
+            <td>${esc(q.claimedByName || q.claimedBy || q.counselor || '')}</td>
+            <td>${esc(q.assignedRoom || q.room || '')}</td>
+            <td>${esc(q.status || '')}</td>
+          </tr>
+        `).join('');
+
+        const win = window.open('', '_blank', 'width=1000,height=700');
+        if (!win) {
+          alert('I-allow ang pop-ups sa browser mo para mabuksan ang print preview.');
+          return;
+        }
+
+        win.document.write(`
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <title>NEU-GCC Queue Logs</title>
+            <style>
+              body { font-family: Arial, sans-serif; margin: 24px; color: #111; }
+              .hdr { text-align: center; margin-bottom: 16px; }
+              .hdr h2 { margin: 0; font-size: 16px; }
+              .hdr p { margin: 2px 0; font-size: 12px; color: #444; }
+              table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 12px; }
+              th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+              th { background: #f1f5f9; font-weight: bold; }
+              .meta { font-size: 11px; color: #555; margin-top: 8px; display: flex; justify-content: space-between; }
+              @media print {
+                @page { size: landscape; margin: 0.4in; }
+              }
+            </style>
+          </head>
+          <body>
+            <div class="hdr">
+              <h2>NEW ERA UNIVERSITY</h2>
+              <p><strong>Guidance and Counseling Center</strong> — Queue &amp; Reception Log</p>
+            </div>
+            <div class="meta">
+              <span>Printed: ${new Date().toLocaleString()}</span>
+              <span>Total Entries: ${queue.length}</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:32px;text-align:center;">#</th>
+                  <th>Time / Date</th>
+                  <th>Student Name</th>
+                  <th>Student ID</th>
+                  <th>Purpose / Concern</th>
+                  <th>Counselor</th>
+                  <th>Room</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </body>
+          </html>
+        `);
+        win.document.close();
+        win.focus();
+        setTimeout(() => win.print(), 300);
+      } catch (err) {
+        console.error('Failed to print queue logs:', err);
+        alert('May error sa pagkuha ng queue logs mula sa Firebase.');
+      }
+    };
+    
     async function syncQueueStatusToFirebase(id, newStatus, room, claimedByName) {
       try {
         const snap = await getDoc(sharedRef);
