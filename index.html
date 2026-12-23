@@ -2670,6 +2670,26 @@
       { id: 'monthly-accomplishment', title: 'Monthly Accomplishment Report', desc: 'Auto-generated office statistics from your private caseload.', previewHeading: 'NEU-GCC Monthly Guidance & Counseling Accomplishment Report', docTitle: 'MONTHLY GUIDANCE & COUNSELING ACCOMPLISHMENT REPORT', controlPrefix: 'NEUGCC-MAR-2026', icon: 'file-bar-chart', iconBg: 'bg-emerald-50 text-emerald-600' },
     ];
 
+      function getNextFormControlNo(formId) {
+      if (formId === 'monthly-accomplishment') return '';
+      const m = OFFICIAL_FORMS.find((f) => f.id === formId) || OFFICIAL_FORMS[0];
+      const prefix = m.controlPrefix || 'NEUGCC-2026';
+      const key = `neu_gcc_ctrl_seq_${formId}`;
+      const current = parseInt(localStorage.getItem(key) || '0', 10) || 0;
+      const next = current + 1;
+      localStorage.setItem(key, String(next));
+      return `${prefix}-${String(next).padStart(4, '0')}`;
+    }
+    
+    function peekNextFormControlNo(formId) {
+      if (formId === 'monthly-accomplishment') return '';
+      const m = OFFICIAL_FORMS.find((f) => f.id === formId) || OFFICIAL_FORMS[0];
+      const prefix = m.controlPrefix || 'NEUGCC-2026';
+      const key = `neu_gcc_ctrl_seq_${formId}`;
+      const current = parseInt(localStorage.getItem(key) || '0', 10) || 0;
+      return `${prefix}-${String(current + 1).padStart(4, '0')}`;
+    }
+    
     let selectedFormId = 'counseling-call-slip';
     let activeFormContext = { studentName: '[Student Name]', studentId: '[Student ID]', programYear: '[Program / Year]', facultyName: 'Referring Faculty / College Dean', controlNo: '' };
     const formsGridContainer = document.getElementById('forms-grid-container');
@@ -2709,7 +2729,7 @@
         ${showControl ? `
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 py-2">
           <div><span class="font-bold text-slate-800">Date:</span> <span contenteditable="true" class="outline-none">${todayStr}</span></div>
-          <div><span class="font-bold text-slate-800">Control No.:</span> <span contenteditable="true" class="font-mono outline-none">${activeFormContext.controlNo || m.controlPrefix}</span></div>
+          <div><span class="font-bold text-slate-800">Control No.:</span> <span id="doc-control-no-value" contenteditable="true" class="font-mono outline-none">${activeFormContext.controlNo || peekNextFormControlNo(formId)}</span></div>
         </div>` : ''}`;
 
       const ftr = (roleOverride = '') => `
@@ -3313,6 +3333,12 @@
       const isTwoColumn = selectedFormId === 'informed-assent';
       const pageMargin = isTwoColumn ? '0.45in 0.45in' : '0.45in 0.75in';
 
+      if (selectedFormId !== 'monthly-accomplishment') {
+        const newCtrlNo = activeFormContext.controlNo || getNextFormControlNo(selectedFormId);
+        const liveCtrlEl = printableDocumentArea.querySelector('#doc-control-no-value');
+        if (liveCtrlEl) liveCtrlEl.textContent = newCtrlNo;
+        activeFormContext.controlNo = '';
+      }
       const clone = printableDocumentArea.cloneNode(true);
       const origInputs = printableDocumentArea.querySelectorAll('input, textarea');
       const cloneInputs = clone.querySelectorAll('input, textarea');
