@@ -3878,6 +3878,37 @@
         }
       };
     
+    window.showPortalNotice = function (title, message, tone = 'info') {
+  const modal = document.getElementById('portal-notice-modal');
+  const titleEl = document.getElementById('portal-notice-title');
+  const msgEl = document.getElementById('portal-notice-message');
+  const iconWrap = document.getElementById('portal-notice-icon');
+  if (!modal || !titleEl || !msgEl) return;
+
+  titleEl.textContent = title;
+  msgEl.textContent = message;
+
+  if (iconWrap) {
+    if (tone === 'error') {
+      iconWrap.className = 'w-9 h-9 rounded-full bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0';
+      iconWrap.innerHTML = '<i data-lucide="alert-circle" class="w-4 h-4"></i>';
+    } else if (tone === 'warning') {
+      iconWrap.className = 'w-9 h-9 rounded-full bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center shrink-0';
+      iconWrap.innerHTML = '<i data-lucide="alert-triangle" class="w-4 h-4"></i>';
+    } else {
+      iconWrap.className = 'w-9 h-9 rounded-full bg-emerald-50 text-[#136F42] border border-emerald-200 flex items-center justify-center shrink-0';
+      iconWrap.innerHTML = '<i data-lucide="info" class="w-4 h-4"></i>';
+    }
+    if (window.lucide) lucide.createIcons();
+  }
+
+  modal.classList.remove('hidden');
+};
+
+window.closePortalNotice = function () {
+  document.getElementById('portal-notice-modal')?.classList.add('hidden');
+};
+    
     window.printQueueLogs = async function () {
       try {
         const snap = await getDoc(sharedRef);
@@ -5587,5 +5618,28 @@
   }
 })();
 </script>
+  
+<!-- CUSTOM PORTAL ALERT MODAL -->
+<div id="portal-notice-modal" onclick="if (event.target === this) window.closePortalNotice()" class="hidden fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
+  <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-sm overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
+      <div id="portal-notice-icon" class="w-9 h-9 rounded-full bg-emerald-50 text-[#136F42] border border-emerald-200 flex items-center justify-center shrink-0">
+        <i data-lucide="info" class="w-4 h-4"></i>
+      </div>
+      <div class="min-w-0">
+        <h3 id="portal-notice-title" class="text-sm font-bold text-slate-900">Notice</h3>
+        <p class="text-[11px] text-slate-500">NEU-GCC Counselor Portal</p>
+      </div>
+    </div>
+    <div class="px-5 py-4">
+      <p id="portal-notice-message" class="text-xs text-slate-600 leading-relaxed"></p>
+    </div>
+    <div class="px-5 py-3 bg-slate-50/70 border-t border-slate-100 flex justify-end">
+      <button type="button" onclick="window.closePortalNotice()" class="px-5 py-2 rounded-xl bg-[#136F42] hover:bg-[#0f5a35] text-white text-xs font-bold transition cursor-pointer">
+        OK
+      </button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
