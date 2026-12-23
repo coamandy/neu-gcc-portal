@@ -3328,17 +3328,24 @@
       renderDocumentPreview();
     };
 
-    window.printOfficialForm = function () {
+    window.printOfficialForm = async function () {
       if (!printableDocumentArea) return;
       const isTwoColumn = selectedFormId === 'informed-assent';
       const pageMargin = isTwoColumn ? '0.45in 0.45in' : '0.45in 0.75in';
 
       if (selectedFormId !== 'monthly-accomplishment') {
-        const newCtrlNo = activeFormContext.controlNo || getNextFormControlNo(selectedFormId);
-        const liveCtrlEl = printableDocumentArea.querySelector('#doc-control-no-value');
-        if (liveCtrlEl) liveCtrlEl.textContent = newCtrlNo;
-        activeFormContext.controlNo = '';
-      }
+    const m = OFFICIAL_FORMS.find((f) => f.id === selectedFormId) || OFFICIAL_FORMS[0];
+    const prefix = m.controlPrefix || 'NEUGCC-2026';
+    const newCtrlNo = activeFormContext.controlNo || (
+      typeof window.getNextGlobalControlNo === 'function'
+        ? await window.getNextGlobalControlNo(selectedFormId, prefix)
+        : getNextFormControlNo(selectedFormId)
+    );
+    const liveCtrlEl = printableDocumentArea.querySelector('#doc-control-no-value');
+    if (liveCtrlEl) liveCtrlEl.textContent = newCtrlNo;
+    activeFormContext.controlNo = '';
+  }
+      
       const clone = printableDocumentArea.cloneNode(true);
       const origInputs = printableDocumentArea.querySelectorAll('input, textarea');
       const cloneInputs = clone.querySelectorAll('input, textarea');
@@ -3850,6 +3857,23 @@
       }
     });
 
+          window.getNextGlobalControlNo = async function (formId, prefix) {
+        if (formId === 'monthly-accomplishment') return '';
+        try {
+          const snap = await getDoc(sharedRef);
+          const data = snap.exists() ? snap.data() : {};
+          const counters = data.formControlCounters || {};
+          const next = (parseInt(counters[formId] || '0', 10) || 0) + 1;
+          counters[formId] = next;
+          await setDoc(sharedRef, { formControlCounters: counters }, { merge: true });
+          return `${prefix}-${String(next).padStart(4, '0')}`;
+        } catch (err) {
+          console.warn('Firebase counter fallback to timestamp:', err);
+          const fallback = Date.now().toString().slice(-4);
+          return `${prefix}-${fallback}`;
+        }
+      };
+    
     async function syncQueueStatusToFirebase(id, newStatus, room, claimedByName) {
       try {
         const snap = await getDoc(sharedRef);
