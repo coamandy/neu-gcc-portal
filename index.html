@@ -3916,7 +3916,11 @@ window.closePortalNotice = function () {
     const queue = Array.isArray(data.queue) ? data.queue : [];
 
     if (queue.length === 0) {
-      window.showPortalNotice('No Queue Entries', 'Walang queue entries sa Firebase na mapi-print sa ngayon.', 'info');
+      window.showPortalNotice(
+      'No Queue Entries',
+      'There are currently no queue entries in Firebase available to print.',
+      'info'
+    );
       return;
     }
 
