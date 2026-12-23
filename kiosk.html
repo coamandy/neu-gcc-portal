@@ -338,8 +338,7 @@
 
   <script>
     const urlParams = new URLSearchParams(window.location.search);
-    const KIOSK_BUILDING = (urlParams.get('building') || 'MAIN').trim();
-
+    const KIOSK_BUILDING = (urlParams.get('building') || 'MAIN').toUpperCase().trim();
     let selectedCategory = 'Student';
     let autoResetTimer = null;
 
