@@ -325,7 +325,7 @@
                   Live Office Reception &amp; Triage Queue
                 </h3>
                 <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
-                  1. Check client box &rarr; 2. Select Available Room &rarr; 3. Click Call Next Client &rarr; 4. Click Start Session
+                  1. Check client box &rarr; 2. Select Available Room &rarr; 3. Click Start Session
                 </p>
               </div>
               <button id="call-next-btn" type="button" disabled style="display:none !important;">Call Next Client</button>
@@ -2751,7 +2751,7 @@
       }
 
       if (formId === 'referral-feedback') {
-        return `${hdr(false)}
+        return `${hdr(true)}
         <div class="space-y-1.5 text-xs text-slate-800 mt-4">
           <div><span class="font-bold">To:</span> <span contenteditable="true" class="outline-none">${activeFormContext.facultyName}</span></div>
           <div><span class="font-bold">From:</span> ${counselorDisplay}</div>
