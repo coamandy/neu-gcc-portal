@@ -269,6 +269,7 @@
   <!-- Firebase Live Cloud Sync Engine -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -282,6 +283,7 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
     const sharedStateDocRef = doc(db, "ugco_portal_data", "live_state");
 
@@ -306,21 +308,41 @@
       }
     }
 
-    onSnapshot(sharedStateDocRef, (snapshot) => {
-      updateSyncPill(true);
-      if (snapshot.exists()) {
-        window.livePortalState = snapshot.data();
-        if (typeof window.renderKioskBoard === 'function') {
-          window.renderKioskBoard();
-        }
-      }
-    }, (error) => {
-      console.error("Firestore kiosk sync error:", error);
+    let unsubscribeSync = null;
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    try {
+      await signInAnonymously(auth);
+    } catch (err) {
+      console.error("Anonymous auth failed:", err);
       updateSyncPill(false);
-    });
+      return;
+    }
+    return;
+  }
+
+  if (unsubscribeSync) return;
+
+  unsubscribeSync = onSnapshot(sharedStateDocRef, (snapshot) => {
+    updateSyncPill(true);
+    if (snapshot.exists()) {
+      window.livePortalState = snapshot.data();
+      if (typeof window.renderKioskBoard === "function") {
+        window.renderKioskBoard();
+      }
+    }
+  }, (error) => {
+    console.error("Firestore kiosk sync error:", error);
+    updateSyncPill(false);
+  });
+});
 
     window.pushNewQueueEntry = async function(newEntry) {
       try {
+        if (!auth.currentUser) {
+      await signInAnonymously(auth);
+    }
         const snap = await getDoc(sharedStateDocRef);
         const currentData = snap.exists() ? snap.data() : {};
         const updatedQueue = Array.isArray(currentData.queue) ? [...currentData.queue, newEntry] : [newEntry];
