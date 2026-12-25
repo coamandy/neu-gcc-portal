@@ -315,11 +315,9 @@ onAuthStateChanged(auth, async (user) => {
     try {
       await signInAnonymously(auth);
     } catch (err) {
-      console.error("Anonymous auth failed:", err);
+      console.warn("Anonymous auth blocked; continuing without auth:", err);
       updateSyncPill(false);
-      return;
     }
-    return;
   }
 
   if (unsubscribeSync) return;
@@ -338,11 +336,14 @@ onAuthStateChanged(auth, async (user) => {
   });
 });
 
-    window.pushNewQueueEntry = async function(newEntry) {
-      try {
-        if (!auth.currentUser) {
+window.pushNewQueueEntry = async function(newEntry) {
+  if (!auth.currentUser) {
+    try {
       await signInAnonymously(auth);
+    } catch (err) {
+      console.warn("Skipping anonymous auth on queue push:", err);
     }
+  }
         const snap = await getDoc(sharedStateDocRef);
         const currentData = snap.exists() ? snap.data() : {};
         const updatedQueue = Array.isArray(currentData.queue) ? [...currentData.queue, newEntry] : [newEntry];
