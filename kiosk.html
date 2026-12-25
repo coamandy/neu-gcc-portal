@@ -354,8 +354,8 @@ window.pushNewQueueEntry = async function(newEntry) {
       queue: updatedQueue
     }, { merge: true });
   } catch (err) {
-    console.error("Error submitting ticket to Firestore:", err);
     alert("Unable to connect to the server right now. Please notify the front desk staff.");
+  }
   }
 };
 </script>
