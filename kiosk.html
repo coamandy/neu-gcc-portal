@@ -352,12 +352,13 @@ window.pushNewQueueEntry = async function(newEntry) {
     await setDoc(sharedStateDocRef, {
       ...currentData,
       queue: updatedQueue
-        } catch (err) {
-        console.error("Error submitting ticket to Firestore:", err);
-        alert("Unable to connect to the server right now. Please notify the front desk staff.");
-      }
-    };
-    </script>
+    }, { merge: true });
+  } catch (err) {
+    console.error("Error submitting ticket to Firestore:", err);
+    alert("Unable to connect to the server right now. Please notify the front desk staff.");
+  }
+};
+</script>
     
     <script>
     const urlParams = new URLSearchParams(window.location.search);
