@@ -339,25 +339,25 @@ onAuthStateChanged(auth, async (user) => {
 window.pushNewQueueEntry = async function(newEntry) {
   if (!auth.currentUser) {
     try {
-      await signInAnonymously(auth);
-    } catch (err) {
-      console.warn("Skipping anonymous auth on queue push:", err);
-    }
+    await signInAnonymously(auth);
+  } catch (err) {
+    console.warn("Skipping anonymous auth on queue push:", err);
   }
-        const snap = await getDoc(sharedStateDocRef);
-        const currentData = snap.exists() ? snap.data() : {};
-        const updatedQueue = Array.isArray(currentData.queue) ? [...currentData.queue, newEntry] : [newEntry];
 
-        await setDoc(sharedStateDocRef, {
-          ...currentData,
-          queue: updatedQueue
-        }, { merge: true });
-      } catch (err) {
-        console.error("Error submitting ticket to Firestore:", err);
-        alert("Unable to connect to the server right now. Please notify the front desk staff.");
-      }
-    };
-  </script>
+  try {
+    const snap = await getDoc(sharedStateDocRef);
+    const currentData = snap.exists() ? snap.data() : {};
+    const updatedQueue = Array.isArray(currentData.queue) ? [...currentData.queue, newEntry] : [newEntry];
+
+    await setDoc(sharedStateDocRef, {
+      ...currentData,
+      queue: updatedQueue
+    }, { merge: true });
+  } catch (err) {
+    console.error("Error submitting ticket to Firestore:", err);
+    alert("Unable to connect to the server right now. Please notify the front desk staff.");
+  }
+};
 
   <script>
     const urlParams = new URLSearchParams(window.location.search);
